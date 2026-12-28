@@ -973,7 +973,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <section class="card"><h2>Keep it private</h2>
         <ul class="list small">
           <li>Never send the token in a chat, email or screenshot, and never put it in a file or on GitHub.</li>
-          <li>It is saved in this browser on this device only. Anyone who can use this browser profile could read it.</li>
+          <li>It is saved in this browser on this device only. Anyone who can use this browser profile could read it. So could every other site under the same web address: on github.io, all sites of the same account share it.</li>
           <li>Do not open HTML files from strangers in the same browser. They may be able to read what this file has saved.</li>
           <li>The same goes for an AI key. If one leaks, delete it at the provider.</li>
           <li>Never paste an Upstox PIN, password, OTP, API key or API secret here. The Angel One boxes are only for Angel One.</li>
@@ -1274,7 +1274,7 @@ const Logic = (() => {
     const held = dash.positions.some(p => p.symbol === stock.symbol);
     add("Room in the paper journal", held || dash.positions.length >= dash.max_open ? "warn" : "ok",
       held ? "This stock is already open; averaging down is not allowed" : dash.positions.length + " open, max " + dash.max_open);
-    add("Portfolio brake", dash.brakes.length ? "warn" : "ok", dash.brakes.join(" ") || "No brake is active");
+    add("Portfolio brake", dash.brakes.length ? "warn" : dash.brakesKnown === false ? "unknown" : "ok", dash.brakes.join(" ") || (dash.brakesKnown === false ? "Drawdown is not worked out for your own paper trades. See Risk" : "No brake is active"));
     return rows;
   }
 
@@ -1736,6 +1736,7 @@ const Logic = (() => {
   // Follows a trade over candles after its date. Stop and target in one day counts as the stop, and
   // a gap below the stop exits at the open. trade.exit: closed by hand on that date, which a later candle of
   // the same day cannot change.
+  // A day that opens above the entry area and falls into it: its high may be from before the entry, so no target counts.
   // -> { state, date, done, filled: { date, price } or null, price: exit price or null, held: candles }
   function followTrade(trade, bars, dates) {
     let filled = trade.status === "open" ? { date: trade.date, price: trade.entry } : null, held = 0;
@@ -1751,7 +1752,7 @@ const Logic = (() => {
       held++;
       if (trade.exit && dates[i] === trade.exit.date) return end("Closed by hand", trade.exit.date, trade.exit.price);
       if (b.l <= trade.stop) return end("Stop touched", dates[i], before && b.o < trade.stop ? b.o : trade.stop);
-      if (b.h >= trade.target) return end("First target touched", dates[i], trade.target);
+      if (b.h >= trade.target && (before || !(b.o > trade.high))) return end("First target touched", dates[i], trade.target);
     }
     if (filled && trade.exit) return end("Closed by hand", trade.exit.date, trade.exit.price);
     return { state: filled ? "Open" : "Planned, entry not reached", date: null, done: false, filled, price: null, held };
@@ -4551,7 +4552,7 @@ const Sync = (() => {
       split: (v, mode) => Object.entries(D.read(v)).flatMap(([symbol, r]) => [...r.items.map(({ id, updated_at, ...data }) => [mode + "|" + symbol + "|" + id, data, updated_at]),
         ...(r.anchor ? [[mode + "|" + symbol + "|~anchor", { anchor: r.anchor }, 0]] : [])]),
       join(v, changes, mode) {
-        const all = patch(this.split(v, mode), x => x[0], changes, c => c), out = {};
+        const all = patch(this.split(v, mode), x => x[0], changes, c => c), out = Object.create(null); // ids come from outside: "__proto__" must be a plain name
         for (const [key, data, t] of all) {
           const [, symbol, id] = key.split("|"), r = out[symbol] = out[symbol] || { items: [], anchor: null };
           if (id === "~anchor") r.anchor = data.anchor; else r.items.push({ ...data, id, updated_at: t });
@@ -4561,7 +4562,7 @@ const Sync = (() => {
     alerts: { kind: "alert", name: "Alert", split: v => L.readAlerts(JSON.stringify(v === undefined ? null : v)).map(({ id, ...data }) => [id, data, 0]),
       join: (v, changes) => L.readAlerts(JSON.stringify(patch(L.readAlerts(JSON.stringify(v === undefined ? null : v)), a => a.id, changes, c => c[1]))) },
     company: { kind: "note", name: "Company note", split: v => Object.entries(C.read(v)).flatMap(([symbol, parts]) => Object.entries(parts).map(([part, data]) => [symbol + "|" + part, data, 0])),
-      join(v, changes) { const out = {}; for (const [id, data] of patch(this.split(v), x => x[0], changes, c => c)) { const [symbol, part] = id.split("|"); (out[symbol] = out[symbol] || {})[part] = data; } return C.read(out); } },
+      join(v, changes) { const out = Object.create(null); for (const [id, data] of patch(this.split(v), x => x[0], changes, c => c)) { const [symbol, part] = id.split("|"); (out[symbol] = out[symbol] || {})[part] = data; } return C.read(out); } },
     layouts: { kind: "layout", name: "Layout", split: v => Object.entries(isObject(v) ? v : {}).filter(([n, l]) => n && S.cleanName(n) === n && isObject(l)).map(([n, l]) => [n, l, 0]),
       join(v, changes) { return Object.fromEntries(patch(this.split(v), x => x[0], changes, c => c).map(x => [x[0], x[1]])); } },
     history: { name: "Triggered alert", split: v => L.readHistory(v).map(({ id, ...data }) => [id, data, data.at]), join: (v, changes) => L.readHistory(patch(L.readHistory(v), h => h.id, changes, c => ({ id: c[0], ...c[1] }))) },
@@ -5067,7 +5068,7 @@ const chartPrice = (v, step = 0.05) => num(v, step >= 1 ? 0 : step >= 0.1 ? 1 : 
 // What the chart marks. low === high is a line, otherwise a band. Prices in rupees.
 const blockText = (z, side) => "Major " + side + " Zone (" + (z.basis === "block" ? "order block, estimated" : "price turned here " + z.touches + "x, estimated") + ")";
 function chartMarks(A) {
-  const { demand, supply } = A.zones, p = A.plan, out = [], buy = A.chartZone === "buy", quote = quoteOf(stock.symbol);
+  const { demand, supply } = A.zones, p = A.plan, out = [], buy = A.zone === "buy", old = isOld(stock), quote = quoteOf(stock.symbol);
   const line = (name, v, text, short, color, dash) => out.push({ name, low: v, high: v, text, short, color, dash });
   // An order block starts at its own candle; an area of many turns has no single start.
   const start = z => frame === "daily" && z.basis === "block" ? { start: z.i } : {};
@@ -5075,7 +5076,7 @@ function chartMarks(A) {
     if (demand) out.push({ name: "demand", low: demand.low, high: demand.high, text: blockText(demand, "Buying"), short: "Buying zone (est.)", color: COLORS.buy, fill: "rgba(15,122,77,.13)", ...start(demand) });
     if (supply) out.push({ name: "supply", low: supply.low, high: supply.high, text: blockText(supply, "Selling"), short: "Selling zone (est.)", color: COLORS.avoid, fill: "rgba(192,50,47,.11)", ...start(supply) });
     if (p) {
-      out.push({ name: "entry", low: p.low, high: p.high, edge: true, text: buy ? "PAPER BUY ZONE" : "Entry area — wait for it", short: buy ? "PAPER BUY ZONE" : "Entry area",
+      out.push({ name: "entry", low: p.low, high: p.high, edge: true, text: buy ? "PAPER BUY ZONE" : old ? "Old entry area, practice only" : "Entry area — wait for it", short: buy ? "PAPER BUY ZONE" : old ? "Old entry area" : "Entry area",
         color: buy ? COLORS.buy : COLORS.wait, fill: buy ? "rgba(15,122,77,.16)" : "rgba(214,158,20,.16)" });
       line("stop", p.stop, "Stop loss: exit below this", "Stop loss", COLORS.avoid);
       line("target", p.target, p.measured ? "First target area (2x risk mark)" : "First target area", "First target", COLORS.buy, [7, 5]);
@@ -5383,15 +5384,16 @@ function showSetup() {
 }
 
 // ---------- home ----------
-const pill = zone => el("span", { className: "pill " + zone }, Logic.ZONES[zone].label.split(/ \(| — /)[0]);
+// old: a reading of past prices. It keeps its words but not the colour of a zone that counts now.
+const pill = (zone, old = false) => el("span", { className: "pill " + (old ? "nodata" : zone) }, Logic.ZONES[zone].label.split(/ \(| — /)[0]);
 function priceCell(s) { // follows the live price without the list being built again
   const node = el("span", {}, rupees(priceOf(s)));
   node.dataset.price = s.symbol;
   return node;
 }
-const stockLine = s => {
+const stockLine = (s, old) => {
   const a = answerOf(s);
-  return el("div", { className: "item" }, opener(s), el("span", { className: "small" }, a.zone !== a.chartZone && a.chartZone ? a.reasons[1] : a.reason), priceCell(s));
+  return el("div", { className: "item" }, opener(s), el("span", { className: "small" }, old && a.zone !== a.chartZone && a.chartZone ? a.reasons[1] : a.reason), priceCell(s));
 };
 const eventTags = symbol => { // strong cautions follow the stock into the lists
   const e = eventsOf(symbol);
@@ -5406,7 +5408,7 @@ function showTopSetups() {
   $("topTag").textContent = badge;
   $("topNote").textContent = about;
   $("topSetups").replaceChildren(...found.map(({ stock: s, zone, plan: p, old, reason, date }) => el("div", { className: "top-setup" },
-    el("div", { className: "chips" }, opener(s), ...(old ? [el("span", { className: "small" }, "Then:")] : []), pill(zone), ...eventTags(s.symbol), el("span", { className: "muted small" }, niceDate(date) + " close")),
+    el("div", { className: "chips" }, opener(s), ...(old ? [el("span", { className: "small" }, "Then:")] : []), pill(zone, old), ...eventTags(s.symbol), el("span", { className: "muted small" }, niceDate(date) + " close")),
     el("p", { className: "small" }, reason),
     el("dl", {}, ...[["Entry area", range(p.low, p.high)], ["Stop loss", rupees(p.stop)], ["First target (reference)", rupees(p.target)]]
       .map(([label, value]) => el("div", {}, el("dt", {}, label), el("dd", {}, value)))))),
@@ -5418,7 +5420,7 @@ function showHome() { // reads every stock, so only while it can be seen; setVie
   showTopSetups();
   const stocks = Logic.sortStocks(tradable()), box = $("homeState");
   const old = isLive() ? stocks.length > 0 && stocks.every(isOld) : !Logic.usable(fresh), groups = { buy: [], wait: [], avoid: [], nodata: [] };
-  for (const s of stocks) groups[answerOf(s).chartZone || "nodata"].push(s);
+  for (const s of stocks) groups[(old ? answerOf(s).chartZone : answerOf(s).zone) || "nodata"].push(s); // one old stock among fresh ones is NO DATA
   const open = Object.fromEntries([...box.querySelectorAll("details")].map(d => [d.dataset.zone, d.open]));
   const on = old && stocks.length ? "on " + niceDate(isLive() ? stocks[0].facts.date : SET.dates[SET.dates.length - 1]) + ": " : "";
   box.replaceChildren(
@@ -5426,8 +5428,8 @@ function showHome() { // reads every stock, so only while it can be seen; setVie
     ...SET.dashboard.brakes.map(b => el("p", { className: "note warn small" }, "Paper journal brake: " + b)),
     ...(isLive() ? [el("p", { className: "muted small" }, homeProgress())] : []),
     ...Object.entries(groups).filter(([k, g]) => g.length || (k === "buy" && stocks.length)).map(([k, g]) => {
-      const d = el("details", { open: k in open ? open[k] : k === "buy" }, el("summary", {}, pill(k), " " + (k !== "nodata" ? on : "") + counted(g.length, "stock")),
-        ...(g.length ? g.map(stockLine) : [el("p", { className: "muted" }, "No stock fits today. That is normal. Waiting is part of the plan.")]));
+      const d = el("details", { open: k in open ? open[k] : k === "buy" }, el("summary", {}, pill(k, old), " " + (k !== "nodata" ? on : "") + counted(g.length, "stock")),
+        ...(g.length ? g.map(s => stockLine(s, old)) : [el("p", { className: "muted" }, "No stock fits today. That is normal. Waiting is part of the plan.")]));
       d.dataset.zone = k;
       return d;
     }),
@@ -5446,7 +5448,7 @@ function sideRow(s, symbol, detail, zone) {
   return el("div", { className: "side-row" }, dot, opener({ symbol }), detail || (s ? priceCell(s) : el("span", { className: "muted" }, "Loading")));
 }
 function showSide() {
-  const top = watch.symbols.slice(0, 8), waiting = alerts.filter(a => a.status === "active" && a.mode === mode), d = SET.dashboard;
+  const top = watch.symbols.slice(0, 8), waiting = alerts.filter(a => a.status === "active" && a.mode === mode), d = dashNow();
   const card = (title, name, ...content) => el("section", { className: "card" }, el("h2", {}, title), ...content, button("Open " + name, () => go(name), "btn quiet small-btn"));
   $("side").replaceChildren(
     card("Watchlist", "watchlist", ...(top.length ? top.map(symbol => { const s = loaded(symbol); return sideRow(s, symbol, null, s && answerOf(s).zone); }) : [el("p", { className: "muted small" }, "Empty. Add a stock from its page.")])),
@@ -5525,7 +5527,7 @@ function showPlan() {
 
   showTicket(plan && !plan.error ? { ...plan, entry, stop, capital } : null);
   const words = { ok: "OK", warn: "Caution", unknown: "Unknown" }, regime = marketOf(stock) ? SET.regime : null;
-  $("checklist").replaceChildren(...Logic.checklist({ stock, dash: SET.dashboard, fresh: freshOf(stock), capital, plan, events: eventsOf(stock.symbol), regime: regime && { ...regime, date: niceDate(regime.date) } })
+  $("checklist").replaceChildren(...Logic.checklist({ stock, dash: dashNow(), fresh: freshOf(stock), capital, plan, events: eventsOf(stock.symbol), regime: regime && { ...regime, date: niceDate(regime.date) } })
     .map(c => checkRow(c.status, words[c.status], c.label, c.detail)));
 }
 $("planForm").addEventListener("input", showPlan);
@@ -5606,21 +5608,30 @@ function showWatch() { // only while it can be seen, like showHome()
 }
 
 // ---------- risk dashboard ----------
+// Positions and open risk for the checklist and the panels. The sample has its made-up journal; the other data sets count
+// the user's own running paper trades. A trade whose prices are not loaded counts as open. Its brakes are not worked out.
+function dashNow() {
+  const d = SET.dashboard;
+  if (mode === "sample") return d;
+  const open = tradeStates().filter(({ s, now }) => !s || (now.filled && !now.done)).map(({ t, now }) => ({ symbol: t.symbol, risk: t.qty * ((now.filled ? now.filled.price : t.entry) - t.stop) }));
+  const risk = open.reduce((sum, p) => sum + p.risk, 0);
+  return { ...d, positions: open, open_risk: risk, open_risk_pct: risk / capitalNow() * 100, brakesKnown: false };
+}
 function showRisk() {
   showBook();
-  const d = SET.dashboard, box = $("riskBox"), none = mode !== "sample";
+  const d = SET.dashboard, own = dashNow(), box = $("riskBox"), none = mode !== "sample";
   box.replaceChildren(el("p", { className: "muted small" }, none
-    ? "There is no paper journal for the " + (isLive() ? "live" : "real") + " data yet. That is why everything is 0; it does not mean there is no risk."
+    ? "There is no paper journal for the " + (isLive() ? "live" : "real") + " data yet. Positions and open risk below count your own running paper trades. Equity, drawdown and the brakes are not worked out for them."
     : "SAMPLE paper journal, " + rupees(d.capital, 0) + " example capital. Not real money."),
     el("dl", { className: "pairs" }, ...pairs([
-      ["Open paper positions", d.positions.length + " / max " + d.max_open],
-      ["Total open risk (to stop)", rupees(d.open_risk) + " (" + num(d.open_risk_pct) + "%, max " + d.max_open_risk_pct + "%)"],
+      ["Open paper positions", own.positions.length + " / max " + d.max_open],
+      ["Total open risk (to stop)", rupees(own.open_risk) + " (" + num(own.open_risk_pct) + "%, max " + d.max_open_risk_pct + "%)"],
       ["Paper equity", none ? "no journal" : rupees(d.equity)],
       ["Drawdown from peak", none ? "no journal" : num(d.drawdown_pct) + "%"],
-      ["5% drawdown: new cards off", d.drawdown_pct >= d.pause_pct ? "Limit reached" : "Not triggered"],
-      ["10% drawdown: setup check off", d.drawdown_pct >= d.off_pct ? "Limit reached" : "Not triggered"]])),
+      ["5% drawdown: new cards off", none ? "Not checked" : d.drawdown_pct >= d.pause_pct ? "Limit reached" : "Not triggered"],
+      ["10% drawdown: setup check off", none ? "Not checked" : d.drawdown_pct >= d.off_pct ? "Limit reached" : "Not triggered"]])),
     d.brakes.length ? el("div", { className: "note warn" }, el("strong", {}, "Brake active"), list(d.brakes))
-      : el("p", { className: "note" }, "No brake is active."),
+      : el("p", { className: "note" }, none ? "No brake is checked for this data." : "No brake is active."),
     ...d.positions.map(p => el("div", { className: "row" },
       el("div", { className: "top" }, opener(p), el("span", { className: "tag" }, SET.tag + " PAPER")),
       el("dl", {}, ...pairs([["Entry (" + niceDate(p.entry_date) + ")", p.quantity + " × " + rupees(p.entry)],
@@ -6729,7 +6740,7 @@ function openCompany() {
 // input checks are in ui_logic.js and ui_study.js.
 let editing = null; // { mode, index, symbol }: the one open form
 const TRADE_NOTE = "Your own paper trades, not evidence of an edge.";
-function storeTrades(next) { editing = null; save(tradeKey(), next); showTrades(); showBook(); showSide(); }
+function storeTrades(next) { editing = null; save(tradeKey(), next); showTrades(); showRisk(); showSide(); }
 const estimatedCharges = (qty, entry) => Logic.roundTripCost(qty * entry, PER_ORDER);
 // Every stored trade with its position in the stored list and where it stands now.
 function tradeStates() {
