@@ -3957,6 +3957,26 @@ const ChartMath = (() => {
     const raw = range / lines, power = 10 ** Math.floor(Math.log10(raw));
     return [1, 2, 5, 10].map(m => m * power).find(s => s >= raw * (1 - 1e-9));
   }
+  // Step of the price labels in rupees, for `span` rupees on `height` px. The smallest nice step whose lines are at least
+  // height / 8 px apart (30 to 40 px). That gives 30 to 65 px on a phone and 40 to 80 px on taller charts.
+  function priceStep(span, height) {
+    const least = clamp(height / 8, 30, 40), raw = span * least / Math.max(1, height);
+    const power = 10 ** Math.floor(Math.log10(raw) + 1e-9);
+    const step = [1, 2, 2.5, 5, 10].map(m => m * power).find(s => s >= raw * (1 - 1e-9));
+    return Math.max(0.01, +step.toPrecision(6));
+  }
+  // Decimals of every number on one price axis: 2 below 10,000 rupees and 0 from there on, more where the step needs them.
+  function priceDecimals(close, step) {
+    let d = close >= 10000 ? 0 : 2;
+    while (d < 4 && Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) > 1e-6) d++;
+    return d;
+  }
+  // Every whole multiple of `step` from `low` to `high`, multiplied and not added up, so no error can grow.
+  function priceTicks(low, high, step) {
+    const out = [], last = Math.floor(high / step + 1e-9);
+    for (let k = Math.ceil(low / step - 1e-9); k <= last; k++) out.push(+(k * step).toFixed(4) || 0);
+    return out;
+  }
   // Time labels: years first, then months, then days, never closer than `room` candles. They
   // depend on the zoom only, not on the position, so they do not jump while panning.
   function timeTicks(dates, room) {
@@ -4015,10 +4035,10 @@ const ChartMath = (() => {
     const span = start.high - start.low, mid = (start.low + start.high) / 2;
     return aboveZero(clamp(mid + dy / height * span, Math.min(mid, fit.low), Math.max(mid, fit.high)) - span / 2, span);
   }
-  return { priceY, priceOf, scaleBy, slideBy, MIN_SPAN, paneHeight, paneScale, clamp, maxSpan, clampRange, rangeFor, zoomAt, panBy, pinch, visible, xOf, positionAt, candleAt, glide, niceStep, timeTicks, spread };
+  return { priceY, priceOf, scaleBy, slideBy, MIN_SPAN, paneHeight, paneScale, clamp, maxSpan, clampRange, rangeFor, zoomAt, panBy, pinch, visible, xOf, positionAt, candleAt, glide, niceStep, priceStep, priceDecimals, priceTicks, timeTicks, spread };
 })();
 
-// options: base, overlay (canvases), tip, axis (strip over the prices), auto (button) (elements), colors, formatPrice(rupees, step),
+// options: base, overlay (canvases), tip, axis (strip over the prices), auto (button) (elements), colors, formatPrice(rupees, decimals = 2),
 // formatDate(iso), tipContent(i), onRange(byUser), onCursor(i or null), onReset(),
 // onDraw(shape) with shape from Draw.complete(), onTool(tool or null), onSelect(id or null), onEdit(id, shape),
 // magnet() -> true while new points snap to open, high, low or close
@@ -4044,6 +4064,7 @@ function ChartView(options) {
   let tool = null, draft = null; // drawing tool in use; draft: { points, now, x, y, first }
   let picked = null, grab = null; // id of the selected drawing; grab: { id, key, from, shape, now, moved } while it is moved
   let manual = null, pull = null; // price scale set by hand; pull: { id, type, y, scale, fit, moved } while the axis is dragged
+  let axisWidth = 0; // px of the price axis; only grows until another stock or period, so it does not jitter during a drag
   const POINTS = Draw.POINTS;
   const stats = { draws: 0, last: 0, times: [] };
   const total = () => data.dates.length;
@@ -4108,15 +4129,25 @@ function ChartView(options) {
     for (const c of [base, overlay]) { c.width = Math.round(w * ratio); c.height = Math.round(h * ratio); }
     drawNow();
   }
-  function layout() {
-    const { w, h } = size, bottom = 26, hasVolume = data.volume && data.hasVolume, count = (data.panes || []).length;
-    ctx.font = "12px" + FONT;
-    const axis = Math.max(54, Math.ceil(ctx.measureText(options.formatPrice(data.close, 0.05)).width) + 18);
-    const plotW = w - axis, baseY = h - bottom, paneH = M.paneHeight(baseY, count), mainBase = baseY - paneH * count;
+  // Width of the widest price label around these prices (paise): in the bold type of the tags and with the widest digit everywhere.
+  function widest(prices, decimals) {
+    ctx.font = "600 12px" + FONT;
+    const width = t => ctx.measureText(t).width, digit = [..."0123456789"].reduce((a, b) => width(b) > width(a) ? b : a);
+    return Math.ceil(Math.max(...prices.map(p => width(options.formatPrice(p / 100, decimals).replace(/\d/g, digit)))));
+  }
+  function layout(goal) {
+    // The heights do not depend on the width of the axis, but the axis depends on them: height -> step -> decimals -> widest label.
+    const { w, h } = size, top = 8, bottom = 26, hasVolume = data.volume && data.hasVolume, count = (data.panes || []).length;
+    const baseY = h - bottom, paneH = M.paneHeight(baseY, count), mainBase = baseY - paneH * count;
     const volumeHeight = hasVolume ? Math.round(M.clamp(mainBase * 0.17, 30, 84)) : 0;
+    const priceBottom = mainBase - volumeHeight - (hasVolume ? 10 : 6);
+    const shown = scale || { low: data.close * 100, high: data.close * 100 + 100 }, step = M.priceStep((shown.high - shown.low) / 100, priceBottom - top);
+    const decimals = M.priceDecimals(data.close, step);
+    axisWidth = Math.max(axisWidth, 54, widest([shown.low, shown.high, goal ? goal.high : 0, data.close * 100], decimals) + 16);
+    const plotW = w - axisWidth;
     const panes = (data.panes || []).map((pane, k) => ({ pane, top: mainBase + k * paneH, bottom: mainBase + (k + 1) * paneH }));
     // baseY: bottom of everything above the dates; mainBase: bottom of the candles and their volume.
-    return { w, h, top: 8, hasVolume, plotW, baseY, mainBase, panes, volumeHeight, priceBottom: mainBase - volumeHeight - (hasVolume ? 10 : 6),
+    return { w, h, top, hasVolume, plotW, baseY, mainBase, panes, volumeHeight, priceBottom, prices: { step, decimals, labels: [], tags: [] },
       step: plotW / (range.to - range.from) };
   }
   function wantedScale(first, last) {
@@ -4140,8 +4171,6 @@ function ChartView(options) {
   // Returns true while the price scale is still easing to its new place.
   function drawBase() {
     const { ratio } = size, s = data.series;
-    L = layout();
-    placeAxis();
     const { first, last } = M.visible(range, total()), goal = manual || wantedScale(first, last) || scale;
     let easing = false;
     if (!scale || manual || calm.matches || !goal) scale = goal;
@@ -4151,6 +4180,8 @@ function ChartView(options) {
       easing = Math.abs(goal.low - scale.low) > tolerance || Math.abs(goal.high - scale.high) > tolerance;
       if (!easing) scale = { ...goal };
     }
+    L = layout(goal);
+    placeAxis();
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.fillStyle = C.surface;
     ctx.fillRect(0, 0, L.w, L.h);
@@ -4161,6 +4192,9 @@ function ChartView(options) {
     const y = p => M.priceY(p, { low, high }, L.top, L.priceBottom);
     L.y = y; L.x = x;
 
+    const shown = data.marks.filter(m => !m.outside && !(moving() && m.id === grab.id) && y(m.high * 100) < L.priceBottom && y(m.low * 100) > L.top);
+    // The tags get their places first, so that the price labels can keep clear of them.
+    L.prices.tags = M.spread(shown.filter(m => m.low === m.high).map(m => ({ m, y: tagY(m, y) })), 19, L.top + 9, L.priceBottom - 9);
     drawGrid(low, high, y, x);
     // Set by hand, the scale can leave prices outside. They end above the volume bars instead of running over them.
     L.drawBottom = manual ? L.priceBottom + 4 : L.mainBase;
@@ -4168,7 +4202,6 @@ function ChartView(options) {
     ctx.beginPath(); ctx.rect(0, 0, L.plotW, L.mainBase); ctx.clip();
     if (L.hasVolume) drawVolume(s, first, last, x);
     ctx.beginPath(); ctx.rect(0, 0, L.plotW, L.drawBottom); ctx.clip();
-    const shown = data.marks.filter(m => !m.outside && !(moving() && m.id === grab.id) && y(m.high * 100) < L.priceBottom && y(m.low * 100) > L.top);
     if (data.profile) drawProfile(data.profile, y);
     for (const m of shown) if (m.high > m.low) drawBand(m, y, x);
     for (const b of data.bands || []) drawWash(b, first, last, x, y);
@@ -4274,7 +4307,7 @@ function ChartView(options) {
   const outline = d => { ctx.font = "600 12px" + FONT; return Draw.outline(d, L.x, price => L.y(price * 100), { width: L.plotW, top: L.top, bottom: L.priceBottom }, t => ctx.measureText(t).width); };
   const GREEN = "rgba(15,122,77,.13)", RED = "rgba(192,50,47,.12)", BLUE = "rgba(31,85,196,.09)";
   function drawShape(c, d, chosen = false) {
-    const x1 = L.x(d.a.i), y1 = L.y(d.a.price * 100), x2 = d.b ? L.x(d.b.i) : 0, y2 = d.b ? L.y(d.b.price * 100) : 0, price = v => options.formatPrice(v, 0.05);
+    const x1 = L.x(d.a.i), y1 = L.y(d.a.price * 100), x2 = d.b ? L.x(d.b.i) : 0, y2 = d.b ? L.y(d.b.price * 100) : 0, price = v => options.formatPrice(v);
     const box = (left, a, right, b, fill) => { c.fillStyle = fill; c.fillRect(left, Math.min(a, b), right - left, Math.abs(b - a)); };
     c.strokeStyle = c.fillStyle = C.accent; c.lineWidth = chosen ? 2.25 : 1.5; c.setLineDash([]); c.textBaseline = "middle"; c.textAlign = "left";
     if (d.type === "anchor") { c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x1, L.top); c.lineTo(x1, L.priceBottom); c.stroke(); c.setLineDash([]); return; }
@@ -4353,15 +4386,16 @@ function ChartView(options) {
     ctx.fillStyle = C.ink; ctx.fillText(pane.label, 6, y1 + 9.5);
   }
   function drawGrid(low, high, y, x) {
-    const step = M.niceStep((high - low) / 100, Math.max(2, (L.priceBottom - L.top) / 58));
+    const { step, decimals, labels: prices, tags } = L.prices;
     ctx.font = "12px" + FONT; ctx.lineWidth = 1; ctx.textAlign = "left";
     ctx.strokeStyle = C.grid; ctx.fillStyle = C.muted;
     ctx.beginPath();
-    for (let p = Math.ceil(low / 100 / step) * step; p * 100 < high; p += step) {
-      const py = Math.round(y(p * 100)) + 0.5;
-      if (py < L.top + 4 || py > L.priceBottom) continue;
+    for (const price of M.priceTicks(low / 100, high / 100, step)) {
+      const py = Math.round(y(price * 100)) + 0.5, free = tags.every(t => Math.abs(t.y - py) >= 16);
       ctx.moveTo(0, py); ctx.lineTo(L.plotW, py);
-      ctx.fillText(options.formatPrice(p, step), L.plotW + 8, py);
+      // Under a tag the number is left out, never moved: beside its line it would name the wrong price. The line stays.
+      if (free) ctx.fillText(options.formatPrice(price, decimals), L.plotW + 8, py);
+      prices.push({ price, y: py, free });
     }
     ctx.stroke();
     const room = Math.ceil(76 / L.step), key = data.id + "|" + room;
@@ -4443,10 +4477,11 @@ function ChartView(options) {
     c.textAlign = "left";
     c.fillText(text, left + 5, mid + 0.5);
   }
+  const tagY = (m, y) => M.clamp(y((m.low + m.high) * 50), L.top + 9, L.priceBottom - 9);
   function drawLabels(marks, y, x) {
-    const small = L.w < 520, within = v => M.clamp(v, L.top + 9, L.priceBottom - 9), mid = m => within(y((m.low + m.high) * 50));
+    const small = L.w < 520;
     ctx.font = "600 11px" + FONT;
-    for (const n of M.spread(marks.filter(m => m.text).map(m => ({ m, y: mid(m) })), 19, L.top + 9, L.priceBottom - 9)) {
+    for (const n of M.spread(marks.filter(m => m.text).map(m => ({ m, y: tagY(m, y) })), 19, L.top + 9, L.priceBottom - 9)) {
       const text = small ? n.m.short || n.m.text : n.m.text, w = ctx.measureText(text).width + 13;
       const left = M.clamp(n.m.start === undefined ? 6 : x(n.m.start), 6, Math.max(6, L.plotW - w - 6));
       ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(left, n.y - 8, w, 16);
@@ -4454,9 +4489,9 @@ function ChartView(options) {
       ctx.textAlign = "left"; ctx.fillStyle = C.ink; ctx.fillText(text, left + 8, n.y + 0.5);
     }
     ctx.font = "600 12px" + FONT;
-    for (const n of M.spread(marks.filter(m => m.low === m.high).map(m => ({ m, y: mid(m) })), 19, L.top + 9, L.priceBottom - 9)) {
+    for (const n of L.prices.tags) {
       ctx.fillStyle = C.surface; ctx.fillRect(L.plotW + 1, n.y - 10, L.w - L.plotW, 20);
-      tag(ctx, options.formatPrice(n.m.low, n.m.low >= 10000 ? 1 : 0.05), L.plotW + 3, n.y, n.m.color, "#ffffff", L.w - L.plotW - 4);
+      tag(ctx, options.formatPrice(n.m.low, L.prices.decimals), L.plotW + 3, n.y, n.m.color, "#ffffff", L.w - L.plotW - 4);
     }
   }
 
@@ -4494,7 +4529,7 @@ function ChartView(options) {
     top.setLineDash([]);
     top.font = "600 12px" + FONT; top.textBaseline = "middle";
     const price = pane ? 0 : priceAt(py);
-    if (!pane || pane.pane.axis !== false) tag(top, pane ? pane.pane.format(pane.price(py)) : options.formatPrice(price, price >= 10000 ? 1 : 0.05), L.plotW + 1, py, C.ink, "#ffffff", L.w - L.plotW - 1);
+    if (!pane || pane.pane.axis !== false) tag(top, pane ? pane.pane.format(pane.price(py)) : options.formatPrice(price, L.prices.decimals), L.plotW + 1, py, C.ink, "#ffffff", L.w - L.plotW - 1);
     const text = options.formatDate(data.dates[i]), w = top.measureText(text).width + 10;
     tag(top, text, M.clamp(px - w / 2, 0, L.plotW - w), L.baseY + 14, C.ink, "#ffffff");
     const width = 176, left = px > L.plotW / 2 ? Math.max(4, px - width - 14) : Math.min(L.plotW - width - 4, px + 14);
@@ -4753,7 +4788,7 @@ function ChartView(options) {
       data = next;
       if (picked && !shapes().some(d => d.id === picked && !d.locked)) { grab = null; select(null); }
       data.hasVolume = data.series.v.some(v => v > 0);
-      if (!same) { ticksFor = ""; motion = null; cursor = null; } else {
+      if (!same) { ticksFor = ""; motion = null; cursor = null; axisWidth = 0; } else {
         if (grew) ticksFor = "";
         range = M.clampRange(grew > 0 && atEnd ? { from: range.from + grew, to: range.to + grew } : range, total()); // the newest candle stays in view
       }
@@ -6107,7 +6142,7 @@ function chartNow() {
   return chartCache.now;
 }
 const lastWeekPartial = () => isLive() ? Calc.weekIsPartial(stock.facts.date) : SET.weekPartial;
-const chartPrice = (v, step = 0.05) => num(v, step >= 1 ? 0 : step >= 0.1 ? 1 : 2);
+const chartPrice = (v, decimals = 2) => num(v, decimals);
 
 // What the chart marks. low === high is a line, otherwise a band. Prices in rupees.
 const blockText = (z, side) => "Major " + side + " Zone (" + (z.basis === "block" ? "order block, estimated" : "price turned here " + z.touches + "x, estimated") + ")";
