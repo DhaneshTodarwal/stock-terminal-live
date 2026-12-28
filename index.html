@@ -222,7 +222,16 @@ body[data-mode=live] .tag { border-color: #bccdf0; background: var(--accent-wash
 .readout { min-height: 20px; font-size: var(--t-sm); line-height: 20px; }
 .readout div { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .readout span { color: var(--muted); } .readout strong { color: var(--ink); font-weight: 500; } .readout strong.gain { color: var(--buy); } .readout strong.loss { color: var(--avoid); }
-.key::before, .swatch { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+.swatch { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin: 2px -6px 0; font-size: var(--t-sm); }
+.legend-item { display: inline-flex; align-items: center; max-width: 100%; }
+.legend-item strong { font-weight: 500; } .legend-item strong:not(:empty) { margin-left: 2px; }
+.eye { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; min-height: 36px; padding: 0 6px; border: 0; border-radius: var(--r); background: none; color: var(--ink); cursor: pointer; white-space: nowrap; }
+@media (hover: hover) { .eye:hover { background: var(--none-wash); } }
+.eye:focus-visible { outline-offset: -2px; }
+.eye .swatch { margin: 0; height: 3px; } .eye-icon { display: inline-flex; color: var(--muted); }
+.eye[aria-pressed=true] .icon:last-child, .eye[aria-pressed=false] .icon:first-child { display: none; }
+.legend-item.off .eye { color: #6b7587; } .legend-item.off .eye > span:last-child { text-decoration: line-through; } .legend-item.off .swatch { opacity: .35; }
 .chart-box { --base: clamp(360px, calc(100vh - 330px), 620px); position: relative; height: calc(var(--chart-h, var(--base)) + var(--panes, 0) * 84px); margin: var(--s1) calc(-1 * var(--s4)) 0 calc(-1 * var(--s4)); border-top: 1px solid var(--line); overflow: hidden; }
 .chart-box canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 #chartTop { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -463,6 +472,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   <symbol id="i-short" viewBox="0 0 24 24"><path d="M4 9h16M4 4.500h16v15H4zM12 12v5M9.500 14.500L12 17l2.500-2.500"/></symbol>
   <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M6 4.500v7a6 6 0 0012 0v-7h-3.500v7a2.500 2.500 0 01-5 0v-7zM6 8h3.500M14.500 8H18"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v8.500H6zM8.500 11V8a3.500 3.500 0 017 0v3"/></symbol>
+  <symbol id="i-eye-on" viewBox="0 0 24 24"><path d="M3.500 12C6 7.500 9 6 12 6s6 1.500 8.500 6c-2.500 4.500-5.500 6-8.500 6s-6-1.500-8.500-6z"/><circle cx="12" cy="12" r="2.500"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M4 4l16 16M3.500 12C6 7.500 9 6 12 6s6 1.500 8.500 6c-2.500 4.500-5.500 6-8.500 6s-6-1.500-8.500-6z"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.500 5L4.500 9l4 4M5 9h9a5 5 0 010 10h-4"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.500 10.500v5.500M13.500 10.500v5.500"/></symbol>
@@ -709,6 +719,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         </div>
         <p class="readout" id="simpleRead"></p>
         <div class="readout adv" id="readout"></div>
+        <div class="chart-legend" id="chartLegend" role="group" aria-label="Indicators: show or hide on the chart"></div>
         <div class="chart-box" id="chartBox">
           <canvas id="chart" aria-hidden="true"></canvas>
           <canvas id="chartTop" tabindex="0" role="img" aria-describedby="chartHelp"></canvas>
@@ -6119,11 +6130,12 @@ const RANGES = { // label -> candles
   weekly: [["3M", 13], ["6M", 26], ["1Y", 52], ["3Y", 156], ["All", Infinity]] };
 const FAR = 0.15; // zones further than this from the price are named under the chart, not squeezed into it
 const chartKey = "stock-terminal.chart", HEIGHTS = [260, 900];
-const look = { zones: true, volume: true, s20: true, s50: true, s200: true, size: "M", height: null, folded: false, advanced: false, studies: {} };
+const look = { zones: true, volume: true, s20: true, s50: true, s200: true, size: "M", height: null, folded: false, advanced: false, studies: {}, hidden: {} };
 function readLook(saved) {
   if (saved && typeof saved === "object") {
     for (const k of ["zones", "volume", "s20", "s50", "s200", "folded", "advanced"]) if (typeof saved[k] === "boolean") look[k] = saved[k];
     look.studies = readStudies(saved.studies);
+    look.hidden = readHidden(saved.hidden, look.studies);
     if (["S", "M", "L"].includes(saved.size)) look.size = saved.size;
     if (saved.height >= HEIGHTS[0] && saved.height <= HEIGHTS[1]) look.height = saved.height;
   }
@@ -6206,13 +6218,14 @@ function showRangeState(byUser) {
   $("zoomIn").disabled = at.in;
   $("zoomOut").disabled = at.out;
 }
+const averagesHere = () => SMAS.filter(a => look[a.key]).map(a => ({ values: stock[frame][a.key], color: a.color }));
 // Gives the chart its current content. The view stays where it is for the same stock and period.
 function drawChart() {
   if (!stock) return;
   const A = answerOf(stock), marks = chartMarks(A), now = chartNow();
   priceChart.set({ id: [mode, stock.symbol, frame].join("|"), dates: now.dates, series: now.series, forming: now.forming, volume: look.volume, marks,
     close: priceOf(stock), spikes: frame === "daily" ? spikes() : null, breakout: look.zones && frame === "daily" ? A.breakout : null, trades: testMarks(),
-    ...(look.advanced ? chartStudies(A) : { averages: [] }) });
+    averages: averagesHere(), ...(look.advanced ? chartStudies(A) : {}) });
   $("chartNote").replaceChildren(...marks.filter(m => m.outside).map(m => el("p", {}, "Not on the chart, too far away: " + m.text + " at "
     + rupees(m.low) + (m.high > m.low ? " to " + num(m.high) : "") + ".")));
 }
@@ -6222,23 +6235,20 @@ function showReadout(cursor) {
   const key = [mode, stock.symbol, stock.facts.date, frame, i, look.advanced, now.forming && i === n - 1 ? s.c[i] + "," + s.v[i] : ""].join("|");
   if (i >= n || key === readoutFor) return;
   readoutFor = key;
+  showLegendValues(i);
   const change = changeAt(s, i);
   if (!look.advanced) return $("simpleRead").replaceChildren(pair(candleDate(i) + (now.forming && i === n - 1 ? ": now at" : ": closed at"), rupees(s.c[i] / 100)), " ", el("strong", { className: change ? tone(change.by) : "" }, change ? signed(change.pct) : ""));
   const candle = el("div", {}, el("span", {}, candleDate(i)), pair("O", num(s.o[i] / 100)), pair("H", num(s.h[i] / 100)), pair("L", num(s.l[i] / 100)),
     pair("C", num(s.c[i] / 100)), el("strong", { className: change ? tone(change.by) : "" }, changeText(change)));
   if (s.v[i]) candle.append(pair("Vol", compact(s.v[i])));
-  const lines = el("div", {}, ...SMAS.filter(a => look[a.key]).map(a => {
-    const v = s[a.key][i], item = pair("SMA " + a.n, missing(v) ? "no data" : num(v / 100));
-    item.className = "key";
-    item.style.setProperty("--c", a.color);
-    return item;
-  }), pair("RSI (latest)", num(stock.facts.rsi14, 0)), ...studyReadout(i));
-  $("readout").replaceChildren(candle, lines);
+  candle.append(pair("RSI (latest)", num(stock.facts.rsi14, 0)));
+  $("readout").replaceChildren(candle); // the indicators and their values are in the legend below it
 }
 function showChartHelp() {
   $("chartHelp").textContent = "Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. "
     + "Drag the prices on the right up to make candles taller, down to make them flatter; double-click or double-tap them, or press Auto, to fit again. Tap or hover to read a candle. "
     + "Hollow green candle: closed at or above its open. Filled red candle: closed below it. A dot over a volume bar marks 2x normal volume or more. Zones are estimated from daily candles."
+    + " The eye beside a name above the chart hides or shows it."
     + (look.advanced ? advancedHelp() : "")
     + (frame === "weekly" ? " The averages here are in weeks; Risk facts use daily ones." : "")
     + (isLive() ? " The shaded candle is today's and still forming. Zones and indicators use completed days only. The blue line is the latest price." : "");
@@ -6267,6 +6277,7 @@ function setChartMode(name) {
   press($("levels"), b => b.dataset.chart === name);
   document.body.classList.toggle("advanced", look.advanced); // everything with class adv follows this
   $("simpleRead").hidden = look.advanced;
+  showLegend();
   readoutFor = "";
   priceChart.setTool(null);
   showPanes();
@@ -6285,10 +6296,15 @@ function chooseMode(name) { // by the user
 for (const group of ["chartModes", "levels"]) for (const b of $(group).children) b.addEventListener("click", () => chooseMode(b.dataset.chart));
 for (const b of $("frames").children) b.addEventListener("click", () => { setFrame(b.dataset.frame); showLayoutName(); });
 for (const b of $("layers").children) b.addEventListener("click", () => {
-  look[b.dataset.layer] = !look[b.dataset.layer];
-  showLayers(); saveLook(); drawChart(); showLayoutName();
+  switchLayer(b.dataset.layer);
 });
-const showLayers = () => press($("layers"), b => look[b.dataset.layer]);
+function switchLayer(key) { // from the buttons over the chart or from the legend
+  look[key] = !look[key];
+  showLayers(); saveLook(); showLayoutName();
+  readoutFor = "";
+  drawChart(); showReadout(priceChart.cursor);
+}
+function showLayers() { press($("layers"), b => look[b.dataset.layer]); showLegend(); }
 $("zoomIn").addEventListener("click", () => priceChart.zoom(1 / 1.5));
 $("zoomOut").addEventListener("click", () => priceChart.zoom(1.5));
 $("zoomReset").addEventListener("click", resetView);
@@ -7156,6 +7172,9 @@ const STUDIES = [["Lines", [["ema9", "EMA 9", LINE.ema9], ["ema21", "EMA 21", LI
   ["Order flow (estimated)", [["delta", "Delta"], ["cvd", "Cumulative delta"], ["profile", "Volume profile"], ["flags", "Flow marks"]]]];
 const FLOW_STUDIES = ["delta", "cvd", "profile", "flags"], PANES = ["delta", "cvd", "rsi", "macd"];
 function readStudies(raw) { return Object.fromEntries(Study.IDS.map(k => [k, Boolean(raw && raw[k] === true)])); }
+// Indicators hidden with their eye: switched off, but still named in the legend. One that is on cannot be hidden.
+function readHidden(raw, on) { return Object.fromEntries(Study.IDS.map(k => [k, !on[k] && Boolean(raw && raw[k] === true)])); }
+function setStudy(id, on, keep = false) { look.studies[id] = on; look.hidden[id] = !on && keep; }
 const hasStudy = k => look.advanced && Boolean(look.studies[k]);
 const paneCount = () => PANES.filter(hasStudy).length;
 function showPanes() { $("chartBox").style.setProperty("--panes", paneCount()); }
@@ -7195,7 +7214,7 @@ const estimated = name => name + (window.innerWidth < 600 ? " (est. from candles
 
 // The part of priceChart.set() that Advanced adds. Values are in paise like the candles.
 function chartStudies(A) {
-  const s = stock[frame], averages = SMAS.filter(a => look[a.key]).map(a => ({ values: s[a.key], color: a.color })), bands = [], panes = [];
+  const averages = averagesHere(), bands = [], panes = [];
   for (const [k, n] of [["ema9", 9], ["ema21", 21]]) if (hasStudy(k)) averages.push({ values: inFrame(k, c => Study.ema(c.c, n)), color: LINE[k], width: 1.5, dash: k === "ema9" ? [6, 3] : [] });
   if (hasStudy("vwap")) averages.push({ values: vwapHere(), color: LINE.vwap, width: 2, dash: [2, 3] });
   if (hasStudy("bb")) bands.push({ ...inFrame("bb", c => Study.bollinger(c.c)), color: "#7b8494", fill: "rgba(90,99,114,.07)" });
@@ -7228,19 +7247,52 @@ function advancedTip(i) {
   return [...(flow && stock[frame].v[i] ? [["Delta (est.)", amount(flow.delta[i]), tone(flow.delta[i])]] : []),
     ...(mark && (mark.side || mark.absorbed) ? [["Mark (est.)", [mark.side && "One-sided", mark.absorbed && "Absorption"].filter(Boolean).join(", "), ""]] : [])];
 }
-function studyReadout(i) {
-  const key = (label, values, color) => { const p = pair(label, missing(values[i]) ? "no data" : num(values[i] / 100)); p.className = "key"; p.style.setProperty("--c", color); return p; };
-  const band = (label, b) => pair(label, missing(b.upper[i]) ? "no data" : num(b.lower[i] / 100) + " to " + num(b.upper[i] / 100));
-  return [...(hasStudy("ema9") ? [key("EMA 9", inFrame("ema9", c => Study.ema(c.c, 9)), LINE.ema9)] : []), ...(hasStudy("ema21") ? [key("EMA 21", inFrame("ema21", c => Study.ema(c.c, 21)), LINE.ema21)] : []),
-    ...(hasStudy("vwap") ? [key("VWAP since " + niceDate(dates()[anchorIndex()]) + " (est.)", vwapHere(), LINE.vwap)] : []),
-    ...(hasStudy("bb") ? [band("Bollinger", inFrame("bb", c => Study.bollinger(c.c)))] : []), ...(hasStudy("atrb") ? [band("ATR bands", inFrame("atrb", c => Study.atrBands(c)))] : [])];
+
+// ---------- legend: every indicator in use, each with an eye ----------
+// The eye changes the same switch as the buttons over the chart and the Indicators panel; it has no state of its own.
+// Zones, volume and the SMAs are always named here. Another indicator is named while it is on or hidden by its eye;
+// switching it off in the panel, or choosing a layout without it, takes it out.
+const priceText = v => missing(v) ? "no data" : num(v / 100);
+const bandText = (b, i) => missing(b.upper[i]) ? "no data" : priceText(b.lower[i]) + " to " + priceText(b.upper[i]);
+const LEGEND = [["zones", "Zones"], ["volume", "Volume"], ...SMAS.map(a => [a.key, "SMA " + a.n, a.color, i => priceText(stock[frame][a.key][i])]),
+  ["ema9", "EMA 9", LINE.ema9, i => priceText(inFrame("ema9", c => Study.ema(c.c, 9))[i])], ["ema21", "EMA 21", LINE.ema21, i => priceText(inFrame("ema21", c => Study.ema(c.c, 21))[i])],
+  ["vwap", "Anchored VWAP", LINE.vwap, i => "since " + niceDate(dates()[anchorIndex()]) + " (est.) " + priceText(vwapHere()[i])],
+  ["bb", "Bollinger", null, i => bandText(inFrame("bb", c => Study.bollinger(c.c)), i)], ["atrb", "ATR bands", null, i => bandText(inFrame("atrb", c => Study.atrBands(c)), i)],
+  ["rsi", "RSI 14"], ["macd", "MACD"], ["delta", "Delta (est.)"], ["cvd", "Cumulative delta (est.)"], ["profile", "Volume profile (est.)"], ["flags", "Flow marks (est.)"]]
+  .map(([id, name, color, value]) => { // made once and then only changed, so the keyboard focus stays on the eye
+    const core = Object.hasOwn(look, id), eye = button("", () => core ? switchLayer(id) : switchStudy(id, true), "eye"), values = el("strong", {}), item = el("span", { className: "legend-item" }, eye, values);
+    eye.dataset.eye = id;
+    eye.setAttribute("aria-label", "Show " + name + " on the chart"); // aria-pressed says whether it is
+    const swatch = color ? [el("i", { className: "swatch" })] : [];
+    if (color) swatch[0].style.setProperty("--c", color);
+    const face = el("span", { className: "eye-icon" }, icon("eye-on"), icon("eye"));
+    eye.append(face, ...swatch, el("span", {}, name));
+    return { id, name, core, eye, item, value, values };
+  });
+$("chartLegend").append(...LEGEND.map(l => l.item));
+const isShown = l => Boolean(l.core ? look[l.id] : look.studies[l.id]);
+function showLegend() {
+  for (const l of LEGEND) {
+    const on = isShown(l);
+    l.item.hidden = !l.core && !(look.advanced && (on || look.hidden[l.id]));
+    l.item.classList.toggle("off", !on);
+    l.eye.setAttribute("aria-pressed", String(on));
+    l.eye.title = (on ? "Hide " : "Show ") + l.name;
+  }
+}
+function showLegendValues(i) { // Simple shows names only
+  for (const l of LEGEND) l.values.textContent = look.advanced && l.value && isShown(l) ? l.value(i) : "";
+}
+function switchStudy(id, keep = false) { // keep: hidden with the eye, so it stays in the legend
+  setStudy(id, !look.studies[id], keep);
+  saveLook(); redrawStudies();
 }
 const advancedHelp = () => (hasStudy("flags") ? " Triangle: one-sided volume (green below: buying, red above: selling). Diamond: absorption, much volume with little movement. All of these are estimates." : "")
   + (hasStudy("profile") ? " Grey bars at the right: volume by price over the last 120 days; darker bars hold about 70% of it." : "")
   + (hasStudy("vwap") ? " VWAP is worked out from daily candles, so it is close to the real one but not equal." : "");
 
 function redrawStudies() {
-  showPanes();
+  showPanes(); showLegend();
   for (const b of $("studyBox").querySelectorAll("[data-study]")) b.setAttribute("aria-pressed", String(look.studies[b.dataset.study]));
   const on = Study.IDS.filter(k => look.studies[k]).length;
   $("studyOpen").textContent = "Indicators" + (on ? " (" + on + ")" : "");
@@ -7251,7 +7303,7 @@ function redrawStudies() {
 }
 for (const [title, group] of [...STUDIES].reverse()) {
   const set = el("div", { className: "set" }, ...group.map(([id, label, color]) => {
-    const b = button(label, () => { look.studies[id] = !look.studies[id]; saveLook(); redrawStudies(); }, "btn small-btn");
+    const b = button(label, () => switchStudy(id), "btn small-btn");
     if (color) { const s = el("i", { className: "swatch" }); s.style.setProperty("--c", color); b.prepend(s); }
     b.dataset.study = id;
     return b;
@@ -7265,17 +7317,17 @@ $("studyOpen").addEventListener("click", () => openStudies($("studyBox").hidden)
 // ---------- layouts: a named set of switches ----------
 const savedWhere = text => saveFailed ? "This browser does not allow saving, so it is gone when the page closes." : text;
 const layoutKey = "stock-terminal.layouts", SWITCHES = ["zones", "volume", "s20", "s50", "s200"];
-const layoutOf = (on, period = "daily") => ({ ...Object.fromEntries(SWITCHES.map(k => [k, on.includes(k)])), studies: Object.fromEntries(Study.IDS.map(k => [k, on.includes(k)])), frame: period });
+const layoutOf = (on, period = "daily") => ({ ...Object.fromEntries(SWITCHES.map(k => [k, on.includes(k)])), studies: Object.fromEntries(Study.IDS.map(k => [k, on.includes(k)])), hidden: readHidden(null, {}), frame: period });
 const BUILT_IN = { "Clean": layoutOf(["zones", "volume"]), "Trend": layoutOf(["zones", "volume", "s20", "s50", "s200"]), "Momentum": layoutOf(["volume", "ema9", "ema21", "bb", "rsi", "macd"]),
   "Order flow (estimated)": layoutOf(["zones", "volume", "vwap", "profile", "flags", "delta", "cvd"]) };
 function readLayouts() { // stored text is untrusted
   const raw = readJson(layoutKey), out = {};
   if (raw && typeof raw === "object" && !Array.isArray(raw)) for (const [name, l] of Object.entries(raw).slice(0, Study.MAX_NAMED))
-    if (l && typeof l === "object" && name && Study.cleanName(name) === name && !Object.hasOwn(BUILT_IN, name)) out[name] = { ...Object.fromEntries(SWITCHES.map(k => [k, l[k] === true])), studies: readStudies(l.studies), frame: l.frame === "weekly" ? "weekly" : "daily" };
+    if (l && typeof l === "object" && name && Study.cleanName(name) === name && !Object.hasOwn(BUILT_IN, name)) out[name] = { ...Object.fromEntries(SWITCHES.map(k => [k, l[k] === true])), studies: readStudies(l.studies), hidden: readHidden(l.hidden, readStudies(l.studies)), frame: l.frame === "weekly" ? "weekly" : "daily" };
   return out;
 }
 let layouts = readLayouts();
-const currentLayout = () => ({ ...Object.fromEntries(SWITCHES.map(k => [k, look[k]])), studies: readStudies(look.studies), frame });
+const currentLayout = () => ({ ...Object.fromEntries(SWITCHES.map(k => [k, look[k]])), studies: readStudies(look.studies), hidden: readHidden(look.hidden, look.studies), frame });
 function showLayoutName() {
   const now = JSON.stringify(currentLayout()), all = { ...BUILT_IN, ...layouts }, name = Object.keys(all).find(k => JSON.stringify(all[k]) === now) || "";
   const group = (label, names) => { const g = el("optgroup", { label }, ...names.map(n => el("option", { value: n }, n))); return g; };
@@ -7287,7 +7339,7 @@ function applyLayout(name) {
   const l = { ...BUILT_IN, ...layouts }[name];
   if (!l) return false;
   for (const k of SWITCHES) look[k] = l[k];
-  look.studies = { ...l.studies };
+  look.studies = { ...l.studies }; look.hidden = { ...l.hidden };
   showLayers(); saveLook();
   if (stock && frame !== l.frame) setFrame(l.frame); else frame = l.frame;
   redrawStudies();
@@ -7333,7 +7385,7 @@ function addDrawing(shape) {
   const own = myDrawings();
   if (shape.type === "anchor") {
     own.anchor = dates()[Math.min(shape.a.i, dates().length - 1)]; // VWAP uses completed candles
-    if (!look.studies.vwap) { look.studies.vwap = true; saveLook(); redrawStudies(); }
+    if (!look.studies.vwap) { setStudy("vwap", true); saveLook(); redrawStudies(); }
     return storeDrawings();
   }
   const item = Draw.readItem({ id: newId(), updated_at: Date.now(), type: shape.type, ...toStored(shape) });
@@ -7765,7 +7817,7 @@ function applyAddress(p) {
     if (!look.advanced) setChartMode("advanced");
     if (layout) applyLayout(layout);
     if (stock && p.get("frame") === "weekly" && frame !== "weekly") setFrame("weekly");
-    if (p.get("studies") !== null) { const wanted = p.get("studies").split(","); look.studies = Object.fromEntries(Study.IDS.map(k => [k, wanted.includes(k) || Boolean(layout && look.studies[k])])); }
+    if (p.get("studies") !== null) { const wanted = p.get("studies").split(","); look.studies = Object.fromEntries(Study.IDS.map(k => [k, wanted.includes(k) || Boolean(layout && look.studies[k])])); look.hidden = readHidden(null, {}); }
     redrawStudies();
     if (own) save(chartKey, own); else forget(chartKey); // applyLayout() saves; an address must not change the user's own setting
   }
