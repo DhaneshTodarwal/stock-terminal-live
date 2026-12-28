@@ -227,6 +227,8 @@ body[data-mode=live] .tag { border-color: #bccdf0; background: var(--accent-wash
 .tip div { display: flex; justify-content: space-between; gap: var(--s2); } .tip span { color: var(--muted); } .tip b.gain { color: var(--buy); } .tip b.loss { color: var(--avoid); }
 #chartTop.drawing { touch-action: none; }
 #chartTop.over { cursor: pointer; }
+.price-axis { position: absolute; top: 0; right: 0; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.auto-scale { position: absolute; right: 0; bottom: 0; padding: 0; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-wash); color: var(--accent); font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
 #drawTools { flex-wrap: wrap; }
 /* Hint and row never move the chart: the next click must land where it was aimed. */
 .draw-hint { position: absolute; left: 8px; right: 70px; bottom: 32px; margin: 0; padding: 4px 8px; width: fit-content; border: 1px solid var(--line); border-radius: var(--r); background: rgba(255,255,255,.95); font-size: var(--t-sm); pointer-events: none; }
@@ -660,6 +662,8 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         <div class="chart-box" id="chartBox">
           <canvas id="chart" aria-hidden="true"></canvas>
           <canvas id="chartTop" tabindex="0" role="img" aria-describedby="chartHelp"></canvas>
+          <div class="price-axis" id="chartAxis" aria-hidden="true"></div>
+          <button type="button" class="auto-scale" id="chartAuto" aria-label="Auto: fit the price scale to the candles again" title="Fit the price scale to the candles again" hidden>Auto</button>
           <div class="tip" id="chartTip" aria-hidden="true" hidden></div>
           <p class="draw-hint adv" id="drawHint" role="status" hidden></p>
         </div>
@@ -3048,13 +3052,35 @@ const ChartMath = (() => {
     const pad = (high - low) * 0.08 || Math.abs(high) * 0.1 || 1;
     return { low: low - pad, high: high + pad };
   }
-  return { MIN_SPAN, paneHeight, paneScale, clamp, maxSpan, clampRange, rangeFor, zoomAt, panBy, pinch, visible, xOf, positionAt, candleAt, glide, niceStep, timeTicks, spread };
+  // Price scale { low, high } in paise. The plot runs from `top` (high) to `bottom` (low), in px.
+  const priceY = (p, scale, top, bottom) => top + (scale.high - p) / (scale.high - scale.low) * (bottom - top);
+  const priceOf = (y, scale, top, bottom) => scale.high - (y - top) / (bottom - top) * (scale.high - scale.low);
+  // Set by hand, a scale shows at most STRETCH times less or SQUEEZE times more than `fit` (the automatic
+  // scale), never less than 50 paise, and never a price below zero.
+  // AXIS_WAY 1: pulling the axis down makes the candles taller. -1 would turn both directions round.
+  const STRETCH = 20, SQUEEZE = 10, LEAST = 50, AXIS_WAY = 1;
+  const aboveZero = (low, span) => ({ low: Math.max(0, low), high: Math.max(0, low) + span });
+  // The axis was pulled `dy` px (down is positive) on a plot `height` px high, starting from `start`.
+  function scaleBy(start, dy, height, fit) {
+    const was = start.high - start.low, whole = fit.high - fit.low;
+    const least = Math.min(was, Math.max(LEAST, whole / STRETCH)), most = Math.max(was, LEAST, whole * SQUEEZE);
+    const span = clamp(was * Math.exp(-AXIS_WAY * dy / height * 3), least, most);
+    return aboveZero((start.low + start.high - span) / 2, span);
+  }
+  // The chart was pulled `dy` px up or down. The middle stays among the prices of `fit`, so the candles cannot get lost.
+  function slideBy(start, dy, height, fit) {
+    const span = start.high - start.low, mid = (start.low + start.high) / 2;
+    return aboveZero(clamp(mid + dy / height * span, Math.min(mid, fit.low), Math.max(mid, fit.high)) - span / 2, span);
+  }
+  return { priceY, priceOf, scaleBy, slideBy, MIN_SPAN, paneHeight, paneScale, clamp, maxSpan, clampRange, rangeFor, zoomAt, panBy, pinch, visible, xOf, positionAt, candleAt, glide, niceStep, timeTicks, spread };
 })();
 
-// options: base, overlay (canvases), tip (element), colors, formatPrice(rupees, step),
+// options: base, overlay (canvases), tip, axis (strip over the prices), auto (button) (elements), colors, formatPrice(rupees, step),
 // formatDate(iso), tipContent(i), onRange(byUser), onCursor(i or null), onReset(),
 // onDraw(shape) with shape from Draw.complete(), onTool(tool or null), onSelect(id or null), onEdit(id, shape),
 // magnet() -> true while new points snap to open, high, low or close
+// Price scale: automatic (fits the visible candles) until the axis is dragged. Then `manual` holds a fixed
+// { low, high } through panning, zooming, resizing and new prices, until autoScale() or another stock or period.
 // Data given to set(): dates, series (paise), marks, plus these, all optional and drawn if present:
 //   marks: { loose: true } is drawn where the scale allows, but never stretches the scale
 //   averages [{ values, color, width, dash }]      lines over the candles
@@ -3064,7 +3090,7 @@ const ChartMath = (() => {
 //   flags    [null or { side, absorbed }]          marks beside single candles
 //   drawings [{ id, type, a: { i, price }, b, c, text, tagged, locked }]   see ui_draw.js, rupees; tagged: the line is a mark
 function ChartView(options) {
-  const M = ChartMath, { base, overlay, tip, colors: C } = options;
+  const M = ChartMath, { base, overlay, tip, axis, auto, colors: C } = options;
   const ctx = base.getContext("2d", { alpha: false }), top = overlay.getContext("2d");
   const FONT = ' system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -3074,6 +3100,7 @@ function ChartView(options) {
   let motion = null, cursor = null, tipFor = null; // motion: running glide or tween; cursor: { i, x, y }
   let tool = null, draft = null; // drawing tool in use; draft: { points, now, x, y, first }
   let picked = null, grab = null; // id of the selected drawing; grab: { id, key, from, shape, now, moved } while it is moved
+  let manual = null, pull = null; // price scale set by hand; pull: { id, type, y, scale, fit, moved } while the axis is dragged
   const POINTS = Draw.POINTS;
   const stats = { draws: 0, last: 0, times: [] };
   const total = () => data.dates.length;
@@ -3171,9 +3198,10 @@ function ChartView(options) {
   function drawBase() {
     const { ratio } = size, s = data.series;
     L = layout();
-    const { first, last } = M.visible(range, total()), goal = wantedScale(first, last) || scale;
+    placeAxis();
+    const { first, last } = M.visible(range, total()), goal = manual || wantedScale(first, last) || scale;
     let easing = false;
-    if (!scale || calm.matches || !goal) scale = goal;
+    if (!scale || manual || calm.matches || !goal) scale = goal;
     else {
       const tolerance = (goal.high - goal.low) * 0.002, ease = k => scale[k] += (goal[k] - scale[k]) * 0.35;
       ease("low"); ease("high");
@@ -3187,12 +3215,16 @@ function ChartView(options) {
     ctx.textBaseline = "middle";
     ctx.lineJoin = ctx.lineCap = "round";
     const { low, high } = scale, x = i => M.xOf(i, range, L.plotW);
-    const y = p => L.top + (high - p) / (high - low) * (L.priceBottom - L.top);
+    const y = p => M.priceY(p, { low, high }, L.top, L.priceBottom);
     L.y = y; L.x = x;
 
     drawGrid(low, high, y, x);
+    // Set by hand, the scale can leave prices outside. They end above the volume bars instead of running over them.
+    L.drawBottom = manual ? L.priceBottom + 4 : L.mainBase;
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, L.plotW, L.mainBase); ctx.clip();
+    if (L.hasVolume) drawVolume(s, first, last, x);
+    ctx.beginPath(); ctx.rect(0, 0, L.plotW, L.drawBottom); ctx.clip();
     const shown = data.marks.filter(m => !m.outside && !(moving() && m.id === grab.id) && y(m.high * 100) < L.priceBottom && y(m.low * 100) > L.top);
     if (data.profile) drawProfile(data.profile, y);
     for (const m of shown) if (m.high > m.low) drawBand(m, y, x);
@@ -3209,7 +3241,7 @@ function ChartView(options) {
       ctx.setLineDash([]);
     }
     const b = data.breakout;
-    if (b && b.i >= first && b.i <= last) {
+    if (b && b.i >= first && b.i <= last && inside(s, b.i, y)) {
       const px = x(b.i), tipY = Math.min(L.priceBottom - 24, y(s.l[b.i]) + 6);
       ctx.fillStyle = C.accent;
       ctx.beginPath(); ctx.moveTo(px, tipY); ctx.lineTo(px - 5, tipY + 8); ctx.lineTo(px + 5, tipY + 8); ctx.fill();
@@ -3224,11 +3256,13 @@ function ChartView(options) {
     drawLabels(shown, y, x);
     return easing;
   }
+  // False when the whole candle is above or below the price scale; then nothing may point at it.
+  const inside = (s, i, y) => y(s.l[i]) >= L.top && y(s.h[i]) <= L.priceBottom;
   // Backtest: B = bought (triangle below the candle), S = sold (above it, green after a profit, red after a loss).
   function drawTrades(s, first, last, x, y) {
     ctx.font = "600 11px" + FONT; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = C.surface;
     for (const t of data.trades) {
-      if (t.i < first || t.i > last) continue;
+      if (t.i < first || t.i > last || !inside(s, t.i, y)) continue;
       const px = x(t.i), bought = t.kind === "in", d = bought ? 1 : -1;
       const tip = bought ? Math.min(L.priceBottom - 22, y(s.l[t.i]) + 4) : Math.max(L.top + 22, y(s.h[t.i]) - 4);
       ctx.fillStyle = bought ? C.accent : t.won ? C.up : C.down;
@@ -3332,7 +3366,7 @@ function ChartView(options) {
       });
       c.strokeStyle = C.accent; c.setLineDash([3, 4]); stroke([x1, y1, x2, y2]); c.setLineDash([]);
     } else for (const l of lines) stroke(l);
-    if (d.type === "measure") {
+    if (d.type === "measure" && Math.max(y1, y2) >= L.top && Math.min(y1, y2) <= L.priceBottom) {
       const m = Draw.measure(d.a, d.b), n = Math.abs(m.candles), sign = m.by >= 0 ? "+" : "\u2212", text = sign + Math.abs(m.pct).toFixed(2) + "%  " + sign + price(Math.abs(m.by)) + "  " + n + (n === 1 ? " candle" : " candles");
       c.font = "600 11px" + FONT;
       const w = c.measureText(text).width + 10, py = M.clamp(Math.min(y1, y2) - 14, L.top + 9, L.priceBottom - 9);
@@ -3413,15 +3447,18 @@ function ChartView(options) {
     const left = m.start === undefined ? 0 : M.clamp(x(m.start) - L.step / 2, 0, L.plotW);
     ctx.fillStyle = m.fill;
     ctx.fillRect(left, y1, L.plotW - left, height);
-    if (m.edge) { ctx.fillStyle = m.color; ctx.fillRect(left, y1, L.plotW - left, 1); ctx.fillRect(left, y1 + height - 1, L.plotW - left, 1); }
+    if (m.edge) { // no edge where the zone goes on outside the scale
+      ctx.fillStyle = m.color;
+      if (y(m.high * 100) >= L.top) ctx.fillRect(left, y1, L.plotW - left, 1);
+      if (y(m.low * 100) <= L.priceBottom) ctx.fillRect(left, y1 + height - 1, L.plotW - left, 1);
+    }
   }
-  // Hollow = close at or above open, filled = close below open. One path per colour.
-  function drawCandles(s, first, last, x, y) {
-    const body = Math.max(1, Math.min(18, Math.floor(L.step * 0.72))), thin = L.step < 2.2, hollow = body >= 4;
+  const bodyWidth = () => Math.max(1, Math.min(18, Math.floor(L.step * 0.72)));
+  function drawVolume(s, first, last, x) {
+    const body = bodyWidth(), spikes = [];
     let most = 1;
-    if (L.hasVolume) for (let i = first; i <= last; i++) if (s.v[i] > most) most = s.v[i];
-    const spikes = [];
-    if (L.hasVolume) for (const spike of [false, true]) {
+    for (let i = first; i <= last; i++) if (s.v[i] > most) most = s.v[i];
+    for (const spike of [false, true]) {
       ctx.fillStyle = spike ? C.spike : C.volume;
       ctx.beginPath();
       for (let i = first; i <= last; i++) {
@@ -3434,6 +3471,10 @@ function ChartView(options) {
     }
     ctx.fillStyle = C.spike;
     for (const [px, py] of spikes) { ctx.beginPath(); ctx.arc(px, Math.max(L.priceBottom + 4, py), 2.5, 0, 7); ctx.fill(); }
+  }
+  // Hollow = close at or above open, filled = close below open. One path per colour.
+  function drawCandles(s, first, last, x, y) {
+    const body = bodyWidth(), thin = L.step < 2.2, hollow = body >= 4;
     ctx.lineWidth = 1;
     for (const up of [true, false]) {
       ctx.strokeStyle = ctx.fillStyle = up ? C.up : C.down;
@@ -3488,7 +3529,7 @@ function ChartView(options) {
     for (const p of L.panes) if (p.pane.value) top.fillText(p.pane.value(at), p.labelEnd, p.top + 9.5);
     const chosen = moving() ? grab.now : picked && shapes().find(d => d.id === picked);
     if (draft || chosen) {
-      top.save(); top.beginPath(); top.rect(0, 0, L.plotW, L.mainBase); top.clip();
+      top.save(); top.beginPath(); top.rect(0, 0, L.plotW, L.drawBottom); top.clip();
       if (chosen) drawShape(top, chosen, true);
       if (draft) drawShape(top, tool === "anchor" ? { type: tool, a: draft.now } : Draw.complete(tool, [...draft.points, draft.now]));
       top.restore();
@@ -3516,7 +3557,7 @@ function ChartView(options) {
     const width = 176, left = px > L.plotW / 2 ? Math.max(4, px - width - 14) : Math.min(L.plotW - width - 4, px + 14);
     tip.style.transform = "translate(" + Math.round(left) + "px," + (L.top + 4) + "px)";
   }
-  const priceAt = y => (scale.high - (M.clamp(y, L.top, L.priceBottom) - L.top) / (L.priceBottom - L.top) * (scale.high - scale.low)) / 100;
+  const priceAt = y => M.priceOf(M.clamp(y, L.top, L.priceBottom), scale, L.top, L.priceBottom) / 100;
   function setCursor(next) { cursor = next; request(false); }
   const cursorAt = (x, y) => setCursor({ x, y, i: M.candleAt(x, range, L.plotW, total()) });
 
@@ -3526,7 +3567,8 @@ function ChartView(options) {
   const place = e => { const r = overlay.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const busy = () => Boolean(pinching || grab || (press && (press.moved || press.cross)));
   function startPress(p, id, type, moved = false) {
-    press = { id, type, x: p.x, y: p.y, range, moved, cross: false, trail: [{ x: p.x, t: performance.now() }] };
+    // With a scale set by hand the chart also moves up and down. A finger may start that way only where the page does not scroll.
+    press = { id, type, x: p.x, y: p.y, range, scale: manual, fit: manual && fitNow(), upright: Boolean(manual) && (type === "mouse" || getComputedStyle(overlay).touchAction === "none"), moved, cross: false, trail: [{ x: p.x, t: performance.now() }] };
   }
   // ---------- drawing ----------
   // Two points by dragging, or by clicks; one point by one click; a third point (channel) by one more click.
@@ -3573,7 +3615,7 @@ function ChartView(options) {
   }
   // The newest drawing within reach of the pointer.
   function under(p, reach) {
-    if (!L || !L.y || p.x > L.plotW || p.y > L.mainBase) return null;
+    if (!L || !L.y || p.x > L.plotW || p.y > L.drawBottom) return null;
     for (const d of [...shapes()].reverse().sort((a, b) => (b.id === picked) - (a.id === picked))) {
       const found = !d.locked && Draw.hit(outline(d), p.x, p.y, reach, d.id === picked);
       if (found) return { ...found, id: d.id, shape: d };
@@ -3589,7 +3631,7 @@ function ChartView(options) {
     request(first); // the base layer is drawn once without it, then only the top layer changes
   }
   overlay.addEventListener("pointerdown", e => {
-    if (e.button !== 0 || !L || !scale || pointers.size === 2) return;
+    if (e.button !== 0 || !L || !scale || pull || pointers.size === 2) return;
     motion = null;
     const p = place(e);
     pointers.set(e.pointerId, p);
@@ -3630,9 +3672,9 @@ function ChartView(options) {
     if (!press) { if (e.pointerType === "mouse" && L) { overlay.classList.toggle("over", Boolean(under(p, 6))); cursorAt(p.x, p.y); } return; }
     if (e.pointerId !== press.id) return;
     if (press.cross) return cursorAt(p.x, p.y);
-    const dx = p.x - press.x;
+    const dx = p.x - press.x, dy = p.y - press.y;
     if (!press.moved) {
-      if (Math.abs(dx) < (press.type === "mouse" ? 3 : 7)) return;
+      if (Math.max(Math.abs(dx), press.upright ? Math.abs(dy) : 0) < (press.type === "mouse" ? 3 : 7)) return;
       press.moved = true;
       clearTimeout(hold);
       setCursor(null);
@@ -3640,6 +3682,7 @@ function ChartView(options) {
     }
     press.trail.push({ x: p.x, t: performance.now() });
     if (press.trail.length > 12) press.trail.shift();
+    if (manual && press.scale) manual = M.slideBy(press.scale, dy, L.priceBottom - L.top, press.fit);
     setRange(M.panBy(press.range, -dx / L.step, total()));
   });
   function release(e) {
@@ -3697,7 +3740,7 @@ function ChartView(options) {
   overlay.addEventListener("contextmenu", e => { if (busy() || pointers.size) e.preventDefault(); });
   // Not passive on purpose: the page must not scroll once the chart owns the gesture.
   overlay.addEventListener("touchmove", e => { if ((tool || busy()) && e.cancelable) e.preventDefault(); }, { passive: false });
-  overlay.addEventListener("wheel", e => {
+  function wheel(e) {
     if (!L) return;
     e.preventDefault();
     motion = null;
@@ -3705,16 +3748,65 @@ function ChartView(options) {
     if (e.shiftKey || Math.abs(dx) > Math.abs(dy)) return setRange(M.panBy(range, (dx || dy) / L.step, total()));
     const factor = Math.exp(M.clamp(dy * (e.ctrlKey ? 0.012 : 0.0016), -0.35, 0.35));
     setRange(M.zoomAt(range, factor, M.positionAt(M.clamp(place(e).x, 0, L.plotW), range, L.plotW), total()));
-  }, { passive: false });
+  }
+  for (const target of [overlay, axis]) target.addEventListener("wheel", wheel, { passive: false });
+
+  // ---------- price axis ----------
+  // The strip is its own element: what starts on it never reaches the chart, and the page does not scroll there.
+  let axisTap = null, axisBox = "";
+  function fitNow() { const v = M.visible(range, total()); return wantedScale(v.first, v.last) || scale; }
+  function placeAxis() {
+    const next = [L.plotW, L.mainBase, L.baseY].join();
+    if (next === axisBox) return;
+    axisBox = next;
+    axis.style.left = auto.style.left = L.plotW + "px";
+    axis.style.height = L.mainBase + "px";
+    auto.style.top = L.baseY + 1 + "px";
+  }
+  function setManual(next) {
+    manual = next;
+    if (!next && document.activeElement === auto) overlay.focus({ preventScroll: true });
+    auto.hidden = !next;
+    request();
+  }
+  function autoScale() { pull = null; setManual(null); } // eases back to the automatic scale
+  axis.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || !L || !scale || pull || pointers.size) return;
+    motion = null;
+    axis.setPointerCapture(e.pointerId);
+    setCursor(null);
+    pull = { id: e.pointerId, type: e.pointerType, y: e.clientY, scale: null, fit: null, moved: false };
+  });
+  axis.addEventListener("pointermove", e => {
+    if (!pull || e.pointerId !== pull.id) return;
+    if (!pull.moved) {
+      if (Math.abs(e.clientY - pull.y) < (pull.type === "mouse" ? 3 : 7)) return;
+      Object.assign(pull, { moved: true, y: e.clientY, scale: { ...scale }, fit: fitNow() }); // from here on, so nothing jumps
+    }
+    setManual(M.scaleBy(pull.scale, e.clientY - pull.y, L.priceBottom - L.top, pull.fit));
+  });
+  for (const name of ["pointerup", "pointercancel"]) axis.addEventListener(name, e => {
+    if (!pull || e.pointerId !== pull.id) return;
+    const done = pull, now = performance.now();
+    pull = null;
+    if (!done.moved && name === "pointerup" && !tool) select(null); // like a click beside a drawing
+    if (done.moved || name === "pointercancel" || done.type === "mouse") { axisTap = null; return; } // the mouse has dblclick
+    if (axisTap && now - axisTap.t < 320 && Math.abs(done.y - axisTap.y) < 28) { axisTap = null; return autoScale(); }
+    axisTap = { t: now, y: done.y };
+  });
+  axis.addEventListener("dblclick", autoScale);
+  axis.addEventListener("contextmenu", e => e.preventDefault());
+  auto.addEventListener("click", autoScale);
 
   // ---------- public ----------
   const anchorNow = () => range.to >= total() ? total() : (range.from + range.to) / 2;
   return {
     stats, resize, drawNow, request,
     get range() { return range; }, get layout() { return L; }, get cursor() { return cursor && cursor.i; }, get context() { return ctx; }, get tool() { return tool; }, setTool, get picked() { return picked; }, select,
+    autoScale, get scale() { return scale; }, get manual() { return Boolean(manual); },
     set(next) { // same id = same stock and period, so the view stays where it is
       const same = data && data.id === next.id, grew = same ? next.dates.length - total() : 0, atEnd = same && range.to >= total();
-      if (!same) { setTool(null); grab = null; }
+      if (!same) { setTool(null); grab = null; autoScale(); }
       data = next;
       if (picked && !shapes().some(d => d.id === picked && !d.locked)) { grab = null; select(null); }
       data.hasVolume = data.series.v.some(v => v > 0);
@@ -5114,7 +5206,7 @@ function tipContent(i) {
     ...(look.advanced ? advancedTip(i).map(([label, value, className]) => row(label, value, className)) : [])];
 }
 
-const priceChart = ChartView({ base: $("chart"), overlay: $("chartTop"), tip: $("chartTip"),
+const priceChart = ChartView({ base: $("chart"), overlay: $("chartTop"), tip: $("chartTip"), axis: $("chartAxis"), auto: $("chartAuto"),
   colors: { surface: COLORS.surface, ink: COLORS.ink, muted: COLORS.muted, accent: COLORS.accent, up: COLORS.up, down: COLORS.down,
     grid: "#eef0f3", axis: "#d5d9e0", volume: "#cfd5de", spike: "#5b6678", cross: "#8a93a1" },
   formatPrice: chartPrice, formatDate: niceDate, tipContent,
@@ -5157,14 +5249,15 @@ function showReadout(cursor) {
   $("readout").replaceChildren(candle, lines);
 }
 function showChartHelp() {
-  $("chartHelp").textContent = "Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. Tap or hover to read a candle. "
+  $("chartHelp").textContent = "Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. "
+    + "Drag the prices on the right down to make candles taller, up to make them flatter; double-click or double-tap them, or press Auto, to fit again. Tap or hover to read a candle. "
     + "Hollow green candle: closed at or above its open. Filled red candle: closed below it. A dot over a volume bar marks 2x normal volume or more. Zones are estimated from daily candles."
     + (look.advanced ? advancedHelp() : "")
     + (frame === "weekly" ? " The averages here are in weeks; Risk facts use daily ones." : "")
     + (isLive() ? " The shaded candle is today's and still forming. Zones and indicators use completed days only. The blue line is the latest price." : "");
 }
 const defaultCount = name => { const small = window.innerWidth < 600; return name === "daily" ? (small ? 63 : 126) : small ? 26 : 52; };
-function resetView() { priceChart.show(shownCount, true); }
+function resetView() { priceChart.autoScale(); priceChart.show(shownCount, true); }
 function setFrame(name) {
   frame = name;
   press($("frames"), b => b.dataset.frame === name);
