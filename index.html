@@ -3057,8 +3057,8 @@ const ChartMath = (() => {
   const priceOf = (y, scale, top, bottom) => scale.high - (y - top) / (bottom - top) * (scale.high - scale.low);
   // Set by hand, a scale shows at most STRETCH times less or SQUEEZE times more than `fit` (the automatic
   // scale), never less than 50 paise, and never a price below zero.
-  // AXIS_WAY 1: pulling the axis down makes the candles taller. -1 would turn both directions round.
-  const STRETCH = 20, SQUEEZE = 10, LEAST = 50, AXIS_WAY = 1;
+  // AXIS_WAY -1, as in TradingView: pulling the axis up makes the candles taller, down makes them flatter. 1 would turn both round.
+  const STRETCH = 20, SQUEEZE = 10, LEAST = 50, AXIS_WAY = -1;
   const aboveZero = (low, span) => ({ low: Math.max(0, low), high: Math.max(0, low) + span });
   // The axis was pulled `dy` px (down is positive) on a plot `height` px high, starting from `start`.
   function scaleBy(start, dy, height, fit) {
@@ -5250,7 +5250,7 @@ function showReadout(cursor) {
 }
 function showChartHelp() {
   $("chartHelp").textContent = "Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. "
-    + "Drag the prices on the right down to make candles taller, up to make them flatter; double-click or double-tap them, or press Auto, to fit again. Tap or hover to read a candle. "
+    + "Drag the prices on the right up to make candles taller, down to make them flatter; double-click or double-tap them, or press Auto, to fit again. Tap or hover to read a candle. "
     + "Hollow green candle: closed at or above its open. Filled red candle: closed below it. A dot over a volume bar marks 2x normal volume or more. Zones are estimated from daily candles."
     + (look.advanced ? advancedHelp() : "")
     + (frame === "weekly" ? " The averages here are in weeks; Risk facts use daily ones." : "")
