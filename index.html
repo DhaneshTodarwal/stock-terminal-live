@@ -942,7 +942,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
               <li><strong>CVD:</strong> the running total of taker delta. It starts at 0 at the first candle on the screen, so its level means nothing, only its change does.</li></ul>
             <p class="note"><strong>A real example:</strong> BTC/USDT on Binance, week of 21 to 27 Dec 2026. The price went up 6.1%, and still the taker delta was −1,020 BTC, with a taker buy share of 49.68%. Price and delta went different ways. That is a description of one week. It does not say what comes next, and no rule in this app uses it.</p>
             <p class="small muted">One exchange and one pair only: not the whole market. Volume is what Binance reports. This is not the same as the delta on the stock pages, which is an estimate from the shape of the candles, so do not compare the two.</p></details>
-          <p class="small muted" id="coinHelp">Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. Drag the prices on the right to make candles taller or flatter. Tap or hover to read a candle. With the mouse, drag a line of yours to move it; with a finger, tap it first, then drag. Double-press a tool to keep it active. Shift keeps a line straight; Shift and drag measures. Ctrl turns the magnet round. Keys: arrows move, Shift and arrows move the crosshair, plus and minus zoom, 0 resets, Ctrl+Z undoes, Alt+T trend line, Alt+H horizontal, Alt+V vertical, Alt+F Fibonacci.</p>
+          <p class="small muted" id="coinHelp">Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. Drag the prices on the right to make candles taller or flatter. Tap or hover to read a candle. With the mouse, drag a line of yours to move it; with a finger, tap it first, then drag. Double-press a drawing tool to keep it active (not the stop line). Shift keeps a line straight; Shift and drag measures. Ctrl turns the magnet round. Keys: arrows move, Shift and arrows move the crosshair, plus and minus zoom, 0 resets, Ctrl+Z undoes, Alt+T trend line, Alt+H horizontal, Alt+V vertical, Alt+F Fibonacci.</p>
         </div>
       </div>
     </section>
@@ -954,21 +954,23 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <details class="more" id="coinFarther" hidden><summary id="coinFartherTitle"></summary><div id="coinFartherList"></div></details>
       <p class="small muted" id="coinHeatNote"></p>
       <h3>Tell me at a price</h3>
-      <p class="small muted">Only while this page is open and seen. With another page, another tab or the screen off, nothing is watched. No sound, no message.</p>
+      <p class="small muted">Only while this page is open and seen. With another page, another tab or the screen off, nothing is watched. No sound, no message. <strong>Only the pair on the screen is watched, and only while it is LIVE.</strong> Alerts of other pairs wait until you open that pair. New prices are compared at most 4 times a second, so a very short touch between two of them can be missed.</p>
       <form class="alert-form" id="coinAlertForm"><div><label for="coinAlertPrice">Price</label><input id="coinAlertPrice" inputmode="decimal" autocomplete="off"></div><button type="submit" class="btn">Tell me</button></form>
       <p class="note warn" id="coinAlertBad" role="alert" hidden></p>
       <ul id="coinAlertList"></ul>
+      <div class="small muted" id="coinAlertPaused" hidden></div>
       <details class="more" id="coinMaps"><summary>Liquidation maps on other sites</summary>
         <p class="small">Outside sites, not checked by this app. They say that they show forced-closing prices from public positions, such as on Hyperliquid. <strong>Binance positions cannot be read by anyone outside, so no such map is a fact about this chart.</strong> Levels move and can vanish.</p>
         <ul class="list"><li><a href="https://blockmetric.io/heatmap" target="_blank" rel="noopener noreferrer">Blockmetric heatmap</a></li>
           <li><a href="https://hyperperps.app/hyperliquid-liquidation-heatmap" target="_blank" rel="noopener noreferrer">HyperPerps heatmap</a>. That site also offers trading with real money and a bot. For looking only: connect no wallet there.</li></ul></details></section>
     <section id="coinEvents" role="tabpanel" aria-labelledby="coinTab-events" hidden><h2>Events, times in IST</h2>
-      <p class="small muted">Dates looked up on 29 Dec 2026. A release can be moved, for example in a US government shutdown; this page cannot know that.</p>
+      <p class="small muted">Dates looked up on 29 Dec 2026. A release can be moved, for example in a US government shutdown; this page cannot know that. Fed days are from the Fed. CPI and jobs days are from the release schedule of the US government for 2027 (OMB); the pages of BLS refused an automatic check, so these days are not confirmed at BLS itself. 08:30 in New York is the usual time of BLS.</p>
       <div id="coinEventWarn"></div>
       <ul id="coinEventList"></ul>
-      <p class="small">Check at the source: <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">Federal Reserve</a> &middot; <a href="https://www.bls.gov/schedule/news_release/cpi.htm" target="_blank" rel="noopener noreferrer">BLS, CPI</a> &middot; <a href="https://www.bls.gov/schedule/news_release/empsit.htm" target="_blank" rel="noopener noreferrer">BLS, jobs</a> &middot; <a href="https://www.deribit.com/kb/settlement" target="_blank" rel="noopener noreferrer">Deribit</a></p>
+      <p class="small">Check at the source: <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">Federal Reserve</a> &middot; <a href="https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf" target="_blank" rel="noopener noreferrer">US release schedule 2027 (PDF)</a> &middot; <a href="https://www.bls.gov/schedule/news_release/cpi.htm" target="_blank" rel="noopener noreferrer">BLS, CPI</a> &middot; <a href="https://www.bls.gov/schedule/news_release/empsit.htm" target="_blank" rel="noopener noreferrer">BLS, jobs</a> &middot; <a href="https://www.deribit.com/kb/settlement" target="_blank" rel="noopener noreferrer">Deribit</a></p>
       <details class="more"><summary>Waiting window, and what is missing</summary>
         <p class="small"><strong>Own rule, untested.</strong> Around an event the checklist gives no verdict: Fed 60 min before to 120 min after, CPI and jobs report 30 min before to 90 min after, options expiry 60 min on both sides. It says nothing about the direction.</p>
+        <p class="small">The Fed, CPI and jobs dates start in January 2027. On candles of 2026 only the options expiries are marked, because they follow a rule; that does not mean that nothing else happened. The Fed meeting of 26 and 27 Oct 2027 is left out: the Fed calls it a strategy meeting without a rate decision.</p>
         <p class="small">Not covered: surprise news, exchange outages, court and ETF decisions, Ethereum upgrades, Fed speeches, PCE, GDP.</p></details></section>
     <section id="coinSetup" role="tabpanel" aria-labelledby="coinTab-checks" hidden><h2 id="coinSetupTitle">Zones: facts to check</h2>
       <p class="note"><strong>Untested rule, for paper learning.</strong> The limits were chosen by hand on 29 Dec 2026. Nobody has shown that they make money. It looks only at rising markets and only at completed candles.</p>
@@ -5383,7 +5385,7 @@ function ChartView(options) {
     if (data.flags && L.step >= 2.5) drawFlags(s, first, last, x, y);
     for (const m of shown) if (m.high === m.low) {
       const py = Math.round(y(m.low * 100)) + 0.5;
-      ctx.strokeStyle = m.color; ctx.lineWidth = m.width || m.name === "stop" || m.name === "target" ? 1.5 : 1;
+      ctx.strokeStyle = m.color; ctx.lineWidth = m.width || (m.name === "stop" || m.name === "target" ? 1.5 : 1);
       ctx.setLineDash(m.dash || []);
       ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(L.plotW, py); ctx.stroke();
       ctx.setLineDash([]);
@@ -5541,7 +5543,7 @@ function ChartView(options) {
         c.strokeStyle = whole ? d.color || C.accent : f.ratio === 0.5 || f.ratio === 0.618 ? C.wait : C.muted;
         stroke(l);
         c.font = "600 11px" + FONT; c.lineWidth = 3; c.strokeStyle = C.surface; c.strokeText(text, l[0] + 4, l[1] - 7); // readable over candles
-        c.lineWidth = chosen ? 2.25 : 1.5; c.fillStyle = C.ink; c.fillText(text, l[0] + 4, l[1] - 7);
+        c.lineWidth = (d.width || 1.5) + (chosen ? 0.75 : 0); c.fillStyle = C.ink; c.fillText(text, l[0] + 4, l[1] - 7);
       });
       c.strokeStyle = d.color || C.accent; c.setLineDash([3, 4]); stroke([x1, y1, x2, y2]); c.setLineDash([]);
     } else { c.setLineDash(d.dash || []); for (const l of lines) stroke(l); c.setLineDash([]); }
@@ -7903,8 +7905,9 @@ const CoinLevels = (() => {
     return peaks.sort((a, b) => v[b] - v[a]).slice(0, count).map(k => ({ low: (heat.from + k * heat.size) / 100, high: (heat.from + (k + 1) * heat.size) / 100 }));
   }
   // High and low of the last completed day and of the last completed week of this exchange. Seven whole days are needed for a week, else null.
-  function past(daily, now, DAY, weekStart) {
-    const done = daily.filter(c => c.t + DAY <= now), day = done[done.length - 1], span = list => ({ high: Math.max(...list.map(c => c.h)), low: Math.min(...list.map(c => c.l)) });
+  // sure: up to when the candles are final. A day that was still going when it was loaded is not completed, even if it is over by now.
+  function past(daily, now, DAY, weekStart, sure = now) {
+    const done = daily.filter(c => c.t + DAY <= Math.min(now, sure)), day = done[done.length - 1], span = list => ({ high: Math.max(...list.map(c => c.h)), low: Math.min(...list.map(c => c.l)) });
     const end = weekStart(now), week = done.filter(c => c.t >= end - 7 * DAY && c.t < end);
     return { day: day && now - day.t < 2 * DAY ? { t: day.t, ...span([day]) } : null, week: week.length === 7 ? { t: week[0].t, ...span(week) } : null };
   }
@@ -7951,12 +7954,16 @@ const CoinEvents = (() => {
   // before and after: the waiting window in minutes. Chosen by hand, never tested.
   const TYPES = Object.freeze({
     fomc: Object.freeze({ short: "Fed", name: "US Fed rate decision (FOMC)", source: "Federal Reserve", link: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", clock: "14:00", before: 60, after: 120, tentative: true }),
-    cpi: Object.freeze({ short: "CPI", name: "US inflation (CPI)", source: "BLS", link: "https://www.bls.gov/schedule/news_release/cpi.htm", clock: "08:30", before: 30, after: 90, tentative: false }),
-    nfp: Object.freeze({ short: "Jobs", name: "US jobs report (NFP)", source: "BLS", link: "https://www.bls.gov/schedule/news_release/empsit.htm", clock: "08:30", before: 30, after: 90, tentative: false }),
+    cpi: Object.freeze({ short: "CPI", name: "US inflation (CPI)", source: "US release schedule 2027 (OMB), not confirmed at BLS", link: "https://www.bls.gov/schedule/news_release/cpi.htm", clock: "08:30", before: 30, after: 90, tentative: false }),
+    nfp: Object.freeze({ short: "Jobs", name: "US jobs report (NFP)", source: "US release schedule 2027 (OMB), not confirmed at BLS", link: "https://www.bls.gov/schedule/news_release/empsit.htm", clock: "08:30", before: 30, after: 90, tentative: false }),
     expiry: Object.freeze({ short: "Expiry", name: "Monthly options expiry on Deribit", source: "Deribit", link: "https://www.deribit.com/kb/settlement", clock: null, before: 60, after: 60, tentative: false }) });
+  // Checked 30 Dec 2026 IST. fomc: federalreserve.gov, calendar and press release of 12 Nov 2026 (monetary20261112a.htm). The meeting of 26 and 27 Oct 2027 is
+  // "dedicated to the discussion of broad monetary policy strategy issues" and the only one without a policy decision, so it is not a rate decision here.
+  // cpi, nfp: "Schedule of release dates for principal federal economic indicators for 2027" (OMB, whitehouse.gov, FY2027-PFEI.pdf), all 24 days the same.
+  // bls.gov itself refuses scripts (403) and was not opened. The PDF gives days only; 08:30 is the usual time of BLS.
   // [day in New York, UTC]. Both are kept, so that a mistake in one of them shows up in the test.
   const TABLE = Object.freeze({
-    fomc: [["2027-01-27", "2027-01-27T19:00Z"], ["2027-03-17", "2027-03-17T18:00Z"], ["2027-04-28", "2027-04-28T18:00Z"], ["2027-06-09", "2027-06-09T18:00Z"], ["2027-07-28", "2027-07-28T18:00Z"], ["2027-09-15", "2027-09-15T18:00Z"], ["2027-10-27", "2027-10-27T18:00Z"], ["2027-11-17", "2027-11-17T19:00Z"]],
+    fomc: [["2027-01-27", "2027-01-27T19:00Z"], ["2027-03-17", "2027-03-17T18:00Z"], ["2027-04-28", "2027-04-28T18:00Z"], ["2027-06-09", "2027-06-09T18:00Z"], ["2027-07-28", "2027-07-28T18:00Z"], ["2027-09-15", "2027-09-15T18:00Z"], ["2027-11-17", "2027-11-17T19:00Z"]],
     cpi: [["2027-01-13", "2027-01-13T13:30Z"], ["2027-02-11", "2027-02-11T13:30Z"], ["2027-03-10", "2027-03-10T13:30Z"], ["2027-04-13", "2027-04-13T12:30Z"], ["2027-05-12", "2027-05-12T12:30Z"], ["2027-06-10", "2027-06-10T12:30Z"], ["2027-07-14", "2027-07-14T12:30Z"], ["2027-08-11", "2027-08-11T12:30Z"], ["2027-09-14", "2027-09-14T12:30Z"], ["2027-10-14", "2027-10-14T12:30Z"], ["2027-11-10", "2027-11-10T13:30Z"], ["2027-12-10", "2027-12-10T13:30Z"]],
     nfp: [["2027-01-08", "2027-01-08T13:30Z"], ["2027-02-05", "2027-02-05T13:30Z"], ["2027-03-05", "2027-03-05T13:30Z"], ["2027-04-02", "2027-04-02T12:30Z"], ["2027-05-07", "2027-05-07T12:30Z"], ["2027-06-04", "2027-06-04T12:30Z"], ["2027-07-02", "2027-07-02T12:30Z"], ["2027-08-06", "2027-08-06T12:30Z"], ["2027-09-03", "2027-09-03T12:30Z"], ["2027-10-08", "2027-10-08T12:30Z"], ["2027-11-05", "2027-11-05T12:30Z"], ["2027-12-03", "2027-12-03T13:30Z"]] });
   const listed = Object.entries(TABLE).flatMap(([type, rows]) => rows.map(([day, utc]) => ({ id: type + "-" + day, type, day, at: Date.parse(utc) })));
@@ -11781,6 +11788,7 @@ const coinFormats = {}, coinNum = (v, digits = 2) => (coinFormats[digits] = coin
 const coinSigned = (v, unit = "%") => { const r = Math.round(v * 100) / 100; return (r > 0 ? "+" : r < 0 ? "−" : "") + coinNum(Math.abs(r)) + unit; };
 const coinClockText = (t, seconds = true) => new Date(t + 19800000).toISOString().slice(11, seconds ? 19 : 16) + " IST";
 const coinDay = key => niceDate(key.slice(0, 10)) + (key.length > 10 ? ", " + key.slice(11) : "");
+const coinOff = () => coinClocks[coinLook.source] ? coinClocks[coinLook.source].off : 0; // exchange clock minus the clock of this device, 0 if not known
 const coinTime = t => coinDay(Coin.istText(t)) + " IST";
 
 // ---------- start and stop ----------
@@ -11795,12 +11803,13 @@ function stopCoin() { // ends requests, timers and the stream at once
   coinJob = null;
   clearTimeout(coinTimer); clearInterval(coinClock); clearTimeout(coinDue); coinDue = 0;
 }
-const newCoinData = id => ({ id, candles: [], last: null, lag: 0, failures: 0, error: null, ticker: null, tickerError: false, daily: null, dailyDay: "", partial: null, dropped: 0, page: null, pages: 0, whole: false, parts: null, fast: null, candleAt: 0, round: 0, stream: "off" });
+const newCoinData = id => ({ id, candles: [], last: null, lag: 0, failures: 0, error: null, ticker: null, tickerError: false, daily: null, dailyDay: "", sure: 0, partial: null, dropped: 0, page: null, pages: 0, whole: false, parts: null, fast: null, candleAt: 0, round: 0, stream: "off" });
 function startCoin() {
   if (!mayLoadCoin() || coinJob) return;
   const id = coinId();
   if (!COIN || COIN.id !== id) COIN = coinSeen.get(id) || newCoinData(id);
   if (coinSeen.has(id)) { coinSeen.delete(id); coinSeen.set(id, COIN); COIN.error = null; } // the newest is the last
+  if (!COIN.candles.length) coinTiming.asked = performance.now(); // counted from here, not from the load of the page
   const job = coinJob = { abort: new AbortController(), stream: null, data: COIN, calm: false, trades: false };
   coinClock = setInterval(() => {
     if (job.stream) job.stream.check();
@@ -11826,7 +11835,7 @@ async function loadCoin(job) {
         data.candles = first ? list : [...list.filter(c => c.t < data.candles[0].t), ...data.candles];
         data.pages++; data.dropped += dropped;
         if (!first) return showCoin();
-        Object.assign(data, { last: Date.now(), failures: 0 });
+        Object.assign(data, { last: Date.now(), failures: 0, sure: list[list.length - 1].t });
         coinSeen.set(data.id, data);
         if (coinSeen.size > 6) coinSeen.delete(coinSeen.keys().next().value);
         openCoinStream(job);
@@ -11845,18 +11854,18 @@ async function loadCoin(job) {
     showCoin();
   }
 }
-// Smaller candles for a sharper volume by price: only when it is looked at, and again after each completed candle. If they do not come, the coarse way stays.
+// Smaller candles for a sharper volume by price: only when it is looked at, and again after each completed candle. If they do not come, the coarse way stays and they are asked for again after a minute.
 async function loadCoinParts(job) {
   const { source, coin, frame } = coinLook, { data } = job;
   if (job !== coinJob || source !== "binance" || job.parts || !data.whole || !(coinHas("heat") || coinLook.tab === "levels")) return;
   const { done } = coinSeries(), end = done ? data.candles[done - 1].t + Coin.FRAMES[frame].ms : 0, from = done ? data.candles[Math.max(0, done - Coin.WINDOW)].t : 0, key = from + "|" + end;
-  if (!done || (data.parts && data.parts.key === key)) return;
+  if (!done || (data.parts && data.parts.key === key && (data.parts.cols || Math.abs(Date.now() - data.parts.at) < 60000))) return;
   job.parts = true;
   let cols = null;
   try { cols = Coin.columns(await coinClient.parts(coin, frame, from, end, job.abort.signal)); } catch (e) { /* said beside the levels: coarse */ }
   if (job !== coinJob) return;
   job.parts = false;
-  data.parts = { key, cols: cols && cols.v.length ? cols : null, size: Coin.BUILT_FROM[frame] };
+  data.parts = { key, cols: cols && cols.v.length ? cols : null, size: Coin.BUILT_FROM[frame], at: Date.now() };
   drawCoin(); showCoinLevels();
 }
 function coinFailed(job, e) {
@@ -11878,19 +11887,20 @@ async function askCoin(job) {
     const got = await coinClient.latest(source, coin, frame, data.candles[data.candles.length - 1].t, signal);
     if (job !== coinJob) return;
     takeCoin(job, got.candles);
+    data.sure = Math.max(data.sure, got.candles[got.candles.length - 1].t); // every candle before the newest one of a reply is final
     data.failures = 0; data.error = null;
     if (!job.stream) openCoinStream(job); // after a pause
     if (data.round++ % 6 === 0 || !data.ticker || (job.stream && job.stream.fresh)) {
       const extra = async (ask, done) => { // the candles matter more: if one of these fails, the old figures stay, with their time
         try { const got = await ask(); if (job === coinJob) done(got); return true; } catch (e) { if (e.kind === "paused") throw e; return false; }
       };
-      const clock = coinClocks[source];
-      if (Coin.clockUrl(source) && (!clock || Date.now() - clock.asked > 600000)) await extra(() => coinClient.clock(source, signal), c => { coinClocks[source] = { ...c, asked: Date.now() }; coinTiming.delays = []; });
+      const clock = coinClocks[source]; // figures more than a minute off can also mean that the clock of this device was changed: then it is measured again soon
+      if (Coin.clockUrl(source) && (!clock || Math.abs(Date.now() - clock.asked) > (Math.abs(data.lag) > 60000 ? 30000 : 600000))) await extra(() => coinClient.clock(source, signal), c => { coinClocks[source] = { ...c, asked: Date.now() }; coinTiming.delays = []; });
       if (job !== coinJob) return;
-      data.tickerError = !await extra(() => coinClient.ticker(source, coin, signal), t => { data.ticker = t; data.lag = Date.now() - t.asOf; });
+      data.tickerError = !await extra(() => coinClient.ticker(source, coin, signal), t => { data.ticker = t; data.lag = coinNow() - t.asOf; });
       if (job !== coinJob) return;
-      const today = Coin.utcDay(Date.now());
-      if (frame !== "1D" && data.dailyDay !== today) await extra(() => coinClient.days(source, coin, signal), days => { data.daily = days.candles; data.dailyDay = today; });
+      const today = Coin.utcDay(coinNow());
+      if (frame !== "1D" && data.dailyDay !== today) await extra(() => coinClient.days(source, coin, signal), days => { data.daily = days.candles; data.dailyDay = Coin.utcDay(days.candles[days.candles.length - 1].t); }); // asked again until the new day is in the reply
       if (job !== coinJob) return;
     }
   } catch (e) {
@@ -11945,7 +11955,9 @@ window.addEventListener("online", () => { if (coinJob && coinJob.stream) coinJob
 
 // ---------- choices ----------
 function chooseCoin(change) {
+  const from = coinLook.source;
   coinLook = Coin.cleanView({ ...coinLook, ...change });
+  if (coinLook.source !== from) { stopCoin(); Object.assign(coinTiming, { delays: [], lost: 0 }); } // numbers of the other exchange
   keepCoin("view", coinLook);
   dropCoinTool(); coinChart.select(null); coinFocus = null;
   if (COIN && COIN.id !== coinId()) { COIN = null; coinTiming.asked = performance.now(); } // nothing of the other exchange, pair or timeframe stays on the screen
@@ -11983,10 +11995,13 @@ function coinErrorWords(e) {
     clock: ["Times do not fit", "The candles lie in the future. Check the clock of this device."],
     empty: [name + " sent no candles", "The reply was empty."] }[e.kind] || ["The reply of " + name + " could not be used", "It was damaged or in another form than expected, so nothing of it is shown." + press];
 }
-const coinLate = () => Coin.behind(COIN.candles[COIN.candles.length - 1].t, Date.now() - 60000, coinLook.source, coinLook.frame); // one minute of patience after a candle ends
+const coinLate = () => Coin.behind(COIN.candles[COIN.candles.length - 1].t, coinNow() - 60000, coinLook.source, coinLook.frame); // one minute of patience after a candle ends
 const coinHeard = () => COIN.fast && COIN.last !== null ? Math.max(COIN.last, COIN.fast.got) : COIN.last;
 const coinStateNow = () => !COIN || !COIN.candles.length || !coinYes ? "NOT CONNECTED" : Coin.state({ now: Date.now(), last: coinHeard(), lag: COIN.lag, late: coinLate(), failing: Boolean(COIN.error) });
 const sayCoin = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; }; // unchanged text is not announced again
+
+// Daily candles, and the start of the newest one in the last reply: only days before it are completed for sure, whatever the clock says.
+const coinDaily = () => { const list = coinLook.frame === "1D" ? COIN.candles : COIN.daily || []; return { list, sure: coinLook.frame === "1D" ? COIN.sure : list.length ? list[list.length - 1].t : 0 }; };
 
 // ---------- show ----------
 function showCoin() {
@@ -12030,12 +12045,12 @@ function showCoinHead() {
   box.hidden = !e;
   if (e) { const [head, text] = coinErrorWords(e), old = data.last === null ? "" : " The prices shown are from " + coinTime(data.last) + "."; if (box.dataset.said !== head + text + old) { box.dataset.said = head + text + old; box.replaceChildren(icon("warn"), el("div", {}, el("strong", {}, head + ". "), text + old, el("br", {}), button("Try again", againCoin))); } } else { box.dataset.said = ""; box.replaceChildren(); }
   showCoinState();
-  const t = data && data.ticker, of = [coinId(), t && t.asOf, data && data.tickerError, data && data.dailyDay, data && data.candles.length].join();
+  const t = data && data.ticker, of = [coinId(), t && t.asOf, data && data.tickerError, data && data.dailyDay, data && data.sure, data && data.candles.length].join();
   if (coinHeadOf === of) return; // a new price changes none of the figures below
   coinHeadOf = of;
   sayCoin("coinChange", t ? coinSigned(t.pct) + (t.since === "24h" ? " in 24 h" : " since 05:30 IST") : "");
   $("coinChange").className = "coin-change " + (t ? tone(Math.round(t.pct * 100)) : "");
-  const range = data && data.candles.length ? Coin.usualRange(coinLook.frame === "1D" ? data.candles : data.daily || [], Date.now()) : null;
+  const range = data && data.candles.length ? Coin.usualRange(coinDaily().list, Math.min(coinNow(), coinDaily().sure)) : null;
   $("coinStats").replaceChildren(...(t ? [stat(t.since === "24h" ? "Change, last 24 hours" : "Change since 00:00 UTC (05:30 IST)", coinSigned(t.pct), "", tone(Math.round(t.pct * 100))),
     stat("High, last 24 hours", coinNum(t.high), quote), stat("Low, last 24 hours", coinNum(t.low), quote), stat("Volume, last 24 hours", coinNum(t.volume, 0), coin + ", on this exchange")] : []),
     stat("Usual daily range", range === null ? "Unknown" : coinNum(range) + "%", range === null ? "Needs 30 completed daily candles" : "Median of (high − low) / open, last 30 completed UTC days"));
@@ -12047,17 +12062,18 @@ function showCoinState() {
   const state = coinStateNow(), node = $("coinState");
   sayCoin("coinState", state);
   node.classList.toggle("on", state === "LIVE"); node.classList.toggle("late", state === "DELAYED"); node.classList.toggle("bad", state === "NOT CONNECTED");
-  showCoinWhen();
+  showCoinLadderNow(); showCoinWhen();
 }
 // Where the price comes from and how old it is. Never "real time" and never zero: what the clocks cannot tell is said.
 function showCoinWhen() {
   const heard = COIN ? coinHeard() : null, { name } = coinInfo(), stream = coinJob && coinJob.stream, clock = coinClocks[coinLook.source], secs = ms => coinNum(Math.max(0.1, ms / 1000), 1) + " s";
+  const age = heard === null ? 0 : Math.max(0, Date.now() - heard), ago = Math.round(age / 1000) + " s ago"; // a delay was measured when the price came; since then it has grown older
   let words = "";
-  if (heard !== null && coinStateNow() !== "LIVE") words = "Last price received " + (Date.now() - heard < 43200000 ? coinClockText(heard) : coinTime(heard)) + ".";
+  if (heard !== null && coinStateNow() !== "LIVE") words = "Last price received " + (age < 43200000 ? coinClockText(heard) : coinTime(heard)) + ".";
   else if (heard !== null && COIN.stream === "on" && stream && stream.fresh) {
     const d = coinMedian(coinTiming.delays.slice(-5));
-    words = d === null || !clock ? "Stream on, received " + Math.max(0, Math.round((Date.now() - heard) / 1000)) + " s ago; delay not measured." : d <= clock.sure ? "Stream on, less than " + secs(d + clock.sure) + " behind " + name + "." : "Stream on, about " + secs(d) + " behind " + name + " (±" + secs(clock.sure) + ").";
-  } else if (heard !== null) words = "Asked every 5 s, up to about 5 s behind. " + (COIN.stream === "connecting" ? "The stream is connecting." : COIN.stream === "on" ? "The stream is quiet." : "No stream at the moment.");
+    words = d === null || !clock ? "Stream on, received " + ago + "; delay not measured." : age > 2000 ? "Stream on, last price " + ago + "." : d <= clock.sure ? "Stream on, less than " + secs(d + clock.sure) + " behind " + name + "." : "Stream on, about " + secs(d) + " behind " + name + " (±" + secs(clock.sure) + ").";
+  } else if (heard !== null) words = (COIN.error || age > Coin.wait(0) + 500 ? "Last price " + ago + ". " + (COIN.error ? "The last request failed; it is asked again by itself. " : "") : "Asked every 5 s, up to about 5 s behind. ") + (COIN.stream === "connecting" ? "The stream is connecting." : COIN.stream === "on" ? "The stream is quiet." : "No stream at the moment.");
   sayCoin("coinWhen", words);
   showCoinTicks();
 }
@@ -12071,7 +12087,7 @@ function showCoinFacts() {
   if (holes.length) warn.push("Gap: " + counted(total, "candle") + " missing (exchange outage or data fault), not filled in. " + holes.slice(-3).map(g => "After " + coinDay(Coin.keyOf(g.after, frame)) + ": " + num(g.missing, 0)).join(". ") + "." + (holes.length > 3 ? " And " + counted(holes.length - 3, "older gap") + "." : ""));
   if (data.dropped) warn.push(counted(data.dropped, "damaged or repeated row") + " in the replies left out.");
   if (data.partial) warn.push("Older candles did not all come, so the history is shorter than usual.");
-  if (late) warn.push("The newest candle is old: " + counted(late, "candle") + " missing up to now." + (frame === "1D" ? " The newest completed day should be " + niceDate(Coin.lastFullDay(Date.now())) + "." : ""));
+  if (late) warn.push("The newest candle is old: " + counted(late, "candle") + " missing up to now." + (frame === "1D" ? " The newest completed day should be " + niceDate(Coin.lastFullDay(coinNow())) + "." : ""));
   if (coinLook.studies.sma200 && list.length <= 200) warn.push("SMA 200 needs 200 completed candles, so it is not drawn.");
   const blank = coinTaker() ? coinDeltas().filter(d => d === null).length : 0;
   if (blank) warn.push("Taker delta: " + counted(blank, "completed candle") + " came without a usable value. No bar is drawn there and CVD leaves " + (blank === 1 ? "it" : "them") + " out; nothing is guessed.");
@@ -12096,12 +12112,13 @@ const coinChart = ChartView({ base: $("coinCanvas"), overlay: $("coinTop"), tip:
 // Only the last candle is written again when a price comes in. It may show the fast price (Coin.withPrice); COIN.candles never does.
 function coinSeries() {
   const { candles, last, id, made } = COIN, { frame, source } = coinLook, newest = candles[candles.length - 1], shown = Coin.withPrice(newest, COIN.fast, COIN.candleAt, Date.now(), source, frame);
-  if (made && made.from === candles && made.at === last && made.shown.c === shown.c && made.shown.h === shown.h && made.shown.l === shown.l) return made;
-  const { ms } = Coin.FRAMES[frame], forming = newest.t + ms > last, done = candles.length - (forming ? 1 : 0), cols = made ? Coin.freshen(made.cols, made.from, candles) : Coin.columns(candles), n = candles.length - 1, same = made && cols === made.cols;
+  const off = coinOff();
+  if (made && made.from === candles && made.at === last && made.off === off && made.shown.c === shown.c && made.shown.h === shown.h && made.shown.l === shown.l) return made;
+  const { ms } = Coin.FRAMES[frame], forming = newest.t + ms > last + off, done = candles.length - (forming ? 1 : 0), cols = made ? Coin.freshen(made.cols, made.from, candles) : Coin.columns(candles), n = candles.length - 1, same = made && cols === made.cols;
   const times = same ? made.times : candles.map(c => c.t), dates = same ? made.dates : candles.map(c => Coin.keyOf(c.t, frame)), end = done ? candles[done - 1] : null;
   if (same && times.length <= n) { times.push(newest.t); dates.push(Coin.keyOf(newest.t, frame)); }
   for (const k of ["h", "l", "c"]) cols[k][n] = Math.round(shown[k] * 100);
-  return COIN.made = { from: candles, at: last, shown, cols, dates, times, ms, forming, done, key: [id, candles[0].t, done, end && end.c, end && end.h, end && end.l, end && end.v, end && end.b].join() };
+  return COIN.made = { from: candles, at: last, off, shown, cols, dates, times, ms, forming, done, key: [id, candles[0].t, done, end && end.c, end && end.h, end && end.l, end && end.v, end && end.b].join() };
 }
 const coinLast = () => COIN && COIN.candles.length ? coinSeries().shown.c : null;
 function coinStudy(id, make) { // from completed candles only, kept until one of them changes; the candle in progress has no value
@@ -12194,7 +12211,7 @@ function useCoinTool(id, hold = false) {
   dropCoinTool();
   if (same) return;
   coinStopTool = id === "stop";
-  if (hold) coinHold = id;
+  if (hold && !coinStopTool) coinHold = id; // there is only one stop line, so its tool ends with one click
   if (!coinLook.studies[coinStopTool ? "stop" : "drawn"]) switchCoin(coinStopTool ? "stop" : "drawn", true); // what is being placed must be seen
   coinChart.setTool(coinStopTool ? "level" : id);
 }
@@ -12425,7 +12442,7 @@ fitCoinRail();
 
 // The Crypto page, third part: Levels panel, price alerts, events, countdown, the bar of a chosen drawing, connection details. Joined after ui_cryptopro.js.
 // Maths in ui_coinlevels.js and ui_coinevents.js. Everything here is on this device, only while the page is open; nothing grades a level.
-const coinNow = () => Date.now() + (coinClocks[coinLook.source] ? coinClocks[coinLook.source].off : 0); // the time of the exchange, if its clock is known
+const coinNow = () => Date.now() + coinOff(); // the time of the exchange, if its clock is known
 const coinShortPrice = v => coinNum(v, v >= 10000 ? 0 : 2);
 
 // ---------- volume by price: fixed window of 150 completed candles, from smaller candles where they came ----------
@@ -12439,7 +12456,7 @@ function coinHeatNow() {
 const coinHeat = () => coinHeatNow();
 function coinHeatWords() {
   const { name } = coinInfo(), fine = COIN && COIN.parts && COIN.parts.cols;
-  return "Volume by price (est.), last " + Coin.WINDOW + " completed candles, " + (fine ? "built from " + COIN.parts.size + " candles." : "coarse: built from the " + coinLook.frame + " candles themselves" + (coinLook.source === "kraken" ? ", because " + name + " gives too few small ones." : COIN && COIN.parts ? ", because the smaller ones did not come." : " until smaller ones are there.")) + " Volume is reported; the exact price inside each candle is not.";
+  return "Volume by price (est.), last " + Coin.WINDOW + " completed candles, " + (fine ? "built from " + COIN.parts.size + " candles." : "coarse: built from the " + coinLook.frame + " candles themselves" + (coinLook.source === "kraken" ? ", because " + name + " gives too few small ones." : COIN && COIN.parts ? ", because the smaller ones did not come; asked again after a minute." : " until smaller ones are there.")) + " Volume is reported; the exact price inside each candle is not.";
 }
 
 // ---------- levels ----------
@@ -12453,7 +12470,7 @@ function coinLevelZones() {
     for (const z of coinGaps()) out.push({ id: "fvg-" + bars[z.i].t, kind: "fvg", name: "FVG", ...z, note: "open since " + coinDay(Coin.keyOf(bars[z.i].t, frame)).replace(/ \d{4}/, "") });
     return out;
   });
-  const daily = frame === "1D" ? COIN.candles : COIN.daily || [], past = CoinLevels.past(daily, coinNow(), Coin.DAY, t => Coin.startOf(t, source, "1W")), more = [];
+  const { list, sure } = coinDaily(), past = CoinLevels.past(list, coinNow(), Coin.DAY, t => Coin.startOf(t, source, "1W"), sure), more = [];
   for (const [id, p, name] of [["day", past.day, "last UTC day"], ["week", past.week, "last week"]]) if (p) for (const [k, word] of [["high", "High"], ["low", "Low"]]) more.push({ id: id + "-" + k, kind: "past", name: word + " of " + name, low: p[k], high: p[k], note: "completed" });
   CoinLevels.busy(coinHeatNow()).forEach(z => more.push({ id: "busy-" + z.low, kind: "busy", name: "Busy price (est.)", ...z, note: "volume by price" }));
   for (const d of coinItems()) if (d.type === "level" && !d.look.hide) more.push({ id: "own-" + d.id, kind: "own", name: "Your level", low: d.a.price, high: d.a.price, note: "drawn by you" });
@@ -12472,6 +12489,9 @@ function coinLevelRow(z) {
   setIcon(tell, "bell", "Tell me at " + coinShortPrice(at) + ", while this page is open");
   return el("li", {}, b, ...(z.side === "at" ? [] : [tell]));
 }
+// "now" only while the price is LIVE. An older one says so, also when nothing else on the page changes.
+function coinLadderWords(last) { return coinShortPrice(last) + (coinStateNow() === "LIVE" ? " now" : ", last price received"); }
+function showCoinLadderNow() { if ($("coinLadderNow") && COIN && COIN.candles.length) sayCoin("coinLadderNow", coinLadderWords(coinLast())); }
 function showCoinLevels() {
   if (view !== "crypto" || !COIN || coinLook.tab !== "levels") return;
   const has = COIN.candles.length > 0 && coinSeries().done > 50, last = coinLast(), rungs = has ? CoinLevels.ladder(coinLevelZones(), last, coinAtr().at(-1)) : null;
@@ -12481,12 +12501,12 @@ function showCoinLevels() {
   const all = [...rungs.above, ...rungs.at, ...rungs.below, ...rungs.farther], of = coinFocus + "|" + all.map(z => z.id + z.side + z.low + z.high + z.note + z.inside).join() + "|" + rungs.farther.length;
   if (coinLadderOf === of) { // only the distances changed: the rows stay, so a press is never lost
     for (const z of all) { const n = document.querySelector('#coinLevels [data-level="' + z.id + '"] .level-away'), t = coinAwayWords(z); if (n && n.textContent !== t) n.textContent = t; }
-    return sayCoin("coinLadderNow", coinShortPrice(last) + " now");
+    return showCoinLadderNow();
   }
   coinLadderOf = of;
   const list = (name, zones) => zones.length ? el("ul", { className: "ladder" }, ...zones.map(coinLevelRow)) : el("p", { className: "small muted" }, name);
   const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.level : null;
-  $("coinLadder").replaceChildren(el("h3", {}, "Above"), list("None found in these candles.", rungs.above), el("p", { className: "ladder-now" }, el("strong", { id: "coinLadderNow" }, coinShortPrice(last) + " now")),
+  $("coinLadder").replaceChildren(el("h3", {}, "Above"), list("None found in these candles.", rungs.above), el("p", { className: "ladder-now" }, el("strong", { id: "coinLadderNow" }, coinLadderWords(last))),
     ...(rungs.at.length ? [list("", rungs.at)] : []), el("h3", {}, "Below"), list("None found in these candles.", rungs.below));
   $("coinFarther").hidden = !rungs.farther.length;
   sayCoin("coinFartherTitle", "Show farther ones (" + rungs.farther.length + ")");
@@ -12518,6 +12538,9 @@ function checkCoinAlerts() {
 function showCoinAlerts() {
   const list = coinAlerts[coinPairKey()] || [], done = coinReached.filter(r => r.key === coinPairKey());
   $("coinAlertList").replaceChildren(...list.map(a => { const b = button("", () => keepCoinAlerts((coinAlerts[coinPairKey()] || []).filter(x => x.id !== a.id)), "btn quiet square"); setIcon(b, "cross", "Remove the alert at " + coinNum(a.price)); return el("li", {}, el("span", {}, (a.way === "up" ? "At or above " : "At or below ") + coinNum(a.price)), b); }), ...done.map(r => el("li", { className: "small muted" }, r.text)));
+  const paused = COIN_PAIRS.filter(k => k !== coinPairKey() && coinAlerts[k]);
+  $("coinAlertPaused").hidden = !paused.length;
+  $("coinAlertPaused").replaceChildren(...(paused.length ? [el("p", {}, el("strong", {}, "Paused, not watched now:")), el("ul", { className: "list" }, ...paused.map(k => el("li", {}, Coin.title(...k.split("|")) + ": " + coinAlerts[k].map(a => (a.way === "up" ? "at or above " : "at or below ") + coinNum(a.price)).join(", "))))] : []));
 }
 $("coinAlertForm").addEventListener("submit", e => {
   e.preventDefault();
