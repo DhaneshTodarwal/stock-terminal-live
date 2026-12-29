@@ -263,6 +263,9 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .levels .stop dd:not(.sub) { color: var(--avoid); } .levels .target dd:not(.sub) { color: var(--buy); }
 .checks { display: grid; gap: 8px; margin: var(--s3) 0; }
 .checks > div { display: grid; grid-template-columns: 18px 64px minmax(0, 1fr); gap: var(--s2); align-items: start; font-size: var(--t-sm); }
+.range-bar { position: relative; height: 6px; margin: var(--s2) 0; border-radius: 3px; background: var(--line); }
+.range-bar i { position: absolute; top: -4px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+.intraday > summary h2 { display: inline; }
 .checks .icon { width: 16px; height: 16px; margin-top: 2px; }
 .checks .yes .icon { color: var(--buy); } .checks .no .icon { color: var(--avoid); } .checks .na .icon { color: var(--none); }
 .next { padding: 8px 12px; border-radius: var(--r); background: var(--none-wash); font-size: var(--t-sm); }
@@ -530,7 +533,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 }
 @media (min-width: 600px) and (max-width: 999px) {
   .levels { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s5); }
-  .checks { grid-template-columns: repeat(3, 1fr); } .checks > div { grid-template-columns: 18px minmax(0, 1fr); } .checks span { grid-column: 2; }
+  .checks { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .checks > div { grid-template-columns: 18px minmax(0, 1fr); } .checks span { grid-column: 2; }
 }
 @media (max-width: 599px) {
   body { font-size: 15px; }
@@ -752,7 +755,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         <li><strong>Selection:</strong> somebody chose these stocks, and the rule was written by people who knew the past.</li>
         <li><strong>Unknown then:</strong> past results dates, ASM / GSM lists and price bands are not in the data. Locked days are guessed from the candles.</li>
         <li><strong>Not a portfolio:</strong> every trade counts alone, so the limits on trades per week, sectors and drawdown are not applied.</li>
-        <li><strong>Random shares:</strong> their stop and target lie at the same distance in %, although some of them move more or less than the rule's stock.</li></ul></details></section>
+        <li><strong>Random shares:</strong> their stop and target-reference lie at the same distance in %, although some of them move more or less than the rule's stock.</li></ul></details></section>
   </div>
 
   <div class="stack" data-in="scan">
@@ -943,6 +946,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         </div>
       </div>
     </section>
+    <section class="card" id="intradayCard" hidden><details class="intraday" open><summary><h2>Intraday movement - information only, not a buy/sell signal.</h2></summary><div id="intradayBox"></div></details></section>
     <section class="card adv" id="framesCard"><h2>Daily and weekly side by side</h2><div id="framesBox"></div></section>
     <section class="card adv" id="flowCard"><h2>Order flow, estimated</h2><div id="flowBox"></div></section>
     <section class="card" id="exitCard"><h2>Can I get out?</h2><div id="exitBox"></div></section>
@@ -1005,7 +1009,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         <ul class="list">
           <li><strong>Signal:</strong> the answer card's own rule says PAPER BUY ZONE at a day's close. Only candles up to that day are used.</li>
           <li><strong>Entry:</strong> the next day's open. If it opens outside the entry area, the trade is skipped.</li>
-          <li><strong>Exit:</strong> the stop, the first target, or the close of session 20. If one day touches both, the stop counts. An open below the stop exits at that open. One trade at a time.</li>
+          <li><strong>Exit:</strong> the stop, the first target (a reference, not a promise), or the close of session 20. If one day touches both, the stop counts. An open below the stop exits at that open. One trade at a time.</li>
           <li><strong>Costs:</strong> estimated delivery charges with ₹20 + GST per order, and 0.10% slippage on each side. Shares come from your capital and risk on the answer card.</li>
           <li><strong>Weak points:</strong> one stock only, which still exists today. Past results dates and ASM / GSM are not known. A lower circuit is only guessed from candles with a single price; then the exit waits for the next session's open. The pooled test of the frozen rule is under Scanner, Rule test.</li>
           <li>Changing rules until the past looks good proves nothing. Paper only. Edge NOT proven.</li>
@@ -1088,7 +1092,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         <div><label for="pStop">Stop price (₹)</label><input id="pStop" inputmode="decimal" autocomplete="off"></div>
         <div><label for="pCapital">Capital (₹)</label><input id="pCapital" inputmode="decimal" autocomplete="off"></div>
         <div><label for="pRisk">Risk % (max 1)</label><input id="pRisk" inputmode="decimal" autocomplete="off" value="0.5"></div>
-        <div class="adv"><label for="pTarget">Target (₹, optional)</label><input id="pTarget" inputmode="decimal" autocomplete="off"></div>
+        <div class="adv"><label for="pTarget">Target-reference (₹, optional)</label><input id="pTarget" inputmode="decimal" autocomplete="off"></div>
         <div><label for="pDate">Entry date</label><input id="pDate" type="date"></div>
         <div><label for="pBrokerage">Brokerage</label>
           <select id="pBrokerage">
@@ -1845,9 +1849,13 @@ const Decide = (() => {
       nifty: isObject(r.nifty) && good(r.nifty.pct) ? { pct: round(r.nifty.pct), date: isDay(r.nifty.date) ? r.nifty.date : "" } : null,
       rs: number(r.rs), volume: number(r.volume), breakout: number(r.breakout), results: event(r.results), lists: event(r.lists), brakes: lines(r.brakes, 8, 300), capital: positive(r.capital) ? round(r.capital) : null,
       plan: { ...Object.fromEntries(LEVELS.map(k => [k, round(r.plan[k])])), qty: r.plan.qty, status: r.plan.status }, why: line(r.why, WHY_MAX),
+      setup: shapeSetup(r.setup),
       override: line(r.override, WHY_MAX) || undefined, // the reason for a trade in spite of near results. Without one the field is left out, so older records stay valid
       wait: r.plan.status === "planned" && isObject(r.wait) && /^[a-z0-9-]{1,20}$/.test(r.wait.id) && Number.isInteger(r.wait.sessions) && r.wait.sessions > 0 ? { id: r.wait.id, sessions: r.wait.sessions } : undefined }; // when the plan lapses; left out in older records too
   }
+  // What the rule saw: the checks, how far the close was above the entry area, and where the target-reference came from. Left out in older records.
+  const shapeSetup = s => isObject(s) && Array.isArray(s.confirm) ? { confirm: s.confirm.slice(0, 8).filter(isObject).map(c => ({ label: line(c.label, 20), ok: typeof c.ok === "boolean" ? c.ok : null, detail: line(c.detail, 80) })),
+    chase: isObject(s.chase) && good(s.chase.pct) && good(s.chase.atr) ? { pct: round(s.chase.pct), atr: round(s.chase.atr), over: s.chase.over === true } : null, basis: line(s.basis, 120), measured: s.measured === true, rr: number(s.rr), price: positive(s.price) ? round(s.price) : null } : undefined;
   const frozen = v => { if (v && typeof v === "object") { Object.values(v).forEach(frozen); Object.freeze(v); } return v; }; // writing to it throws in strict mode
   const sealed = s => s && frozen({ ...Object.fromEntries(Object.entries(s).filter(([, v]) => v !== undefined)), seal: hash(s) });
   const make = input => sealed(shape(input));
@@ -2169,26 +2177,35 @@ const Logic = (() => {
   //            in its last 252: never "buy", and no entry plan. Both are said first. Unknown is not enough for "buy" either.
   //  2 avoid   close below both 50 and 200 DMA, OR daily and weekly both below their averages,
   //            OR a close below the 20-session low in the last 5 sessions, not yet recovered.
-  //  3 wait    any one of: RSI >= 75, > 25% up in 20 sessions, > 3 ATR above the 20 DMA; Nifty
-  //            below its 200 DMA or unknown; turnover under Rs 5 crore/day or unknown; trend not
-  //            up; price outside the entry area; still falling inside a buying zone; volume weak
-  //            or unknown; inside a selling zone; stop would need over 8%; reward:risk under 1.5.
-  //  4 buy     nothing above applies. So "buy" always means Trend, Volume, Market all ticked.
+  //  3 wait    any CONFIRMATION missing or unknown: 1 breakout (a completed close above the highest high of 20, 60 or
+  //            252 sessions, in the last 20, not failed), 2 retest held (a later low within 1% of the level or under it,
+  //            and the latest close at or above it), 3 breakout-day volume at least 1.5x normal, 4 Nifty above its 200 DMA.
+  //            Or any one of: close above the entry area (chase guard, no tolerance) or under it; RSI >= 75, > 25% up in 20
+  //            sessions, > 3 ATR above the 20 DMA; turnover under Rs 5 crore/day or unknown; trend not up; inside a selling
+  //            zone; stop would need over 8%; reward:risk under 1.5.
+  //  4 buy     nothing above applies. So "buy" always means that every check is ticked.
   //
-  // ENTRY  breakout: level .. level + 1 ATR.   buying zone: zone low .. zone high + 0.5 ATR.
+  // LEVELS are made here and nowhere else: card, chart, paper plan, backtest and pooled test all read `plan`.
+  // ENTRY  breakout: level .. level + 1 ATR. While a breakout is alive its area is the only one. Without a breakout an area
+  //        to read is shown (over the level being approached, or a buying zone + 0.5 ATR), which can never be "buy".
   // STOP   the closer of (structure low - 0.25 ATR) and (entry - 1.5 ATR), always below the
   //        entry area, never more than 8% under the entry.
-  // TARGET nearest selling zone / resistance / 52-week high above the entry. If this data has
-  //        none, 2x the risk is used as a measuring mark and `targetBasis` says so.
+  // TARGET nearest selling zone / resistance / 52-week high above the entry: a reference, not a promise. If this data has
+  //        none, 2x the risk is used as a measuring mark; `measured` and `targetBasis` say so.
   // ====================================================================
   const ZONES = {
     buy: { label: "PAPER BUY ZONE", icon: "check" },
     wait: { label: "WAIT — do not chase", icon: "pause" },
-    avoid: { label: "AVOID / SELL ZONE (exit if holding)", icon: "cross" },
+    avoid: { label: "AVOID / SELL ZONE (if holding: follow the exit rules)", icon: "cross" },
     nodata: { label: "NO DATA / TOO OLD", icon: "unknown" } };
   // Stored with every decision. A new number for every change of the rules or limits; tests/test_decide.py notices one.
-  const ZONE_RULES = "zone-v1 (28 Dec 2026)";
+  const ZONE_RULES = "zone-v2 (29 Dec 2026)";
+  // AVOID is no order to sell and no short signal: a paper trade ends only by its own exit rules (ui_exit.js).
+  const EXIT_GUIDE = "Do not buy. If you hold it on paper, follow the exit rules: out when the stop is touched, when the target-reference is reached, or at the close of session " + ExitsRef.HOLD + ".";
   const MIN_RR = 1.5, FAR_ATR = 3, STRONG_VOLUME = 1.5, SPIKE = 2, YEAR = 252;
+  // Said wherever a target is shown. short: where there is room for a few words only.
+  const REFERENCE = "reference, not a promise", NO_RESISTANCE = "no prior resistance above, reference only";
+  const targetNote = measured => measured ? NO_RESISTANCE + ": 2x the risk" : REFERENCE;
   const times = v => (Math.floor(v * 10 + 1e-9) / 10).toFixed(1) + "x"; // 1.98 is not "2.0x"
   const tick = v => Math.round(v * 20) / 20; // NSE prices move in steps of 0.05
   const inr = v => "₹" + v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2321,6 +2338,9 @@ const Logic = (() => {
   }
 
   // ---------- entry, stop, target ----------
+  // How far a price is above the entry area (%) and above the level it starts from (ATR). over: buying there is chasing.
+  const chaseOf = (plan, price, atr, over) => ({ over, pct: Math.max(0, (price / plan.high - 1) * 100), atr: (price - (plan.level || plan.low)) / atr });
+  const chaseText = c => "Price is " + c.pct.toFixed(1) + "% above the entry area (" + c.atr.toFixed(1) + " ATR above the level). Buying here is chasing.";
   function buildPlan({ stock, bars, zones, atr }) {
     const close = stock.facts.close, done = longest(stock, "Confirmed"), forming = longest(stock, "Forming");
     const options = [];
@@ -2328,8 +2348,8 @@ const Logic = (() => {
     if (zones.demand) options.push({ kind: "demand", low: zones.demand.low, high: zones.demand.high + 0.5 * atr, floor: zones.demand.low });
     if (forming) options.push({ kind: "trigger", low: forming.level, high: forming.level + atr, level: forming.level, pattern: forming, floor: forming.level });
     const inside = p => close >= p.low && close <= p.high;
-    // The area holding the price; else a breakout about to happen; else the nearest one below.
-    const area = options.find(inside) || (!done && options.find(p => p.kind === "trigger"))
+    // A breakout that is alive; else the area holding the price; else a breakout about to happen; else the nearest one below.
+    const area = done ? options[0] : options.find(inside) || options.find(p => p.kind === "trigger")
       || options.filter(p => p.high < close).sort((a, b) => b.high - a.high)[0] || options[0];
     if (!area) return null;
     const isIn = inside(area), entry = isIn ? close : area.high < close ? area.high : area.low;
@@ -2345,10 +2365,11 @@ const Logic = (() => {
       ...f.zones.filter(z => z.kind === "resistance").map(z => [z.low, "nearest resistance"]),
       !newHigh && [f.high_52w, f.high_52w_complete ? "52-week high" : "high since listing"]]
       .filter(t => t && t[0] > entry).sort((a, b) => a[0] - b[0])[0];
-    const [target, targetBasis] = above || [entry + 2 * (entry - stop), "no past selling zone above in this data; this mark is only 2x the risk"];
+    const [target, targetBasis] = above || [entry + 2 * (entry - stop), "no prior resistance above in this data, reference only: the mark is 2x the risk"];
     const plan = { kind: area.kind, inside: isIn, low: tick(area.low), high: tick(area.high), entry: tick(entry),
       stop: tick(stop), target: tick(target), targetBasis, measured: !above, wide, level: area.level || null, pattern: area.pattern || null };
     plan.rr = (plan.target - plan.entry) / (plan.entry - plan.stop);
+    plan.chase = chaseOf(plan, close, atr, close > area.high);
     return plan.entry > plan.stop ? plan : null;
   }
 
@@ -2388,9 +2409,9 @@ const Logic = (() => {
     const f = stock.facts, bars = candles(stock.daily), atrs = atrSeries(bars), last = bars.length - 1, atr = f.atr14;
     const zones = keyZones(bars, f.zones, atrs), push = pressure(bars), swing = swingStep(stock);
     const out = { zone: "nodata", chartZone: null, reason: "", reasons: [], next: "", plan: null, zones, swing,
-      profile: volumeProfile(bars), pressure: push, breakout: null, checks: [], guards: [], blocks: [], title: null, date: f.date };
+      profile: volumeProfile(bars), pressure: push, breakout: null, retest: null, checks: [], guards: [], blocks: [], title: null, date: f.date };
     const none = (reason, next) => ({ ...out, reason, reasons: [reason], next,
-      checks: ["Trend", "Volume", "Market"].map(label => ({ label, ok: null, detail: "Not checked" })) });
+      checks: ["Trend", "Breakout", "Retest", "Volume", "Market"].map(label => ({ label, ok: null, detail: "Not checked" })) });
     if (stock.series === "INDEX") return none("Nifty 50 is an index, not a share. It only shows the market mood.", "Search for a stock to see its zones.");
     if (!f.sma200 || !f.sma50 || !atr) return none("Only " + bars.length + " days of prices. At least 200 are needed to judge the trend.", "Skip it for now. A new listing has no history to read.");
     if ((stock.conditions || []).some(c => c.label.startsWith("No unreviewed jump") && c.ok === false))
@@ -2402,17 +2423,19 @@ const Logic = (() => {
     const above = f.close > f.sma50 && f.close > f.sma200, below = f.close < f.sma50 && f.close < f.sma200;
     const doubtful = stock.notes.length > 0; // notes warn that this file's volume was not checked
 
-    // The three checks. ok: true, false, or null = unknown (never shown as a tick).
+    // Trend and the four confirmations. ok: true, false, or null = unknown (never shown as a tick).
     const trend = !above || weekly === "below" ? false : weekly === null ? null : true;
-    const viaBreakout = plan && plan.kind === "breakout" && out.breakout;
-    const ratio = viaBreakout ? out.breakout.volume : null;
-    const volume = doubtful ? null : viaBreakout ? (ratio === null ? null : ratio >= STRONG_VOLUME) : push ? push.buy >= 50 : null;
+    const broke = Boolean(out.breakout), ratio = broke ? out.breakout.volume : null, first = "Needs a breakout first";
+    const retest = broke && /^Done/.test(done.retest || ""), below1 = broke && f.close < done.level;
+    if (broke) out.retest = { held: retest, text: done.retest };
+    const volume = !broke ? false : doubtful || ratio === null ? null : ratio >= STRONG_VOLUME;
     const nifty = market ? market.pct > 0 : null;
     out.checks = [
       { label: "Trend", ok: trend, detail: below ? "Below 50 and 200-day averages" : !above ? "Not above both averages"
         : weekly === "below" ? "Weekly trend is down" : weekly === null ? "Weekly trend not known" : "Above 50 and 200-day averages" },
-      { label: "Volume", ok: volume, detail: doubtful ? "Volume source was not checked" : volume === null ? "Not enough volume data"
-        : viaBreakout ? times(ratio) + " normal on breakout day" : (volume ? "Buyers" : "Sellers") + " stronger, last 10 days" },
+      { label: "Breakout", ok: broke, detail: broke ? "Closed above the " + highName(done) : "No daily close above an earlier high" },
+      { label: "Retest", ok: retest, detail: !broke ? first : retest ? "Came back and held the level" : below1 ? "Under the level now" : "Not come back yet" },
+      { label: "Volume", ok: volume, detail: !broke ? first : doubtful ? "Volume source was not checked" : volume === null ? "Not enough volume data" : times(ratio) + " normal on breakout day" },
       { label: "Market", ok: nifty, detail: nifty === null ? "Nifty not known for this date" : nifty ? "Nifty above 200-day average" : "Nifty below 200-day average" }];
 
     const guards = out.guards, stretched = [];
@@ -2429,23 +2452,23 @@ const Logic = (() => {
     if (daily === "below" && weekly === "below") avoid.push("Daily and weekly trends are both down.");
     if (broken !== null) avoid.push("Price broke below its 20-day low of " + inr(broken) + ".");
     if (stretched.length) wait.push("The price has run too far: " + stretched.join(", ") + ".");
-    if (nifty === false) wait.push("Nifty is below its 200-day average, so most swing trades face a headwind.");
+    if (nifty === false) wait.push("Market not confirmed: Nifty is below its 200-day average, so most swing trades face a headwind.");
     if (held(liquid)) wait.push(liquid === null ? "It is not known if this stock trades enough to exit easily." : "Too few shares trade each day to exit easily.");
     if (!trend) wait.push(trend === null ? "The weekly trend is not known yet." : !above ? "The trend is not clearly up: price is not above both its 50-day and 200-day averages." : "The weekly trend is still down.");
-    if (!plan) wait.push("There is no clear entry area on this chart.");
-    else if (!plan.inside) wait.push(plan.low > f.close
-      ? "Price is still below the breakout level of " + inr(plan.low) + "."
-      : "Price is " + ((f.close / plan.high - 1) * 100).toFixed(1) + "% above the entry area. Buying here is chasing.");
+    if (plan && broke && plan.chase.over) wait.push(chaseText(plan.chase));
+    if (!broke) wait.push(!plan ? "Breakout missing, and there is no clear entry area on this chart."
+      : plan.kind === "trigger" && plan.low > f.close ? "Breakout missing: price is still below the breakout level of " + inr(plan.low) + "."
+      : "Breakout missing: no daily close above the high of the last 20 sessions or more. The area shown is only for reading the chart.");
+    else if (!plan) wait.push("There is no clear entry area on this chart.");
     else {
-      const b = bars[last], supply = zones.supply;
-      if (plan.kind === "demand" && !(b.c > b.o && b.c > bars[last - 1].c))
-        wait.push("Price is at a buying zone but has not turned up yet.");
-      if (supply && f.close >= supply.low && f.close <= supply.high) wait.push("Price is inside a major selling zone.");
+      if (below1) wait.push("Retest not held: price is still below the breakout level of " + inr(done.level) + ".");
+      else if (!retest) wait.push("Retest missing: price has not come back to the breakout level of " + inr(done.level) + " since the breakout.");
+      if (zones.supply && f.close >= zones.supply.low && f.close <= zones.supply.high) wait.push("Price is inside a major selling zone.");
+      if (held(volume)) wait.push(volume === null ? "Volume not confirmed: it could not be checked." : "Volume missing: the breakout came without strong volume (" + times(ratio) + " normal, 1.5x needed).");
     }
-    if (held(volume)) wait.push(volume === null ? "Volume could not be checked." : viaBreakout ? "The breakout came without strong volume." : "Sellers have been stronger than buyers over the last 10 days.");
-    if (nifty === null && !relaxed) wait.push("The market mood is not known for this date.");
+    if (nifty === null && !relaxed) wait.push("Market not confirmed: Nifty is not known for this date.");
     if (plan && plan.wide) wait.push("The stop would have to be more than 8% away.");
-    if (plan && plan.rr < MIN_RR) wait.push("The first target is too close: reward is only " + times(plan.rr) + " the risk (1.5x needed).");
+    if (plan && plan.rr < MIN_RR) wait.push("The target-reference is too close: reward is only " + times(plan.rr) + " the risk (1.5x needed).");
 
     const series = seriesBlock(stock.series), missed = missingSessions(dates, sessions), blocks = out.blocks;
     if (series && series.known) blocks.push(series.text);
@@ -2458,22 +2481,23 @@ const Logic = (() => {
     if (zone === "avoid") guards.push(...blocks); // "wait" gives them as its first reasons
     if (zone === "wait" && blocks.length) out.title = "NO PAPER BUY: " + (series && series.known ? "series " + stock.series : "sessions missing");
     if (zone === "buy") {
-      out.reasons = [viaBreakout
-        ? "Price broke above the " + highName(done) + " with " + times(ratio) + " volume; weekly trend is " + (weekly === "above" ? "up." : "sideways.")
-        : "Price turned up from a major buying zone; the main trend is up."];
-      out.next = "On paper only: write down the quantity, entry and stop first. Exit if price closes below " + inr(plan.stop) + ".";
+      out.reasons = ["Price broke above the " + highName(done) + (volume ? " with " + times(ratio) + " volume" : "") + ", came back and held it; weekly trend is " + (weekly === "above" ? "up." : "sideways.")];
+      out.next = "On paper only: write down the quantity, entry and stop first. Exit when the price touches " + inr(plan.stop) + ", at the target-reference, or at the close of session " + ExitsRef.HOLD + ".";
     } else if (zone === "avoid") {
       out.reasons = avoid;
-      out.next = "Do not buy. If you hold it in your paper journal, exit. Look again after a close above "
+      out.next = EXIT_GUIDE + " Look again after a close above "
         + inr(Math.max(f.sma50, below ? f.sma200 : 0, broken || 0)) + ".";
     } else {
       out.reasons = wait;
       out.next = blocks.length ? (series && series.known ? "Choose an EQ share instead. This block does not clear while the share stays in this series."
           : "Do not use this chart until the missing days are explained (suspension, a data fault or something else).")
         : !plan ? "Do nothing now. Look at another stock."
-        : plan.inside ? "Do nothing yet. Price is in the entry area, but the reason above must clear first."
-        : plan.low > f.close ? "Wait for a daily close above " + inr(plan.low) + " with strong volume. Set an alert there."
-        : "Let the price come to you. Set an alert for " + inr(plan.low) + " to " + inr(plan.high) + ".";
+        : !broke ? (plan.kind === "trigger" && plan.low > f.close ? "Wait for a daily close above " + inr(plan.low) + " with strong volume, then for the retest. Set an alert there."
+          : "Do nothing now. A breakout has to come first, then a retest that holds.")
+        : plan.chase.over ? "Let the price come to you. Set an alert for " + inr(plan.low) + " to " + inr(plan.high) + "."
+        : below1 ? "Wait for a daily close back above " + inr(done.level) + "."
+        : !retest ? "Wait until price comes back to about " + inr(done.level) + " and closes at or above it."
+        : "Do nothing yet. Price is in the entry area, but the reason above must clear first.";
     }
     out.reason = out.reasons[0];
     out.zone = out.chartZone = zone;
@@ -2488,9 +2512,19 @@ const Logic = (() => {
     return out;
   }
 
+  // A live price against the same plan: above the entry area is chasing, at or under the stop the plan is over. It can only
+  // take a "buy" away, never give one. Levels, checks and chartZone stay those of the completed day.
+  function withPrice(answer, price) {
+    if (answer.zone !== "buy" || !(price > 0)) return answer;
+    const p = answer.plan, over = price > p.high;
+    const reason = over ? "The live price is above the entry area. Buying here is chasing." : price <= p.stop ? "The live price is at or below the stop. This plan no longer holds." : null;
+    return !reason ? answer : { ...answer, zone: "wait", held: over ? "chase" : "stop", reason, reasons: [reason, ...answer.reasons],
+      next: over ? "Let the price come to you. Set an alert for " + inr(p.low) + " to " + inr(p.high) + "." : "Do nothing. Wait for the next completed day." };
+  }
+
   // ---------- alerts: kept in this browser, checked only against the loaded close ----------
   const ALERTS = { zone: "Price enters entry area", trigger: "Price crosses trigger", stop: "Price hits stop",
-    target: "Price hits first target", volume: "Volume spike (2x or more)",
+    target: "Price hits first target (reference, not a promise)", volume: "Volume spike (2x or more)",
     rsiUp: "RSI crosses above", rsiDown: "RSI crosses below", emaUp: "Close crosses above EMA 21", emaDown: "Close crosses below EMA 21" };
   // Crossings need two completed candles, so they are found by a function the page passes in
   // (Study.crossHit), from the date the alert was made. They never react to a live price.
@@ -2758,7 +2792,7 @@ const Logic = (() => {
 
   return { DAY, isoDay, parseDay, todayIst, freshness, nextSession, exitDate, usable, currentState, search, outsideState, topSetups, setupsLabel, banners,
     parseParams, VIEWS, calculate, COST_WARNING, MIN_TURNOVER, readNumber, stopFacts, checklist, readWatch,
-    sortStocks, rsRanks, triggerOf, triggerDistance, ZONES, ZONE_RULES, STEPS, ALERTS, SPIKE, candles, volumeRatio,
+    sortStocks, rsRanks, triggerOf, triggerDistance, ZONES, ZONE_RULES, REFERENCE, NO_RESISTANCE, targetNote, withPrice, STEPS, ALERTS, SPIKE, candles, volumeRatio,
     isCross, isRsi, atrSeries, roundTripCost, orderBlocks, keyZones, volumeProfile, pressure, swingStep, seriesBlock, missingSessions, analyse, createAlert, readAlerts, alertSplit,
     alertText, evaluateAlerts, evaluateQuotes, simulateAlert, notifyState, notifications, noSpaces, tidySecret, makeEvent, readHistory, eventMessage, timeIst, dayText: day, readTrades, PLAN_WAIT, readWait, newTrade, followTrade, brokerPrice, stopLoss, MISTAKES, makeReview, makeExit };
 })();
@@ -3181,7 +3215,7 @@ const Ai = (() => {
       "Zone by this page's rules: " + label + (answer.zone === "nodata" && answer.chartZone ? ". On " + f.date + " the chart read: " + zones[answer.chartZone].label : "") + ".",
       "Reasons: " + answer.reasons.join(" "),
       ...answer.checks.map(c => c.label + " check passed: " + known(c.ok) + " (" + c.detail + ")."),
-      p ? "Paper reference levels: entry area " + price(p.low) + " to " + price(p.high) + ", stop " + price(p.stop) + ", first target area " + price(p.target) + ", reward to risk " + p.rr.toFixed(1) + "."
+      p ? "Paper reference levels: entry area " + price(p.low) + " to " + price(p.high) + ", stop " + price(p.stop) + ", first target area " + price(p.target) + " (" + (p.measured ? "no prior resistance above, reference only: 2x the risk" : "a reference, not a promise") + "; basis: " + p.targetBasis + "), reward to risk " + p.rr.toFixed(1) + "."
         : "Paper reference levels: none.",
       "Swing step: " + answer.swing.text,
       "Not supplied: news, results date, ASM / GSM status, fundamentals. Edge: NOT PROVEN, these rules have never been tested."].join("\n");
@@ -3708,6 +3742,54 @@ const Flow = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Flow;
 
+// Today's movement in facts, from 5-minute candles: open, high, low, last, place in the day's range, VWAP, volume so far.
+// Information only. Nothing here feeds a zone, a plan, an alert or a test, and no word here says buy or sell.
+// Pure: no DOM, no storage, no clock. Tested in tests/test_intraday.py.
+"use strict";
+const Intraday = (() => {
+  const FramesRef = typeof Frames !== "undefined" ? Frames : require("./ui_frames.js");
+  const TITLE = "Intraday movement - information only, not a buy/sell signal.";
+  const STEP = 5, OPEN = "09:15", NEAR = 20, SAME = 0.05, ENOUGH = 10, MOST = 20; // minutes; % of the range; % from VWAP; sessions for "usual"
+  const sum = a => a.reduce((s, v) => s + v, 0), clockOf = c => c.time.slice(11, 16);
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  // VWAP from 9:15: the middle price (high + low + close) / 3 of each candle, weighted by its volume. An estimate, because the
+  // single trades are not known. null without volume.
+  function vwap(candles) {
+    const all = sum(candles.map(c => c.volume));
+    return all > 0 ? sum(candles.map(c => (c.high + c.low + c.close) / 3 * c.volume)) / all : null;
+  }
+  const byDay = rows => { // date -> its candles from 9:15 on; what trades before that belongs to the opening auction
+    const out = new Map();
+    for (const c of rows) if (clockOf(c) >= OPEN) { if (!out.has(c.date)) out.set(c.date, []); out.get(c.date).push(c); }
+    return out;
+  };
+  // rows: 5-minute candles { date, time, open, high, low, close, volume }, oldest first. at: when they were asked for (ms).
+  // today: "2026-12-24". quote: { price, previous } of now, or null. daily: completed days [{ date, close }].
+  // -> null without candles, else every fact, null where it is not known. session: the day they are from.
+  function read({ rows, at, today, quote = null, daily = [] }) {
+    const days = byDay(rows), dates = [...days.keys()], session = dates[dates.length - 1];
+    if (!session) return null;
+    const here = days.get(session), isToday = session === today, live = isToday && quote && quote.price > 0 ? quote : null, before = dates[dates.length - 2] || null;
+    const last = live ? live.price : here[here.length - 1].close, high = Math.max(last, ...here.map(c => c.high)), low = Math.min(last, ...here.map(c => c.low));
+    // The close of the session just before. If the daily candles end earlier than that, it is not known from them.
+    const past = daily.filter(d => d.date < session).pop() || null, own = past && (!before || past.date === before) ? past.close : null;
+    const previous = live && live.previous > 0 ? live.previous : own, line = vwap(here);
+    const done = here.filter(c => !FramesRef.isForming(c, STEP, at)), until = done.length ? clockOf(done[done.length - 1]) : null;
+    // The same part of the day in earlier sessions. Under 10 of them nothing is called usual.
+    const usual = until ? dates.slice(0, -1).slice(-MOST).map(d => days.get(d)).filter(d => clockOf(d[0]) === clockOf(here[0])).map(d => sum(d.filter(c => clockOf(c) <= until).map(c => c.volume))).filter(v => v > 0) : [];
+    const volume = done.length ? sum(done.map(c => c.volume)) : null, typical = usual.length >= ENOUGH ? median(usual) : null;
+    const position = high > low ? (last - low) / (high - low) * 100 : null, away = line === null ? null : (last / line - 1) * 100;
+    return { session, isToday, live: Boolean(live), open: here[0].open, first: clockOf(here[0]), high, low, last, position, vwap: line, away, previous, change: previous ? (last / previous - 1) * 100 : null,
+      volume: volume > 0 ? volume : null, until: until && endOf(until), typical, times: volume > 0 && typical ? volume / typical : null, sessions: usual.length, words: words(away, position) };
+  }
+  const endOf = time => { const m = Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + STEP; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+  // Where the price is, never where it goes.
+  const words = (away, position) => [away === null ? "VWAP not known" : Math.abs(away) < SAME ? "At VWAP" : away > 0 ? "Above VWAP" : "Below VWAP",
+    position === null ? "no range yet" : position >= 100 - NEAR ? "near the day's high" : position <= NEAR ? "near the day's low" : "in the middle of the day's range"].join(", ");
+  return { TITLE, ENOUGH, vwap, read };
+})();
+if (typeof module !== "undefined") module.exports = Intraday;
+
 // Advanced tools without a DOM: indicators, screener, strength tables, journal
 // statistics, portfolio risk and crossing alerts. Tested in tests/test_study.py.
 // Price arrays may be in any unit; what comes out is in the same unit.
@@ -4164,16 +4246,16 @@ if (typeof module !== "undefined") module.exports = Market;
 // Pure: no DOM, no storage, no clock, and no real chance (every "random" draw comes from a fixed seed). Tested in tests/test_pooled.py.
 //
 // NO TUNING. There is one rule and one way of testing it, both frozen below, and the page has no box to change either. If the
-// rule or the test ever changes, it gets a new id (rule-v2, test-v2) and starts again; results of two ids are never compared
-// as if one had "improved". RULE-V1.md is the same in words. tests/test_pooled.py fails if the code no longer fits.
+// rule or the test ever changes, it gets a new id (rule-v3, test-v2) and starts again; results of two ids are never compared
+// as if one had "improved". rule-v2 replaced rule-v1 on 29 Dec 2026, stricter and without a claim to be better; its record began at zero. RULE-V2.md is the same in words. tests/test_pooled.py fails if the code no longer fits.
 "use strict";
 const Pooled = (() => {
   const L = typeof Logic !== "undefined" ? Logic : require("./ui_logic.js"), X = typeof Exits !== "undefined" ? Exits : require("./ui_exit.js"), B = typeof Backtest !== "undefined" ? Backtest : require("./ui_backtest.js"),
     CalcRef = typeof Calc !== "undefined" ? Calc : require("./ui_calc.js"), D = typeof Decide !== "undefined" ? Decide : require("./ui_decide.js");
   const freeze = o => { Object.values(o).forEach(v => { if (v && typeof v === "object") freeze(v); }); return Object.freeze(o); };
-  const RULE = freeze({ id: "rule-v1", on: "2026-12-28", zone: "zone-v1 (28 Dec 2026)", exit: "exit-v2",
-    limits: { minSessions: 200, series: "EQ", maxJumpPct: 20, missingSessions: 0, maxRsi: 75, maxRise20Pct: 25, maxAtrAbove20Dma: 3, minTurnover: 5e7, minBreakoutVolume: 1.5, minBuyingPct: 50, maxStopPct: 8, minRewardRisk: 1.5,
-      breakoutLevels: [20, 60, 252], breakoutLookback: 20, zoneAtr: 0.5, breakoutAtr: 1, stopAtrUnderStructure: 0.25, stopAtrUnderEntry: 1.5, holdSessions: 20, slippagePctPerSide: 0.1, brokeragePerOrder: 23.6 } });
+  const RULE = freeze({ id: "rule-v2", on: "2026-12-29", zone: "zone-v2 (29 Dec 2026)", exit: "exit-v2",
+    limits: { minSessions: 200, series: "EQ", maxJumpPct: 20, missingSessions: 0, maxRsi: 75, maxRise20Pct: 25, maxAtrAbove20Dma: 3, minTurnover: 5e7, minBreakoutVolume: 1.5, retestWithinPct: 1, maxStopPct: 8, minRewardRisk: 1.5,
+      breakoutLevels: [20, 60, 252], breakoutLookback: 20, breakoutAtr: 1, stopAtrUnderStructure: 0.25, stopAtrUnderEntry: 1.5, holdSessions: 20, slippagePctPerSide: 0.1, brokeragePerOrder: 23.6 } });
   const TEST = freeze({ id: "test-v1", capital: 500000, riskPct: 0.5, draws: 20, seed: 20261228, resamples: 2000, extraCostPct: 0.2, enough: { trades: 100, months: 24, years: 3 }, fewInYear: 30 });
   // Names of rules that no longer fit the frozen ones; a run is refused then.
   const drift = () => [L.ZONE_RULES !== RULE.zone && "zone rules are now " + L.ZONE_RULES, X.VERSION !== RULE.exit && "exit rules are now " + X.VERSION].filter(Boolean);
@@ -4326,8 +4408,9 @@ const Pooled = (() => {
     const have = readLog(log);
     return { ...have, list: have.list.map(e => e.n === n && e.state === "started" ? entry({ ...e, state, result: r && { print: r.print, trades: r.paired, rule: r.plain.rule, base: r.plain.base, diff: r.plain.diff, diffRange: r.plain.diffRange, costly: r.costly.diff, verdict: verdict(r, mode).id } }) : e) };
   }
-  const repeats = (log, n, print) => readLog(log).list.filter(e => e.n !== n && e.result && e.result.print === print).map(e => e.n); // earlier runs on exactly the same prices
-  return { RULE, TEST, drift, generator, shuffled, liquidOn, baseline, run, summary, verdict, enough, KEEP, readLog, append, finish, repeats };
+  const ofRule = (log, rule = RULE.id) => readLog(log).list.filter(e => e.rule === rule); // runs of an older rule stay in the log, but they are not this rule's record
+  const repeats = (log, n, print) => ofRule(log).filter(e => e.n !== n && e.result && e.result.print === print).map(e => e.n); // earlier runs of this rule on exactly the same prices
+  return { RULE, TEST, drift, generator, shuffled, liquidOn, baseline, run, summary, verdict, enough, KEEP, readLog, append, finish, ofRule, repeats };
 })();
 if (typeof module !== "undefined") module.exports = Pooled;
 
@@ -5807,7 +5890,7 @@ const Live = (() => {
   function priceNote(plan, price) {
     if (!plan || !price) return null;
     if (price <= plan.stop) return { bad: true, text: "The live price is at or below the stop. This plan no longer holds." };
-    if (price >= plan.target) return { bad: false, text: "The live price has reached the first target area." };
+    if (price >= plan.target) return { bad: false, text: "The live price has reached the first target area. It was a reference, not a promise." };
     if (price > plan.high) return { bad: true, text: "The live price is above the entry area. Entering now is chasing." };
     if (price < plan.low) return { bad: false, text: "The live price is below the entry area." };
     return { bad: false, text: "The live price is inside the entry area." };
@@ -6732,6 +6815,10 @@ const sessionsOf = () => { const n = SET.nifty && loaded(SET.nifty); return n ? 
 // One answer per stock, made again when the age of its data or the market changes.
 let answers = new WeakMap();
 function answerOf(s) {
+  const answer = dayAnswer(s), quote = quoteOf(s.symbol);
+  return quote ? Logic.withPrice(answer, quote.price) : answer; // a live price can take a buy zone away, never give one
+}
+function dayAnswer(s) { // by the last completed day alone
   const state = freshOf(s), market = marketOf(s), sessions = sessionsOf(), key = state.state + "|" + (market ? market.pct : "") + "|" + (sessions ? sessions.length + sessions[sessions.length - 1] : ""), have = answers.get(s);
   if (have && have.key === key) return have.answer;
   const answer = Logic.analyse({ stock: s, dates: s.dates || SET.dates, fresh: state, market, sessions });
@@ -6932,7 +7019,7 @@ function chartMarks(A) {
       out.push({ name: "entry", low: p.low, high: p.high, edge: true, text: buy ? "PAPER BUY ZONE" : old ? "Old entry area, practice only" : "Entry area — wait for it", short: buy ? "PAPER BUY ZONE" : old ? "Old entry area" : "Entry area",
         color: buy ? COLORS.buy : COLORS.wait, fill: buy ? COLORS.chart.buy : COLORS.chart.wait });
       line("stop", p.stop, "Stop loss: exit when touched", "Stop loss", COLORS.avoid);
-      line("target", p.target, p.measured ? "First target area (2x risk mark)" : "First target area", "First target", COLORS.buy, [7, 5]);
+      line("target", p.target, "First target area (" + Logic.targetNote(p.measured) + ")", p.measured ? "Reference only (2x risk)" : "First target (reference)", COLORS.buy, [7, 5]);
     }
   }
   if (look.advanced) out.push(...advancedMarks(A));
@@ -7458,7 +7545,7 @@ function showTopSetups() {
   $("topSetups").replaceChildren(...found.map(({ stock: s, zone, plan: p, old, reason, date }) => el("div", { className: "top-setup" },
     el("div", { className: "chips" }, opener(s), ...(old ? [el("span", { className: "small" }, "Then:")] : []), pill(zone, old), ...eventTags(s.symbol), el("span", { className: "muted small" }, niceDate(date) + " close")),
     el("p", { className: "small" }, reason),
-    el("dl", {}, ...[["Entry area", range(p.low, p.high)], ["Stop loss", rupees(p.stop)], ["First target (reference)", rupees(p.target)]]
+    el("dl", {}, ...[["Entry area", range(p.low, p.high)], ["Stop loss", rupees(p.stop)], ["First target (reference)", rupees(p.target) + (p.measured ? ", " + Logic.NO_RESISTANCE : "")]]
       .map(([label, value]) => el("div", {}, el("dt", {}, label), el("dd", {}, value)))))),
   ...(found.length ? [] : [emptyState("pause", all.length ? "No stock has an entry plan now. Waiting is part of the plan." : "Nothing to rank yet.")]),
   el("p", { className: "muted small" }, "Order: buy zone first, then most checks passed, then nearest to the entry area. Not a prediction and not advice."));
@@ -7485,9 +7572,9 @@ function showHome() { // reads every stock, so only while it can be seen; setVie
     }),
     el("p", { className: "muted small" }, "These rules have never been tested. A label describes the chart; it is not advice."));
 }
-$("legend").replaceChildren(...[["buy", "Uptrend, price in the entry area, buyers active, room to the first target. Practise on paper."],
+$("legend").replaceChildren(...[["buy", "Uptrend, and all four confirmed: breakout, retest held, volume, Nifty. Price in the entry area. Practise on paper."],
   ["wait", "Something is missing, or price has run too far. Set an alert instead of buying."],
-  ["avoid", "The trend is down or support broke. Do not buy; exit if holding."],
+  ["avoid", "The trend is down or support broke. Do not buy. If you hold it on paper, follow its exit rules."],
   ["nodata", "Prices are old or incomplete. No decision should be made from them."]].map(([k, t]) => el("li", {}, pill(k), " ", t)));
 function opener(s) { return !canOpen(s.symbol) ? el("strong", {}, s.symbol) : button(s.symbol, () => { openSymbol(s.symbol); go("detail"); }, "link"); }
 
@@ -7719,17 +7806,42 @@ function showHead() {
   if (before) { change.textContent = signed(price - before, "") + " (" + signed((price / before - 1) * 100) + ")"; change.className = "small " + tone(price - before); }
   $("priceDate").textContent = quote ? quoteWords(quote) : niceDate(stock.facts.date) + " close" + (mode === "real" ? ", not live" : "");
 }
-// The rule text says "closes below"; the exit rules act when the price touches the stop. The text itself is part of the
-// versioned zone rules (test_decide.py holds its hash), so it is put right here.
 const lossRange = (p, qty) => { const l = Logic.stopLoss({ entry: p.entry, high: p.high, stop: p.stop, qty }); return "About " + rupees(l.from, 0) + " to " + rupees(l.to, 0); };
-const nextText = a => a.next.replace("Exit if price closes below ", "Exit when the price touches ");
 // Beside the plan, only where a broker would refuse a level. The levels of the rule stay as they are.
 function brokerNote(p) {
   const item = isLive() ? itemOf(stock.symbol) : null, step = item ? item.step || null : Live.stepIn(DATA.universe, stock.symbol), master = item && item.stepOwn ? readMaster() : null, from = master ? master.date : DATA.universe.asOf;
   if (!step) return [el("p", { className: "small muted", id: "brokerStep" }, "Broker price step: not known for this share. Your broker may ask for a rounder price.")];
-  const off = [["entry", p.entry], ["stop loss", p.stop], ["target", p.target]].map(([name, v]) => [name, Logic.brokerPrice(v, step)]).filter(([, v]) => v !== null);
+  const off = [["entry", p.entry], ["stop loss", p.stop], ["target-reference", p.target]].map(([name, v]) => [name, Logic.brokerPrice(v, step)]).filter(([, v]) => v !== null);
   return off.length ? [el("p", { className: "note small", id: "brokerStep" }, el("strong", {}, "Broker price step " + rupees(step / 100) + ". "), "For the " + off.map(([name, v]) => name + " use " + rupees(v)).join(", for the ") + ". Rounded down. Step from the Upstox list of " + niceDate(from) + "; steps change with the price.")] : [];
 }
+// ---------- intraday panel (maths in ui_intraday.js): facts of the day, never a signal. No zone, plan or alert reads it ----------
+let intradayFor = "";
+function showIntraday() {
+  const card = $("intradayCard"), index = !stock || stock.series === "INDEX";
+  card.hidden = index || view !== "detail"; // Nifty has no volume, so no VWAP
+  if (index) return;
+  const box = $("intradayBox"), entry = isLive() ? LIVE.minutes.get(stock.symbol) : null, put = (key, ...content) => { if (intradayFor !== key) { intradayFor = key; box.replaceChildren(...content); } }, where = mode + stock.symbol + "|";
+  if (!isLive()) return put(where + "off", el("p", {}, el("strong", {}, "Connect Upstox live for intraday")), el("p", { className: "small muted" }, "The open data set (" + SET.tag + ") has daily candles only. No intraday numbers are made up."),
+    connected() ? button("Open in Live", openHereLive, "btn small-btn") : button("Open Settings", () => go("settings"), "btn small-btn"));
+  const why = entry && entry.error ? "5-minute candles could not be loaded: " + Live.explain(entry.error)[0].toLowerCase() + "." : "";
+  if (!entry || !entry.rows.length) return put(where + "none" + why, el("p", { className: "muted" }, why || (entry && !entry.busy ? "There are no 5-minute candles for this share." : "Loading 5-minute candles.")));
+  const quote = quoteOf(stock.symbol), now = Date.now(), open = Live.marketOpen(now, CAL), today = Live.today(now), days = stock.dates || SET.dates, n = days.length;
+  const r = Intraday.read({ rows: entry.rows, at: entry.asked || entry.at, today, quote, daily: days.slice(-30).map((date, i) => ({ date, close: stock.daily.c[Math.max(0, n - 30) + i] / 100 })) });
+  if (!r) return put(where + "empty", el("p", { className: "muted" }, "There are no 5-minute candles for this share."));
+  const running = open && r.isToday, unknown = "Not known", fact = (label, value, sub = "", className = "") => el("div", {}, el("dt", {}, label), el("dd", { className }, value), ...(sub ? [el("dd", { className: "sub" }, sub)] : []));
+  const when = running ? "Today, " + niceDate(r.session) + ", market open. " + (r.live ? quoteWords(quote).replace("Last price, market closed", "Last price") + "." : "Last from the newest candle.")
+    : r.isToday ? "Today's session, " + niceDate(r.session) + ". The market is closed now." : "Last session: " + niceDate(r.session) + ". " + (open ? "There are no candles of today yet." : "The market is closed now.") + " These are not today's prices.";
+  const bar = r.position === null ? [] : [el("div", { className: "range-bar", role: "img", ariaLabel: "The last price is at " + num(r.position, 0) + "% of the day's range" }, el("i", { style: "left:" + r.position.toFixed(1) + "%" })), el("div", { className: "split small muted" }, el("span", {}, "Low " + num(r.low)), el("span", {}, "High " + num(r.high)))];
+  put(where + JSON.stringify([r, when, why, entry.at]), el("p", { className: "small", id: "intradayWhen" }, when), el("p", {}, el("strong", { id: "intradayWords" }, r.words + ".")), ...bar,
+    el("dl", { className: "stats" }, fact("Open", rupees(r.open), r.first === "09:15" ? "" : "First candle at " + r.first), fact("High", rupees(r.high)), fact("Low", rupees(r.low)), fact(running ? "Last" : "Last of the session", rupees(r.last)),
+      fact("Place in the day's range", r.position === null ? unknown : num(r.position, 0) + "%", "0% = low, 100% = high"),
+      fact("VWAP from 9:15 (est.)", r.vwap === null ? unknown : rupees(r.vwap), r.away === null ? "No volume" : "Last is " + num(Math.abs(r.away)) + "% " + (r.away < 0 ? "below" : "above")),
+      fact("Day change", r.change === null ? unknown : signed(r.change), r.previous === null ? "Previous close not known" : "From the close of " + rupees(r.previous)),
+      ...(r.volume === null ? [] : [fact("Volume until " + r.until, compact(r.volume), r.times === null ? "Usual volume by this time: not enough earlier sessions" : num(r.times, 1) + "x the usual volume by this time (median of " + r.sessions + " sessions)")])),
+    ...(why ? [warnNote(why + " The older ones stay.")] : []),
+    el("p", { className: "small muted" }, "From " + client.name + "'s 5-minute candles, asked for at " + clock(entry.asked || entry.at) + ". VWAP is an estimate from these candles. The zone, the plan and the alerts above do not use this panel."));
+}
+const chaseWords = c => (c.pct > 0 ? num(c.pct, 1) + "% above it" : "not above it") + ", " + num(c.atr, 1) + " ATR from the level";
 function showAnswer() {
   const index = stock.series === "INDEX", own = index ? null : brakeProposal(stock.symbol), full = answerOf(stock);
   cardsOff = Boolean(own && own.cards);
@@ -7744,18 +7856,18 @@ function showAnswer() {
   $("eventAlert").replaceChildren(...(index ? [] : events.strong.map(t => el("p", { className: "notice red" }, icon("warn"), el("strong", {}, t)))));
   $("answerWhy").replaceChildren(
     el("div", { className: "checks" }, ...a.checks.map(c => el("div", { className: ticks[c.ok][0] }, icon(ticks[c.ok][1]), el("b", {}, c.label, el("span", { className: "sr" }, ": " + ticks[c.ok][2])), el("span", {}, c.detail)))),
-    el("p", { className: "next" }, el("strong", {}, "What to do next: "), halted ? "No new paper trade. Look after the trades you have, and see Risk for how long the brake lasts." : !index && events.strong.length && a.zone === "buy" ? "Wait. The chart fits the rules, but clear the red caution above first." : nextText(a)));
+    el("p", { className: "next" }, el("strong", {}, "What to do next: "), halted ? "No new paper trade. Look after the trades you have, and see Risk for how long the brake lasts." : !index && events.strong.length && a.zone === "buy" ? "Wait. The chart fits the rules, but clear the red caution above first." : a.next));
   const [capital, risk] = ["cCapital", "cRisk"].map(readNumber);
   deal = p && Logic.calculate({ entry: p.entry, stop: p.stop, capital, risk, perOrder: 23.6, turnover: stock.facts.median_turnover_20d });
   const level = (name, label, value, note) => el("div", { className: name }, el("dt", {}, label), el("dd", {}, value), ...(note ? [el("dd", { className: "sub" }, note)] : []));
   $("answerPlan").replaceChildren(...(p ? [el("dl", { className: "levels" },
     level("", old ? "Entry area on " + date : "Entry area", range(p.low, p.high), old || a.zone === "buy" ? "" : "Only if the price gets there"),
     level("stop", "Stop loss", rupees(p.stop), num((1 - p.stop / p.entry) * 100, 1) + "% below entry"),
-    level("target", "First target area", rupees(p.target), "Reference, not a promise"),
+    level("target", "First target area", rupees(p.target), p.measured ? "No prior resistance above. Reference only: 2x the risk, not a promise" : "Reference, not a promise"),
     deal.error ? level("", "Quantity", "—", deal.error)
       : level("", "Quantity (paper)", num(deal.quantity, 0) + " shares", lossRange(p, deal.quantity) + " lost if the stop hits. A gap down can cost more."),
-    level("", "Risk : Reward", "1 : " + num(p.rr, 1))),
-    el("p", { className: "small muted" }, "Counted from an entry at " + rupees(p.entry) + ". Target basis: " + p.targetBasis + "." + (deal.error ? "" : " The higher loss is from an entry at the top of the area, with charges and " + num(Exits.SLIPPAGE) + "% slippage on each side.")), ...brokerNote(p)]
+    level("", "Risk : Reward", "1 : " + num(p.rr, 1), p.measured ? "Always about 1 : 2 here, because the reference is made from the risk" : "")),
+    el("p", { className: "small muted" }, "Counted from an entry at " + rupees(p.entry) + ". Target basis: " + p.targetBasis + "." + (old ? "" : " Close against the area: " + chaseWords(p.chase) + ".") + (deal.error ? "" : " The higher loss is from an entry at the top of the area, with charges and " + num(Exits.SLIPPAGE) + "% slippage on each side.")), ...brokerNote(p)]
     : [el("p", { className: "note" }, cardsOff ? "Entry area: not shown while your drawdown brake is on." : a.blocks.length ? "Entry area: none. No paper plan is made for this share: see the reason above." : a.zone === "avoid" || a.chartZone === "avoid" ? "Entry area: none. There is no paper buy plan while the chart is in this zone." : "No entry, stop or target can be shown here.")]));
   $("moneyBox").hidden = !p;
   $("exitCard").hidden = index;
@@ -7776,6 +7888,7 @@ function showAnswer() {
   showLiveNote();
 
   // Swing steps and pressure
+  $("answerTop").dataset.held = a.held || "";
   const hints = ["Price rests in a narrow range", "Closes above it on high volume", "Comes back and holds the level", "Runs to the next selling zone"];
   $("steps").replaceChildren(...Logic.STEPS.map((name, i) => {
     const li = el("li", {}, el("b", {}, (i + 1) + ". " + name), hints[i]);
@@ -7976,17 +8089,16 @@ function savePaper(trade, why, via, override = "") {
   refreshOwn();
   return true;
 }
-const tradeText = t => num(t.qty, 0) + " shares, entry " + rupees(t.entry) + ", stop " + rupees(t.stop) + ", first target area " + rupees(t.target) + ".";
+const tradeText = (t, measured = Boolean(t.snap && t.snap.setup && t.snap.setup.measured)) => num(t.qty, 0) + " shares, entry " + rupees(t.entry) + ", stop " + rupees(t.stop) + ", first target area " + rupees(t.target) + " (" + Logic.targetNote(measured) + ").";
 $("paperAdd").addEventListener("click", () => {
   const a = answerOf(stock), p = a.plan;
   if (!p || !deal || deal.error) return;
-  const trade = { symbol: stock.symbol, date: stock.facts.date, ...planOf(a, deal.quantity) }, open = trade.status === "open";
+  const trade = { symbol: stock.symbol, date: stock.facts.date, ...planOf(a, deal.quantity) };
   if (!savePaper(trade, whyText("why"), "card", overrideText("override"))) return;
   $("why").value = $("override").value = "";
   keepAlertForm(showAnswer);
-  toast((open ? "Paper trade saved: " : "Paper plan saved: ") + stock.symbol, [tradeText(trade), "The decision is frozen with it: zone, reasons, market and your reason.", ...eventsOf(stock.symbol).strong,
-    open ? "It is under Risk and on your watchlist. No real order was placed."
-      : (isLive() ? "It counts as open once a completed day trades in the entry area." : "This is not a buy zone now, so it waits until price reaches the entry area.") + " No real order was placed.", ...(open ? [] : [LAPSE_TEXT])]);
+  toast("Paper plan saved: " + stock.symbol, [tradeText(trade, p.measured), "The decision is frozen with it: zone, reasons, market and your reason.", ...eventsOf(stock.symbol).strong,
+    (isLive() ? "It counts as open once a later completed day trades in the entry area." : "It is filled only by a later day that trades in the entry area. This data set has no later day, so it stays a plan here.") + " No real order was placed.", LAPSE_TEXT]);
 });
 // showTrades() and the review are in ui_review.js.
 
@@ -8006,6 +8118,7 @@ function selectStock(s) {
   $("calcBox").hidden = isIndex;
   $("calcIndex").hidden = !isIndex;
   showHead();
+  showIntraday();
   if (other) showAnswer(); else keepAlertForm(showAnswer);
   showFacts();
   showPatterns();
@@ -8080,7 +8193,7 @@ function setView(name) {
   showStage();
   if (WIDE.includes(name) && !look.advanced) setChartMode("advanced");
   press($("wideTabs"), b => b.dataset.wide === name);
-  if (name === "detail" && stock) { showFrameRow(); startBars(); }
+  if (name === "detail" && stock) { showFrameRow(); startBars(); showIntraday(); if (isLive()) fillMinutes(); }
   if (name === "home") showHome();
   if (name === "search") showSearchList();
   if (name === "watchlist") showWatch();
@@ -9107,7 +9220,7 @@ const writeTrades = next => save(tradeKey(), Decide.guard(readMyTrades(), next))
 function storeTrades(next) { editing = null; writeTrades(next); showTrades(); showRisk(); refreshOwn(); }
 const estimatedCharges = Exits.charges;
 const rulesTag = t => el("span", { className: "tag plain" }, t.rules || "legacy rules");
-const splitRows = (t, next) => [["Entry", "entry"], ["Stop loss", "stop"], ["First target", "target"], ["Quantity", "qty"]].map(([label, k]) => [label, t.frozen[k], next[k], k === "qty"]);
+const splitRows = (t, next) => [["Entry", "entry"], ["Stop loss", "stop"], ["First target (reference)", "target"], ["Quantity", "qty"]].map(([label, k]) => [label, t.frozen[k], next[k], k === "qty"]);
 function tradeSplit({ t, index, now }) {
   const next = Adjust.trade(t, now.split, todayNow());
   if (now.split.kind === "adjust" && next.error) return warnNote("The candle of " + niceDate(now.split.date) + " has changed. " + next.error);
@@ -9124,7 +9237,7 @@ function confirmTrade(index, symbol) { // read and compared again, so a second p
   storeTrades(trades);
   toast("Paper trade adjusted: " + symbol, [tradeText(next), "The original values are kept with the trade."]);
 }
-const originalText = f => num(f.qty, 0) + " shares, entry " + rupees(f.entry) + ", stop " + rupees(f.stop) + ", first target " + rupees(f.target);
+const originalText = f => num(f.qty, 0) + " shares, entry " + rupees(f.entry) + ", stop " + rupees(f.stop) + ", first target " + rupees(f.target) + " (reference)";
 // Every stored trade with its position in the stored list and where it stands now.
 function tradeStates() {
   return readMyTrades().map((t, index) => {
@@ -9211,7 +9324,7 @@ function showTrades() {
         ...(waits ? [forTrade(button("Cancel plan", () => cancelPlan(x)), "Cancel the plan of the", t)] : []),
         ...(s && now.state === "Open" && !isEditing(x) ? [forTrade(button("Close trade", () => edit(x)), "Close", t)] : []), forTrade(button("Delete", () => removeTrade(x)), "Delete", t)),
         el("p", {}, el("strong", {}, now.waiting ? "Open: exit due, but not possible yet" : now.state)), ...(isKnown(t.symbol) ? [] : [el("p", { className: "small" }, "The trade is kept as you saved it. " + unknownHint())]), ...lockNotes(x), ...exNotes(x),
-        el("dl", {}, ...pairs([["Quantity", num(t.qty, 0) + " shares"], ["Entry", rupees(now.filled ? now.filled.price : t.entry)], ["Stop loss", rupees(t.stop)], ["First target area", rupees(t.target)],
+        el("dl", {}, ...pairs([["Quantity", num(t.qty, 0) + " shares"], ["Entry", rupees(now.filled ? now.filled.price : t.entry)], ["Stop loss", rupees(t.stop)], ["First target area", rupees(t.target) + " (" + Logic.targetNote(Boolean(t.snap && t.snap.setup && t.snap.setup.measured)) + ")"],
           ["Saved on prices of", niceDate(t.date)], ...(s ? [["Last close (" + niceDate(s.facts.date) + ")", rupees(s.facts.close)]] : [])])),
         ...(waits ? [el("p", { className: "muted small" }, t.wait ? "Session " + now.waited + " of " + t.wait.sessions + ". " + LAPSE_TEXT : "Saved before plans could lapse, so it waits without a limit. Cancel it when the idea is old.")] : []),
         ...(now.split ? [tradeSplit(x)] : []), ...adjustedNote(t, t.adjusted ? originalText(t.frozen) : ""),
@@ -9330,7 +9443,8 @@ function snapshotOf(kind, plan, why, via, override = "") {
   const s = stock, a = answerOf(s), e = eventsOf(s.symbol), market = marketOf(s), b = brakeProposal(s.symbol);
   return Decide.make({ kind, at: Date.now(), on: todayNow(), mode, tag: SET.tag, fresh: freshOf(s).state, date: s.facts.date, symbol: s.symbol, via, zone: a.zone, reasons: a.reasons, cautions: a.guards,
     rule: Logic.ZONE_RULES, exit: Exits.VERSION, nifty: market ? { pct: market.pct, date: SET.regime.date } : null, rs: s.facts.relative_strength_3m, volume: s.notes.length ? null : s.facts.volume_multiple,
-    breakout: s.notes.length || !a.breakout ? null : a.breakout.volume, results: e.results, lists: e.surveillance, brakes: brakeTexts(b), capital: b.cap.used, plan: { ...plan, close: s.facts.close }, why, override, wait: Logic.PLAN_WAIT });
+    breakout: s.notes.length || !a.breakout ? null : a.breakout.volume, results: e.results, lists: e.surveillance, brakes: brakeTexts(b), capital: b.cap.used, plan: { ...plan, close: s.facts.close }, why,
+    setup: a.plan ? { confirm: a.checks, chase: a.plan.chase, basis: a.plan.targetBasis, measured: a.plan.measured, rr: a.plan.rr, price: (quoteOf(s.symbol) || {}).price } : undefined, override, wait: Logic.PLAN_WAIT });
 }
 const whyText = id => Decide.line($(id).value, Decide.WHY_MAX);
 // A key pasted by mistake must not get into a record that is backed up and synced.
@@ -9343,7 +9457,9 @@ function snapBox(snap, bad = false) {
   const box = el("details", { className: "more small snap" }, el("summary", {}, "Decision snapshot, frozen " + Logic.timeIst(snap.at)),
     el("p", {}, el("span", { className: "tag plain" }, "Cannot be edited"), " What the page knew at that moment. Later prices and later rules do not change it."),
     el("dl", { className: "pairs" }, ...pairs([["Your reason", snap.why || "None written"], ...(snap.override ? [["Entered in spite of near results, because", snap.override]] : []), ["Zone then", zone], ["Data", snap.tag + ", close of " + niceDate(snap.date) + " (" + snap.fresh + ")"],
-      ["Entry area", range(p.low, p.high)], ["Entry, stop, first target", rupees(p.entry) + ", " + rupees(p.stop) + ", " + rupees(p.target)], ["Quantity", num(p.qty, 0) + " shares"],
+      ["Entry area", range(p.low, p.high)], ["Entry, stop, first target", rupees(p.entry) + ", " + rupees(p.stop) + ", " + rupees(p.target) + " (" + Logic.targetNote(Boolean(snap.setup && snap.setup.measured)) + ")"], ["Quantity", num(p.qty, 0) + " shares"],
+      ...(snap.setup ? [["Confirmations", snap.setup.confirm.map(c => c.label + ": " + (c.ok === null ? "not known" : c.ok ? "yes" : "no") + (c.detail ? " (" + c.detail + ")" : "")).join("; ")], ["Close against the entry area", snap.setup.chase ? chaseWords(snap.setup.chase) : "Unknown"],
+        ["Live price then", snap.setup.price === null ? "None" : rupees(snap.setup.price)], ["Target basis", snap.setup.basis]] : []),
       ["Nifty", snap.nifty ? signed(snap.nifty.pct) + " from its 200-day average" + (snap.nifty.date ? ", " + niceDate(snap.nifty.date) : "") : "Unknown"],
       ["Relative strength, 3 months", snap.rs === null ? "Unknown" : signed(snap.rs, " points")], ["Volume that day", snap.volume === null ? "Unknown" : num(snap.volume) + "x normal"],
       ...(snap.breakout === null ? [] : [["Volume on the breakout day", num(snap.breakout) + "x normal"]]),
@@ -9355,7 +9471,7 @@ function snapBox(snap, bad = false) {
 }
 
 // ---------- the card: reason, blocked, skip ----------
-const planOf = (a, qty) => ({ entry: a.plan.entry, low: a.plan.low, high: a.plan.high, stop: a.plan.stop, target: a.plan.target, qty, status: a.zone === "buy" && !isLive() ? "open" : "planned" }); // live: yesterday's close cannot be bought any more
+const planOf = (a, qty) => ({ entry: a.plan.entry, low: a.plan.low, high: a.plan.high, stop: a.plan.stop, target: a.plan.target, qty, status: "planned" }); // the close a signal comes from cannot be bought any more: a later day fills the plan, as in the backtest
 function showOwnCard(a, b) { // called by showAnswer(); a.plan is null while new cards are off
   const can = Boolean(a.plan) && !deal.error, signal = can && a.zone === "buy", today = stock.facts.date, mine = b.states.filter(x => x.t.symbol === stock.symbol);
   const skipped = signal && readMySkips().some(s => s.symbol === stock.symbol && s.date === today), taken = mine.some(x => !x.now.done || x.t.date === today);
@@ -9818,7 +9934,7 @@ function showTestResult(r) {
     ...(r.open ? [el("p", { className: "note" }, "One more trade, entered on " + niceDate(r.open.date) + " at " + rupees(r.open.entry) + ", was still running at the end. It is not counted.")] : []),
     ...(r.waiting ? [el("p", { className: "note" }, "The last day gave a signal. Its entry day is not in the data yet.")] : []),
     ...(!s.count ? [el("p", {}, r.barred ? "The rules gave no trade." : r.marketDays || r.relaxed ? "The rules gave no finished trade in this time. That is a normal result for strict rules." : "No signal is possible without Nifty prices.")] : [
-      el("details", { className: "more", open: s.count <= 10 }, el("summary", {}, "All trades"), el("div", { className: "scroll" }, makeTable(["#", "Entry", "Price", "Stop", "Target", "Exit", "Price", "Why", "Shares", "Result", "R"],
+      el("details", { className: "more", open: s.count <= 10 }, el("summary", {}, "All trades"), el("div", { className: "scroll" }, makeTable(["#", "Entry", "Price", "Stop", "Target (reference)", "Exit", "Price", "Why", "Shares", "Result", "R"],
         s.trades.map((t, n) => [String(n + 1), niceDate(t.entryDate), num(t.entry), num(t.stop), num(t.target), niceDate(t.exitDate), num(t.exit), t.why, num(t.qty, 0), money(t.profit), signed(t.r, "")]))))]));
 }
 $("testForm").addEventListener("submit", async e => {
@@ -10011,7 +10127,7 @@ function showAttempts() {
   if (!log.list.length) return box.replaceChildren(el("p", { className: "muted" }, "No run yet. Every run is written down when it starts, also the ones you stop."), ...(log.gone ? [warnNote("Entries that could not be read: " + log.gone + ".")] : []));
   const t = makeTable(["No.", "When", "Data", "Rule and test", "Stocks", "Trades", "Rule", "Random", "Difference", "+" + Pooled.TEST.extraCostPct + "%", "End"], [...log.list].reverse().map(e => { const r = e.result; return [String(e.n), Logic.timeIst(e.at), e.tag + (e.until ? ", to " + niceDate(e.until) : ""), e.rule + ", " + e.test + ", " + e.exit + ", seed " + e.seed, missing(e.stocks) ? "—" : String(e.stocks), r ? String(r.trades) : "—", ...["rule", "base", "diff", "costly"].map(k => r ? rText(r[k]) : "—"), words[e.state]]; }));
   t.classList.add("grid-table");
-  box.replaceChildren(el("p", { className: "small" }, el("strong", {}, counted(all, "attempt") + " so far. "), "The more often something is tried, the more easily one good result is luck. Runs on the same prices are repeats, not new evidence. Kept in this browser only; there is no button to delete them." + (log.gone ? " " + log.gone + " older or damaged ones are counted but not shown." : "")), el("div", { className: "scroll" }, t), ...saveWarning());
+  box.replaceChildren(el("p", { className: "small" }, el("strong", {}, counted(all, "attempt") + " so far, " + Pooled.ofRule(log).length + " of them with " + Pooled.RULE.id + ". "), "The record starts again with each rule; runs of an older rule stay in the list but do not count for this one. The more often something is tried, the more easily one good result is luck. Runs on the same prices are repeats, not new evidence. Kept in this browser only; there is no button to delete them." + (log.gone ? " " + log.gone + " older or damaged ones are counted but not shown." : "")), el("div", { className: "scroll" }, t), ...saveWarning());
 }
 async function runPooled() {
   if ($("poolGo").dataset.busy === "1" || pooledRefusal()) return;
@@ -10046,8 +10162,8 @@ $("poolStop").addEventListener("click", () => { pooledRun++; });
 $("poolRule").replaceChildren(...(() => { const p = Pooled.RULE.limits, T = Pooled.TEST; return [
   ["Name", Pooled.RULE.id + ", frozen on " + niceDate(Pooled.RULE.on) + ": " + Pooled.RULE.zone + " with " + Pooled.RULE.exit], ["Stock", "Series " + p.series + ", at least " + p.minSessions + " sessions, no missing session in a year, no unexplained jump over " + p.maxJumpPct + "%, turnover of ₹" + p.minTurnover / 1e7 + " crore a day"],
   ["Market", "Nifty above its 200-day average"], ["Trend", "Close above the 50 and 200-day averages, weekly trend not down, no fresh 20-session low"], ["Not too far", "RSI under " + p.maxRsi + ", at most " + p.maxRise20Pct + "% up in 20 sessions, at most " + p.maxAtrAbove20Dma + " ATR above the 20-day average"],
-  ["Entry area", "Breakout over the 20, 60 or 252-session high of the last " + p.breakoutLookback + " sessions, up to " + p.breakoutAtr + " ATR above it, or a buying zone plus " + p.zoneAtr + " ATR that has turned up"], ["Volume", p.minBreakoutVolume + "x normal on the breakout day, or buyers at " + p.minBuyingPct + "% or more over 10 days"],
-  ["Stop", "The closer of " + p.stopAtrUnderStructure + " ATR under the structure and " + p.stopAtrUnderEntry + " ATR under the entry; over " + p.maxStopPct + "% no trade"], ["Target", "Nearest selling zone or high, else 2x the risk; at least " + p.minRewardRisk + "x the risk"],
+  ["Entry area", "Breakout over the 20, 60 or 252-session high of the last " + p.breakoutLookback + " sessions, up to " + p.breakoutAtr + " ATR above it, no tolerance"], ["Retest", "After the breakout day a low within " + p.retestWithinPct + "% of the level or under it, and the close at or above the level"], ["Volume", p.minBreakoutVolume + "x normal on the breakout day"],
+  ["Stop", "The closer of " + p.stopAtrUnderStructure + " ATR under the structure and " + p.stopAtrUnderEntry + " ATR under the entry; over " + p.maxStopPct + "% no trade"], ["Target-reference", "Nearest selling zone, resistance or 52-week high, else 2x the risk (no prior resistance); at least " + p.minRewardRisk + "x the risk"],
   ["Entry and exit", "Next day's open inside the entry area. Out at the stop, the target or the close of session " + p.holdSessions + ". One trade at a time per stock"], ["Costs", num(p.slippagePctPerSide) + "% slippage per side and estimated delivery charges. Test size: " + rupees(T.capital, 0) + " with " + T.riskPct + "% risk"],
   ["Compared with", "Up to " + T.draws + " random liquid EQ shares per trade (seed " + T.seed + "), bought at the same next open with stop, target and entry area at the same distance in %"]].map(([k, v]) => el("li", {}, el("strong", {}, k + ": "), v)); })());
 
@@ -10703,19 +10819,19 @@ function showCopyNote() {
   box.dataset.quiet = String(!(e && e.saved));
   if (e && e.saved) notice(box, "", el("strong", {}, "Saved copy "), "of " + niceDate(Live.today(e.saved)) + ", " + clock(e.saved) + ". " + (LIVE.error ? "Fresh prices could not be loaded, so no zone is given." : "Fresh prices are being loaded. Until then no zone is given."));
 }
-// 5-minute candles of the open stock, for the order-flow estimate in Advanced. Renewed every 5
+// 5-minute candles of the open stock, for the intraday panel and the order-flow estimate in Advanced. Renewed every 5
 // minutes in market hours. If they fail, the estimate goes on with daily candles and says so.
 async function fillMinutes() {
-  if (!isLive() || !client || !stock || !look.advanced || view !== "detail" || document.hidden || stock.series === "INDEX") return;
+  if (!isLive() || !client || !stock || view !== "detail" || document.hidden || stock.series === "INDEX") return;
   const { symbol } = stock, have = LIVE.minutes.get(symbol), item = itemOf(symbol), now = Date.now(), mine = session;
   if (!item || (have && (have.busy || now - have.at < (Live.marketOpen(now, CAL) ? 300000 : 3600000)))) return;
-  LIVE.minutes.set(symbol, { rows: have ? have.rows : [], at: now, error: null, busy: true });
+  LIVE.minutes.set(symbol, { rows: have ? have.rows : [], at: now, asked: have ? have.asked : 0, error: null, busy: true });
   let next;
-  try { next = { rows: await client.minutes(item), at: Date.now(), error: null }; }
-  catch (e) { next = { rows: have ? have.rows : [], at: Date.now(), error: e instanceof Live.LiveError ? e : new Live.LiveError("format", "Unexpected error") }; }
+  try { next = { rows: await client.minutes(item), at: Date.now(), asked: now, error: null }; }
+  catch (e) { next = { rows: have ? have.rows : [], at: Date.now(), asked: have ? have.asked : 0, error: e instanceof Live.LiveError ? e : new Live.LiveError("format", "Unexpected error") }; }
   if (mine !== session) return;
   LIVE.minutes.set(symbol, next);
-  if (stock && stock.symbol === symbol) { showFlow(); drawChart(); }
+  if (stock && stock.symbol === symbol) { showIntraday(); showFlow(); drawChart(); }
 }
 // ---------- candles of the chosen timeframe, for the chart only ----------
 // LIVE.bars: "ITC|5m" -> { state, base, partial, at, epoch, error, retryAt, busy, live, heard }, and "ITC|weeks" or "ITC|months" ->
@@ -10917,12 +11033,18 @@ async function pollOnce() {
   if (!stock) showStage();
   if (!asleep() && isLive()) pollTimer = setTimeout(poll, document.hidden ? Math.max(delay, HIDDEN_POLL) : delay);
 }
+let heldBefore = ""; // stocks whose buy zone the live price has taken away
 function showQuotes() {
   for (const node of document.querySelectorAll("[data-price]")) {
     const q = LIVE.quotes[node.dataset.price];
     if (q) { node.textContent = rupees(q.price); showTick(node, node.dataset.price, q); }
   }
-  if (stock) { showHead(); showLiveNote(); drawChart(); }
+  if (stock) {
+    if (($("answerTop").dataset.held || "") !== (answerOf(stock).held || "")) keepAlertForm(showAnswer); // the price left the entry area, or came back
+    showHead(); showLiveNote(); showIntraday(); drawChart();
+  }
+  const held = tradable().filter(s => answerOf(s).held).map(s => s.symbol).join();
+  if (held !== heldBefore) { heldBefore = held; showHome(); showSide(); }
 }
 function liveAlerts() {
   if (!Live.marketOpen(Date.now(), CAL)) return;
@@ -10938,7 +11060,7 @@ function showLiveNote() {
   const box = $("liveNote"), quote = stock && quoteOf(stock.symbol);
   if (!quote) return box.replaceChildren();
   const plan = answerOf(stock).zone === "nodata" ? null : answerOf(stock).plan, note = Live.priceNote(plan, quote.price);
-  const base = "The zone and levels use completed days up to " + niceDate(stock.facts.date) + " and do not change during the day.";
+  const base = "The levels use completed days up to " + niceDate(stock.facts.date) + " and do not change during the day. A live price can only turn a buy zone into WAIT, never the other way.";
   const key = [stock.symbol, stock.facts.date, note && note.text].join("|");
   if (box.dataset.for === key && box.firstChild) return; // many prices a second, mostly the same words
   box.dataset.for = key;
