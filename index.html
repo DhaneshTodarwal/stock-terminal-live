@@ -490,6 +490,8 @@ footer { padding: var(--s2) var(--s4) var(--s5); text-align: center; color: var(
 .grid-table th[aria-sort=ascending] button::after { content: " \25B4"; } .grid-table th[aria-sort=descending] button::after { content: " \25BE"; }
 .grid-table th:first-child, .grid-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); padding-right: var(--s3); }
 .wide-tabs { justify-self: start; max-width: 100%; } .oi-pair { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } #mOi { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); } #mOi > * { min-width: 0; } #mOi > .btn { justify-self: start; align-self: center; } #oiCard > * + * { margin-top: var(--s3); } #oiCard h3 { margin-bottom: var(--s1); }
+#optionReading, #oiCard { scroll-margin-top: calc(var(--bar) + 60px); } #mVix > .btn { margin-top: var(--s2); } #optionInputs { display: grid; gap: var(--s3); margin-top: var(--s3); } #optionInputs .filters { margin: 0; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); } #optionInputs fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } #optionInputs legend { padding: 0 0 var(--s1); font-size: var(--t-sm); font-weight: 600; } #optionInputs .leg { display: grid; gap: var(--s3); grid-template-columns: 1fr 1fr; } #optionInputs .legs { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+#optionInputs [aria-invalid=true] { border-color: var(--avoid); } .payoff .line { height: 220px; } .payoff .line .win { fill: var(--buy-wash); stroke: none; } .payoff .line .lose { fill: var(--avoid-wash); stroke: none; } .payoff .ends { display: flex; justify-content: space-between; gap: var(--s3); } #optionsPage h3 { margin-top: var(--s3); } #optionsPage .card > .note + p, #optionsPage .card > p:last-child { margin-top: var(--s3); } #optionsPage .list li + li { margin-top: var(--s1); }
 .facts-table th, .facts-table td { text-align: left; white-space: normal; min-width: 76px; }
 #scanTable tbody tr { cursor: pointer; } .grid-table tbody tr:hover td { background: var(--sunken); }
 .grid-table td.text, .grid-table th.text { text-align: left; }
@@ -688,7 +690,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 <main id="main">
   <noscript><p class="card">This page needs JavaScript.</p></noscript>
 
-  <div class="page-head" data-in="home morning search scan market ruletest watchlist alerts risk events settings">
+  <div class="page-head" data-in="home morning options search scan market ruletest watchlist alerts risk events settings">
     <h1 id="pageTitle"></h1>
     <div class="group" id="levels" data-in="home scan market ruletest risk" role="group" aria-label="Level of detail">
       <button type="button" data-chart="simple">Simple</button>
@@ -714,9 +716,10 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 
   <section class="card" data-in="search"><h2>All stocks in this data</h2><div id="searchHome"></div></section>
 
-  <div class="group wide-tabs" id="homeTabs" data-in="home morning" role="group" aria-label="Home pages">
+  <div class="group wide-tabs" id="homeTabs" data-in="home morning options" role="group" aria-label="Home pages">
     <button type="button" data-home="home">Overview</button>
     <button type="button" data-home="morning">Morning</button>
+    <button type="button" data-home="options">Options basics</button>
   </div>
 
   <div class="stack" data-in="morning">
@@ -730,11 +733,53 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <section class="card"><h2>Sector strength <span class="tag" data-kind></span></h2><p class="muted small" id="mSectorNote"></p><div id="mSectors"></div></section>
       <section class="card"><h2>Momentum leaders <span class="tag" data-kind></span></h2><p class="muted small" id="mLeadersNote"></p><div id="mLeaders"></div></section>
     </div>
+    <section class="card" id="vixCard"><h2>India VIX - expected volatility, not direction</h2>
+      <p class="muted small">Worked out by NSE from Nifty option prices: how much movement of Nifty the option market is paying for over about the next 30 days, as a yearly rate in %. It does not say up or down, and it can be wrong. No zone, plan or alert on this page uses it.</p>
+      <div id="mVix"></div></section>
     <section class="card" id="oiCard"><h2>Options positioning - information only, not a buy/sell signal.</h2>
       <p class="muted small">Open interest (OI) counts option contracts that are open. Every one has a buyer and a seller, so OI does not say who is right. What PCR and max pain mean is disputed. No zone, plan or alert on this page uses them.</p>
       <div id="mOi"></div>
-      <button type="button" class="btn small-btn" id="oiAgain" hidden>Ask for OI again</button></section>
-    <section class="card"><h2>Not on this page</h2><p class="small">FII / DII figures, India VIX, pre-open prices, overseas markets and news. They are left out, not guessed.</p></section>
+      <button type="button" class="btn small-btn" id="oiAgain" hidden>Ask for OI again</button>
+      <p><button type="button" class="btn small-btn" id="oiLearn">What these can and cannot tell</button></p></section>
+    <section class="card"><h2>Not on this page</h2><p class="small">FII / DII figures, change in open interest, pre-open prices, overseas markets and news. They are left out, not guessed.</p></section>
+  </div>
+
+  <div class="stack" id="optionsPage" data-in="options">
+    <section class="card"><h2>Options education - paper learning only, not a recommendation.</h2>
+      <p class="note warn"><strong>Most option buyers lose money; selling naked options can lose far more than the premium.</strong></p>
+      <p class="muted small">This page explains and calculates. It does not choose a structure, a strike or a day, and it says nothing about today's market. Order of the list: from one option to four, nothing else. Edge: NOT PROVEN.</p></section>
+    <section class="card"><h2>Payoff on expiry day <span class="tag" id="optionTag"></span></h2>
+      <p class="note" id="optionSource"></p>
+      <div id="optionInputs"><div class="filters"><div><label for="optionPick">Structure</label><select id="optionPick"></select></div></div>
+        <p class="small" id="optionAbout"></p>
+        <div class="legs" id="optionLegs"></div>
+        <div class="filters"><div><label for="oSpot">Price now (spot)</label><input id="oSpot" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="oLot">Lot size</label><input id="oLot" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="oDays">Days to expiry</label><input id="oDays" inputmode="numeric" autocomplete="off"></div></div></div>
+      <div id="optionResult" aria-live="polite"></div>
+      <p><button type="button" class="btn small-btn" id="optionReset">Put the example back</button></p></section>
+    <div class="pair even">
+      <section class="card"><h2>Volatility and time</h2><ul class="list">
+        <li><strong>India VIX</strong> is worked out from Nifty option prices. It shows how much movement, up or down, those prices allow for over about 30 days, as a yearly rate. It is an expectation, not a forecast that must come true, and it is about Nifty, not about a single share.</li>
+        <li><strong>Implied volatility (IV)</strong> is the same idea for one option: the movement its price allows for. High IV makes every option dearer, calls and puts alike.</li>
+        <li><strong>IV crush:</strong> before a known event such as results or a budget, options are often dear because nobody knows the outcome. Once it is known, that extra price can vanish at once. A bought option can then lose value although the price moved your way.</li>
+        <li><strong>Theta (time decay):</strong> what a premium holds beyond its value today is worth nothing at expiry. It melts every day, weekends included, and for an option near the price usually faster in the last days. Being right too late is a loss for a buyer.</li>
+        <li><strong>Expiry day:</strong> near the strike a small move can turn an option from worthless to valuable and back within minutes. Orders may fill badly, and there is no next day to wait for.</li></ul></section>
+      <section class="card"><h2>What the calculation leaves out</h2><ul class="list">
+        <li><strong>Before expiry</strong> a position can be worth more or less than shown here. The table is for expiry day only, with every part held until then.</li>
+        <li><strong>Charges and slippage:</strong> brokerage, STT, exchange fees, stamp duty and GST. A spread has 2 orders to open and 2 to close, an iron condor 4 and 4. On a small premium this can be a large share of the gain, and it adds to the largest loss.</li>
+        <li><strong>Liquidity:</strong> the last price may be old. You buy near the ask and sell near the bid, and far strikes can have a wide gap between the two or no buyer at all.</li>
+        <li><strong>Options that end in the money (ITM):</strong> these are normally exercised by themselves at expiry. STT on an exercised option is worked out on its settlement value, not on the premium, so for an option only just in the money the tax and charges can be more than what is left. Rates and rules change: look up the current ones with your broker and the exchange.</li>
+        <li><strong>Options on single shares</strong> are settled in India by delivery of the shares, index options in cash. In the money at expiry can mean paying for, or having to deliver, shares worth the whole contract. Brokers may ask for much more margin in the last days or close the position themselves.</li>
+        <li><strong>Margin:</strong> a sold option needs margin even inside a spread, usually less than a naked one because the bought option covers it. If you close the bought part first, or only the sold part gets filled, you hold a naked option: the loss is then no longer limited and the margin jumps. The amount is set by the exchange and the broker and can change daily.</li></ul></section>
+    </div>
+    <section class="card" id="optionReading"><h2>OI, PCR and max pain: what they can and cannot tell</h2>
+      <p class="small">People read these numbers in opposite ways. This page gives none of the readings as right.</p><ul class="list">
+        <li><strong>Open interest (OI)</strong> can tell how many contracts are open at a strike. It cannot tell who holds them, why, or whether they are one half of a spread or a hedge. Many open calls at a strike are often called a "ceiling"; they can as well be bought by people who expect a rise.</li>
+        <li><strong>Put-call ratio (PCR)</strong> can tell whether more puts or more calls are open. It cannot tell direction. Some read many puts as fear, some as puts sold with confidence, some as a sign that the crowd is wrong.</li>
+        <li><strong>Max pain</strong> can tell at which price option buyers together would be paid least, if today's open contracts stayed as they are. They do not stay. Whether prices are drawn to it is disputed, and it moves as positions change.</li>
+        <li><strong>All of them</strong> are pictures of a moment already past. None gives an entry, a stop or a target.</li></ul>
+      <p><button type="button" class="btn small-btn" id="optionToOi">Open the positioning facts on Morning</button></p></section>
   </div>
 
   <p class="notice amber" id="backupNote" data-in="home risk" data-quiet="true"></p>
@@ -2061,7 +2106,7 @@ const Logic = (() => {
       text: "The open data set (" + tag + ") has no prices for " + item.symbol + ", so no chart, zone or level is shown." };
 
   // ---------- URL ----------
-  const VIEWS = ["home", "morning", "search", "scan", "market", "ruletest", "detail", "setup", "plan", "watchlist", "alerts", "risk", "events", "settings"];
+  const VIEWS = ["home", "morning", "options", "search", "scan", "market", "ruletest", "detail", "setup", "plan", "watchlist", "alerts", "risk", "events", "settings"];
   // Without mode=, a symbol or search found only in the old real data opens that data.
   // `preferred` is the mode to open when the address does not name one ("live" when connected).
   function parseParams(text, sets, preferred = "sample") {
@@ -4438,7 +4483,7 @@ const Pooled = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Pooled;
 
-// The Morning page's own maths: which day the numbers belong to, index options OI, and the list of the strongest loaded shares.
+// The Morning page's own maths: which day the numbers belong to, India VIX, index options OI, and the list of the strongest loaded shares.
 // Pure. Tested in tests/test_morning.py. Everything here is a fact about positions or past prices. None of it is a signal, and
 // no zone, plan, alert or test reads it. A reply that is not clearly understood gives a reason, never a number.
 "use strict";
@@ -4460,6 +4505,23 @@ const Morning = (() => {
     return { state, today, day: state === "pre" || state === "closed" ? previousSession(today, cal) : today, known: today <= cal.until };
   }
   const pace = state => state === "open" ? PACE_OPEN : PACE_CLOSED;
+
+  // ---------- India VIX ----------
+  // days: how far back is asked for. A value above `most` was never seen, so it belongs to something else (the reply has no name).
+  const VIX = { key: "NSE_INDEX|India VIX", days: 400, most: 200 }, FINAL = 16 * 3600000, YEAR = 252, ENOUGH = 200;
+  // past, latest: daily candles, oldest first ({ date, close }). latest: today's, still moving until 16:00.
+  // -> { value, date, forming, current, previous: { value, date }, change, pct, rank } or { problem }.
+  // current: from the session that moment() names. rank: { below, count, from, to }, how many of the completed closes before it were lower;
+  // null under ENOUGH closes.
+  function vix(past, latest, nowMs, cal) {
+    const m = moment(nowMs, cal), last = past.length ? past[past.length - 1].date : "", rows = [...past.filter(c => !latest.some(l => l.date === c.date)), ...latest.filter(c => c.date >= last)].filter(c => c.date <= m.today);
+    if (!rows.length) return { problem: "empty" };
+    if (rows.some(c => !(c.close > 0 && c.close <= VIX.most))) return { problem: "format" };
+    const now = rows[rows.length - 1], before = rows.slice(0, -1), prev = before[before.length - 1] || null, year = before.slice(-YEAR);
+    return { value: now.close, date: now.date, forming: now.date === m.today && (nowMs + IST) % DAY < FINAL, current: now.date === m.day, previous: prev && { value: prev.close, date: prev.date },
+      change: prev && now.close - prev.close, pct: prev && (now.close / prev.close - 1) * 100,
+      rank: year.length < ENOUGH ? null : { below: year.filter(c => c.close < now.close).length, count: year.length, from: year[0].date, to: year[year.length - 1].date } };
+  }
 
   // ---------- open interest ----------
   const number = v => typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && /^\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : null;
@@ -4508,9 +4570,101 @@ const Morning = (() => {
     const date = rows.map(r => r.date).sort().pop() || null, today = rows.filter(r => r.date === date), known = today.filter(r => !missing(r.ahead)), found = known.filter(r => r.ahead > 0);
     return { date, total: rows.length, known: known.length, ahead: found.length, rows: found.sort((a, b) => b.ahead - a.ahead || (a.symbol < b.symbol ? -1 : 1)).slice(0, limit) };
   }
-  return { INDICES, TOP, moment, previousSession, pace, readOi, maxPain, summary, fits, leaders };
+  return { INDICES, TOP, VIX, moment, previousSession, pace, vix, readOi, maxPain, summary, fits, leaders };
 })();
 if (typeof module !== "undefined") module.exports = Morning;
+
+// The Options basics page's own maths: what a defined-risk options position is worth on expiry day. Pure. Tested in tests/test_options.py.
+// Arithmetic on numbers the user typed. No probability, no choice between structures, no live data. Charges are not in it.
+// Prices are counted in whole paise, so that a breakeven is exact.
+"use strict";
+const Options = (() => {
+  const LogicRef = typeof Logic !== "undefined" ? Logic : require("./ui_logic.js");
+  // legs from the lowest strike to the highest: side +1 bought, -1 sold. The example numbers are invented; they fit no real day.
+  const leg = (id, label, side, type, strike, premium) => ({ id, label, side, type, example: { strike, premium } });
+  const STRUCTURES = {
+    longCall: { name: "Long call", legs: [leg("a", "Call you buy", 1, "call", 25000, 200)],
+      about: "You pay a premium for the right to the rise above the strike. You need a rise that is larger than the premium, before expiry. If the price ends at or below the strike, the whole premium is gone." },
+    longPut: { name: "Long put", legs: [leg("a", "Put you buy", 1, "put", 25000, 180)],
+      about: "You pay a premium for the right to the fall below the strike. You need a fall that is larger than the premium, before expiry. If the price ends at or above the strike, the whole premium is gone." },
+    bullCall: { name: "Bull call spread", legs: [leg("a", "Call you buy (lower strike)", 1, "call", 25000, 200), leg("b", "Call you sell (higher strike)", -1, "call", 25300, 80)],
+      about: "You buy a call and sell another one with a higher strike. The premium received lowers the cost, and in return the gain stops at the higher strike. The bought call covers the sold one." },
+    bearPut: { name: "Bear put spread", legs: [leg("b", "Put you sell (lower strike)", -1, "put", 24700, 70), leg("a", "Put you buy (higher strike)", 1, "put", 25000, 180)],
+      about: "You buy a put and sell another one with a lower strike. The premium received lowers the cost, and in return the gain stops at the lower strike. The bought put covers the sold one." },
+    ironCondor: { name: "Iron condor", legs: [leg("a", "Put you buy (lowest strike)", 1, "put", 24400, 30), leg("b", "Put you sell", -1, "put", 24700, 70), leg("c", "Call you sell", -1, "call", 25300, 80), leg("d", "Call you buy (highest strike)", 1, "call", 25600, 35)],
+      about: "You sell a put and a call and buy one further out on each side. You receive a premium and lose if the price ends far away on either side. The largest loss is usually several times the largest gain. The bought options limit the loss on both sides." } };
+  const EXAMPLE = { spot: 25000, lot: 50, days: 7 };
+  const LIMIT = { price: 1e7, lot: 1e6, days: 2000 };
+  const example = id => ({ ...EXAMPLE, legs: Object.fromEntries(STRUCTURES[id].legs.map(l => [l.id, { ...l.example }])) });
+
+  // ---------- typed numbers ----------
+  const typed = v => typeof v === "number" ? Number.isFinite(v) ? v : null : typeof v === "string" ? LogicRef.readNumber(v) : null;
+  const paise = v => { const n = typed(v), p = n === null ? null : Math.round(n * 100); return p !== null && n > 0 && p > 0 && n <= LIMIT.price && Math.abs(n * 100 - p) < 1e-4 ? p : null; };
+  // -> { spot, lot, days, legs: [{ id, label, side, type, strike, premium }] } in paise, or { error, field }
+  function read(id, input) {
+    const s = STRUCTURES[id], bad = (field, error) => ({ field, error });
+    if (!s) return bad("structure", "Choose a structure.");
+    const spot = paise(input.spot), lot = typed(input.lot), days = typed(input.days), legs = [], price = " must be a price above 0 with at most 2 decimals.";
+    if (spot === null) return bad("spot", "Price now" + price);
+    for (const l of s.legs) {
+      const got = (input.legs || {})[l.id] || {}, strike = paise(got.strike), premium = paise(got.premium);
+      if (strike === null) return bad(l.id + ".strike", l.label + ": the strike" + price);
+      if (premium === null) return bad(l.id + ".premium", l.label + ": the premium" + price);
+      legs.push({ id: l.id, label: l.label, side: l.side, type: l.type, strike, premium });
+    }
+    if (!(Number.isInteger(lot) && lot >= 1 && lot <= LIMIT.lot)) return bad("lot", "Lot size must be a whole number of at least 1.");
+    if (!(Number.isInteger(days) && days >= 0 && days <= LIMIT.days)) return bad("days", "Days to expiry must be a whole number, 0 for expiry day itself.");
+    for (const [i, l] of legs.entries()) if (i && l.strike <= legs[i - 1].strike) return bad(l.id + ".strike", "The strikes must rise in this order: " + legs.map(x => x.label.toLowerCase()).join(", ") + ".");
+    // Each bought and sold option of one kind: a premium difference of nothing, of the wrong sign or as large as the strike difference is a typing mistake.
+    for (const type of ["call", "put"]) {
+      const buy = legs.find(l => l.type === type && l.side > 0), sell = legs.find(l => l.type === type && l.side < 0);
+      if (!buy || !sell) continue;
+      const nearer = (type === "call") === (buy.strike < sell.strike) ? buy : sell, other = nearer === buy ? sell : buy, gap = nearer.premium - other.premium;
+      if (gap <= 0) return bad(other.id + ".premium", "The " + type + " with the strike " + (type === "call" ? "lower" : "higher") + " must cost more than the other " + type + ". Check the premiums.");
+      if (gap >= Math.abs(buy.strike - sell.strike)) return bad(nearer.id + ".premium", "The two " + type + " premiums differ by as much as the strikes or more. Real prices do not do that for long. Check the premiums.");
+    }
+    const position = { spot, lot, days, legs };
+    if (worst(position).gain <= 0 && worst(position).slope <= 0) return bad(legs[0].id + ".premium", "With this premium no price would give a gain. Check the premium.");
+    if (worst(position).loss >= 0) return bad(legs[0].id + ".premium", "With these premiums no price would give a loss. That is a typing mistake, not a free gain.");
+    return position;
+  }
+
+  // ---------- expiry day ----------
+  const worth = (l, at) => Math.max(0, l.type === "call" ? at - l.strike : l.strike - at);
+  const each = (legs, at) => legs.reduce((sum, l) => sum + l.side * (worth(l, at) - l.premium), 0); // paise for one share or unit
+  // The result is a line with corners at the strikes. Above the last one its slope is the number of calls bought minus sold.
+  function worst({ legs }) {
+    const corners = [0, ...legs.map(l => l.strike)], values = corners.map(at => each(legs, at));
+    return { corners, values, loss: Math.min(...values), gain: Math.max(...values), slope: legs.reduce((sum, l) => sum + (l.type === "call" ? l.side : 0), 0) };
+  }
+  function breakevens(position) {
+    const { corners, values, slope } = worst(position), out = [];
+    for (let i = 1; i < corners.length; i++) {
+      const [a, b] = [values[i - 1], values[i]];
+      if (a * b < 0) out.push(Math.round(corners[i - 1] + (corners[i] - corners[i - 1]) * (a / (a - b))));
+      else if (b === 0) out.push(corners[i]);
+    }
+    const last = values[values.length - 1];
+    if (slope && last * slope < 0) out.push(corners[corners.length - 1] - last / slope);
+    return [...new Set(out)];
+  }
+  // One lot. Rupees. maxGain null: unlimited (a long call only). atZero: the largest gain is reached only at a price of 0 (a long put).
+  function result(position) {
+    const { legs, lot, spot, days } = position, w = worst(position), be = breakevens(position), money = p => p * lot / 100, net = -legs.reduce((sum, l) => sum + l.side * l.premium, 0);
+    // What the premiums hold beyond the value at the price now: it is gone on expiry day. Bought minus sold.
+    const time = legs.reduce((sum, l) => sum + l.side * (l.premium - worth(l, spot)), 0);
+    const marks = [...legs.map(l => [l.strike, "Strike: " + l.label.toLowerCase()]), ...be.map(p => [p, "Breakeven"]), [spot, "Price now, as typed"]], all = marks.map(m => m[0]);
+    const low = Math.min(...all), high = Math.max(...all), room = Math.round(Math.max((high - low) * 0.5, spot * 0.02) / 100) * 100;
+    marks.push([Math.max(0, low - room), "Further down"], [high + room, "Further up"]);
+    const points = [...new Set(marks.map(m => m[0]))].sort((a, b) => a - b).map(p => ({ price: p / 100, note: marks.filter(m => m[0] === p).map(m => m[1]).join("; "), result: money(each(legs, p)) }));
+    return { maxLoss: -money(w.loss), maxGain: w.slope > 0 ? null : money(w.gain), atZero: w.slope <= 0 && w.values[0] === w.gain && !w.values.slice(1).includes(w.gain), breakevens: be.map(p => p / 100),
+      premium: money(net), timeValue: money(time), perDay: days > 0 ? money(time) / days : null, // premium above 0: received
+      cheap: legs.filter(l => l.premium < worth(l, spot)).map(l => l.label), points };
+  }
+  const at = (position, price) => each(position.legs, Math.round(price * 100)) * position.lot / 100;
+  return { STRUCTURES, example, read, result, at };
+})();
+if (typeof module !== "undefined") module.exports = Options;
 
 // Drawing tools without a DOM: what is stored, and the geometry. Tested in tests/test_draw.py. ui_chart.js draws and
 // handles the pointer, ui_adv.js has the buttons and saves.
@@ -5926,6 +6080,13 @@ const Live = (() => {
       },
       // index: { key, expiry: a keyword such as current_week }. day: YYYY-MM-DD. Information only, never for zones.
       async marketOi(index, day) { return parseOi(await send("/v2/market/oi?instrument_key=" + id(index) + "&expiry=" + index.expiry + "&date=" + day)); },
+      // India VIX: about 13 months of daily candles, and today's if asked for. Only the past is needed: if today's fails, `late` says why.
+      async vixCandles(withToday) {
+        const past = parseCandles(await send("/v3/historical-candle/" + id(MorningRef.VIX) + "/days/1/" + today(now()) + "/" + isoDay(now() + IST - MorningRef.VIX.days * DAY)));
+        if (!withToday) return { past, latest: [], late: null };
+        try { return { past, latest: parseCandles(await send("/v3/historical-candle/intraday/" + id(MorningRef.VIX) + "/days/1")), late: null }; }
+        catch (e) { return { past, latest: [], late: e }; }
+      },
       async dayCandle(item) { return parseCandles(await send("/v3/historical-candle/intraday/" + id(item) + "/days/1")); },
     };
   }
@@ -8285,7 +8446,7 @@ function setMode(name) {
   showLists();
   showLiveBar();
 }
-const TITLES = { home: "Overview", morning: "Morning", search: "Find a stock", scan: "Scanner", market: "Market and breadth", ruletest: "Rule test", watchlist: "Watchlist", alerts: "Alerts", risk: "Risk and paper trades", events: "Event calendar", settings: "Settings" };
+const TITLES = { home: "Overview", morning: "Morning", options: "Options basics", search: "Find a stock", scan: "Scanner", market: "Market and breadth", ruletest: "Rule test", watchlist: "Watchlist", alerts: "Alerts", risk: "Risk and paper trades", events: "Event calendar", settings: "Settings" };
 const STOCK_VIEWS = ["detail", "setup", "plan"];
 function setView(name) {
   view = name;
@@ -8295,7 +8456,7 @@ function setView(name) {
   for (const node of document.querySelectorAll("[data-in]")) node.hidden = !node.dataset.in.split(" ").includes(name);
   $("duo").classList.toggle("detail", name === "detail");
   for (const b of $("nav").children) {
-    if (b.dataset.view === (STOCK_VIEWS.includes(name) ? "search" : WIDE.includes(name) ? "scan" : name === "morning" ? "home" : name)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    if (b.dataset.view === (STOCK_VIEWS.includes(name) ? "search" : WIDE.includes(name) ? "scan" : ["morning", "options"].includes(name) ? "home" : name)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
   closeResults();
   showStage();
@@ -8304,7 +8465,8 @@ function setView(name) {
   press($("homeTabs"), b => b.dataset.home === name);
   if (name === "detail" && stock) { showFrameRow(); startBars(); showIntraday(); if (isLive()) fillMinutes(); }
   if (name === "home") showHome();
-  if (name === "morning") { showMorning(); fillOi(); }
+  if (name === "morning") { showMorning(); fillOi(); fillVix(); }
+  if (name === "options") showOptions();
   if (name === "search") showSearchList();
   if (name === "watchlist") showWatch();
   if (name === "scan") showScan();
@@ -10175,7 +10337,7 @@ function breadthNodes(b) {
 }
 function niftyReading() { // -> { cover, facts: [[fact, reading, how it is measured]] }
   const n = SET.nifty && loaded(SET.nifty), r = n && Market.regime(n.daily, n.dates || SET.dates);
-  const vix = ["India VIX", "Unknown", "Not in this data. No free source is connected for it"], value = (v, text) => missing(v) ? "Unknown" : el("span", { className: tone(v) }, text || signed(v));
+  const vix = ["India VIX", "Unknown", "Not in this data. In Live mode with Upstox it is on Home > Morning"], value = (v, text) => missing(v) ? "Unknown" : el("span", { className: tone(v) }, text || signed(v));
   if (!r) {
     const own = SET.regime, only = !missing(own.pct); // old real data: one typed Nifty fact, of its own date
     return { cover: only ? "There is no Nifty series in this data. One fact was noted by hand for " + niceDate(own.date) + ", which is not the day of the stock prices." : "Nifty's prices are not loaded, so nothing is known.",
@@ -10287,8 +10449,8 @@ $("poolRule").replaceChildren(...(() => { const p = Pooled.RULE.limits, T = Pool
   ["Entry and exit", "Next day's open inside the entry area. Out at the stop, the target or the close of session " + p.holdSessions + ". One trade at a time per stock"], ["Costs", num(p.slippagePctPerSide) + "% slippage per side and estimated delivery charges. Test size: " + rupees(T.capital, 0) + " with " + T.riskPct + "% risk"],
   ["Compared with", "Up to " + T.draws + " random liquid EQ shares per trade (seed " + T.seed + "), bought at the same next open with stop, target and entry area at the same distance in %"]].map(([k, v]) => el("li", {}, el("strong", {}, k + ": "), v)); })());
 
-// The Morning page (Home > Morning): facts the page already has, side by side, each with its own day, plus index options OI in Live
-// mode. The calculations are in ui_market.js, ui_study.js and ui_morning.js. No score, no advice, and nothing here changes a zone.
+// The Morning page (Home > Morning): facts the page already has, side by side, each with its own day, plus India VIX and index options OI in
+// Live mode. The calculations are in ui_market.js, ui_study.js and ui_morning.js. No score, no advice, and nothing here changes a zone.
 for (const b of $("homeTabs").children) b.addEventListener("click", () => go(b.dataset.home));
 const dataKind = () => pricesKind() + (isLive() ? ", completed days" : "");
 
@@ -10297,8 +10459,9 @@ function showMorning() { // only while it can be seen: it reads every stock
   const { rows, who } = loadedRows(), r = niftyReading(), sectors = Market.sectors(rows), known = rows.filter(x => x.sector !== Market.UNKNOWN).length;
   for (const tag of document.querySelectorAll("[data-kind]")) tag.textContent = { sample: "SAMPLE", real: "OLD DATA", live: "LIVE MODE, LAST CLOSE" }[mode];
   $("mRegimeNote").textContent = r.cover;
-  $("mRegime").replaceChildren(el("dl", { className: "stats" }, ...r.facts.filter(f => f[1] !== "Unknown").map(([label, value, how]) => stat(label, value, how))),
-    el("p", { className: "small muted" }, "Not known here: " + r.facts.filter(f => f[1] === "Unknown").map(f => f[0]).join(", ") + "."));
+  const facts = r.facts.filter(f => f[0] !== "India VIX"), unknown = facts.filter(f => f[1] === "Unknown").map(f => f[0]); // VIX has its own card
+  $("mRegime").replaceChildren(el("dl", { className: "stats" }, ...facts.filter(f => f[1] !== "Unknown").map(([label, value, how]) => stat(label, value, how))),
+    ...(unknown.length ? [el("p", { className: "small muted" }, "Not known here: " + unknown.join(", ") + ".")] : []));
   $("mSectorNote").textContent = rows.length ? known + " of " + counted(rows.length, "loaded stock") + " (" + who + ") have a sector. " + rotationText(sectors) : "No stock is loaded yet.";
   $("mSectors").replaceChildren(...(rows.length ? rotationNodes(sectors) : []));
   const b = Market.breadth(rows);
@@ -10306,6 +10469,7 @@ function showMorning() { // only while it can be seen: it reads every stock
   $("mBreadth").replaceChildren(...(b ? breadthNodes(b) : []));
   showLeaders();
   showMorningNow();
+  showVix();
   showOi();
 }
 // What time it is for the reader. In Live mode it follows the clock (every second), so it writes only what changed.
@@ -10338,27 +10502,55 @@ function showLeaders() {
     el("p", { className: "muted small" }, "In the order of one past measurement. It is not a rating and not a list of what to take. The zone is the page's own label, unchanged; a share can be far up and still be on WAIT or AVOID."));
 }
 
-// ---------- options open interest: Live mode with Upstox only ----------
+// ---------- India VIX and options open interest: Live mode with Upstox only ----------
 const oiKept = new Map(); // "nifty" -> { client, day, at, asked, data, error, busy, retryAt }. In memory only
 const oiNow = id => { const e = oiKept.get(id); return e && e.client === client ? e : null; };
 const oiPossible = () => isLive() && Boolean(client) && Boolean(client.marketOi);
 async function fillOi() {
   if (view !== "morning" || !oiPossible() || document.hidden) return;
   await Promise.all(Morning.INDICES.map(async index => {
-    const now = Date.now(), m = Morning.moment(now, CAL), have = oiNow(index.id), mine = client;
-    if (have && (have.busy || now < have.retryAt || (!have.error && have.day === m.day && now - have.asked < Morning.pace(m.state)))) return;
-    const e = { client: mine, day: m.day, asked: now, at: 0, data: null, error: null, busy: true, retryAt: 0 }, same = have && have.data && have.day === m.day;
-    if (same) Object.assign(e, { data: have.data, at: have.at }); // the older reading of the same day stays until there is a newer one
-    oiKept.set(index.id, e);
-    showOi();
-    try { e.data = await mine.marketOi(index, m.day); e.at = Date.now(); }
-    catch (error) {
-      e.error = error instanceof Live.LiveError ? error : new Live.LiveError("format", "Unexpected error");
-      e.retryAt = Math.max(mine.pausedUntil, Date.now() + (["offline", "server", "rate", "helper"].includes(e.error.kind) ? 60000 : 600000));
-    }
-    e.busy = false;
-    if (oiKept.get(index.id) === e) showOi();
+    await askAgain(oiNow(index.id), m => client.marketOi(index, m.day), { keep: e => oiKept.set(index.id, e), kept: () => oiKept.get(index.id), show: showOi });
   }));
+}
+// One reading: asks if it is time to, and keeps the older reading of the same day until there is a newer one.
+async function askAgain(have, request, { keep, kept, show }) {
+  const now = Date.now(), m = Morning.moment(now, CAL), mine = client;
+  if (have && (have.busy || now < have.retryAt || (!have.error && have.day === m.day && now - have.asked < Morning.pace(m.state)))) return;
+  const e = { client: mine, day: m.day, asked: now, at: 0, data: null, error: null, busy: true, retryAt: 0 };
+  if (have && have.data && have.day === m.day) Object.assign(e, { data: have.data, at: have.at });
+  keep(e);
+  show();
+  try { e.data = await request(m); e.at = Date.now(); }
+  catch (error) {
+    e.error = error instanceof Live.LiveError ? error : new Live.LiveError("format", "Unexpected error");
+    e.retryAt = Math.max(mine.pausedUntil, Date.now() + (["offline", "server", "rate", "helper"].includes(e.error.kind) ? 60000 : 600000));
+  }
+  e.busy = false;
+  if (kept() === e) show();
+}
+let vixKept = null; // the same record as in oiKept. data: the answer of Morning.vix()
+const vixNow = () => vixKept && vixKept.client === client ? vixKept : null, vixPossible = () => isLive() && Boolean(client) && Boolean(client.vixCandles);
+async function fillVix() {
+  if (view !== "morning" || !vixPossible() || document.hidden) return;
+  await askAgain(vixNow(), async m => {
+    const { past, latest, late } = await client.vixCandles(m.state === "open" || m.state === "after"), data = Morning.vix(past, latest, Date.now(), CAL);
+    if (data.problem) throw new Live.LiveError(data.problem, "No usable India VIX");
+    return { ...data, late };
+  }, { keep: e => { vixKept = e; }, kept: () => vixKept, show: showVix });
+}
+const vixReason = error => error.kind === "empty" ? ["Upstox gave no India VIX candles", "Nothing is shown in their place."] : error.kind === "format" ? ["Could not read the India VIX reply", "It was not in the expected form or range, so nothing from it is shown."] : Live.explain(error);
+function showVix() {
+  if (view !== "morning") return;
+  const box = $("mVix"), again = () => button("Ask for India VIX again", () => { if (vixKept) vixKept.retryAt = 0; fillVix(); }, "btn small-btn");
+  if (!vixPossible()) return box.replaceChildren(el("div", { className: "note" }, el("strong", {}, "Not available here. "), isLive() ? "Angel One is in use, and this page reads India VIX from Upstox only." : "India VIX needs Live mode with your own Upstox token. The open data set (" + SET.tag + ") has none, and no number is made up."));
+  const e = vixNow(), v = e && e.data, why = e && e.error ? (() => { const [head, text] = vixReason(e.error); return el("p", { className: "note warn" }, el("strong", {}, head + ". "), text); })() : null;
+  if (!v) return box.replaceChildren(why || el("p", { className: "muted" }, "Loading India VIX."), ...(why ? [again()] : []));
+  const r = v.rank, asked = "asked for at " + clock(e.at);
+  box.replaceChildren(...(why ? [why, el("p", { className: "small" }, "The older reading of the same day stays below."), again()] : []),
+    el("dl", { className: "stats" }, stat("India VIX", num(v.value), v.forming ? "Today so far, " + niceDate(v.date) + ", " + asked : "Close of " + niceDate(v.date) + ", " + asked),
+      stat("Change", missing(v.change) ? "Unknown" : signed(v.change, " points"), missing(v.change) ? "No earlier close came back" : signed(v.pct) + " against the close of " + niceDate(v.previous.date) + " (" + num(v.previous.value) + ")"),
+      ...(r ? [stat("Closes that were lower", r.below + " of " + r.count, "Completed closes loaded here, " + niceDate(r.from) + " to " + niceDate(r.to))] : [])),
+    ...(v.current ? [] : [warnNote("This is not from the newest session. " + (v.late ? "Today's value could not be loaded: " + vixReason(v.late)[0] + "." : "Upstox gave nothing newer."))]));
 }
 function retryOi() { for (const e of oiKept.values()) { e.retryAt = 0; e.asked = 0; } fillOi(); }
 const oiReason = error => error.kind === "empty" ? ["Upstox gave no open interest for this index, expiry and day", "It may not be published yet. With the local helper, make sure it is the newest version."]
@@ -10388,6 +10580,72 @@ function oiBlock(index) {
     el("div", { className: "oi-pair" }, table("Most call OI", s.topCalls), table("Most put OI", s.topPuts)));
 }
 $("oiAgain").addEventListener("click", retryOi);
+
+// The Options basics page (Home > Options basics): education and a payoff calculator with typed numbers. The maths is in ui_options.js.
+// Nothing here reads prices, open interest or a zone, nothing is saved, and no structure is ever suggested.
+const optionTyped = {}; // structure -> what is in the boxes, kept until the page is closed
+let optionPick = Object.keys(Options.STRUCTURES)[0];
+const optionBoxes = { oSpot: "spot", oLot: "lot", oDays: "days" };
+const optionNow = () => optionTyped[optionPick] = optionTyped[optionPick] || Options.example(optionPick);
+$("optionPick").replaceChildren(...Object.entries(Options.STRUCTURES).map(([id, s]) => el("option", { value: id }, s.name)));
+$("optionPick").addEventListener("change", e => { optionPick = e.target.value; showOptions(); });
+$("optionReset").addEventListener("click", () => { delete optionTyped[optionPick]; showOptions(); });
+$("optionToOi").addEventListener("click", () => { go("morning"); $("oiCard").scrollIntoView(); });
+$("oiLearn").addEventListener("click", () => { go("options"); $("optionReading").scrollIntoView(); });
+for (const [id, name] of Object.entries(optionBoxes)) $(id).addEventListener("input", e => { optionNow()[name] = e.target.value; showPayoff(); });
+
+function showOptions() { // fills the boxes; showPayoff() alone runs while somebody types
+  if (view !== "options") return;
+  const s = Options.STRUCTURES[optionPick], now = optionNow();
+  $("optionPick").value = optionPick;
+  $("optionAbout").textContent = s.about;
+  for (const [id, name] of Object.entries(optionBoxes)) $(id).value = now[name];
+  $("optionLegs").replaceChildren(...s.legs.map(l => el("fieldset", {}, el("legend", {}, l.label), el("div", { className: "leg" }, ...[["strike", "Strike"], ["premium", "Premium"]].map(([part, label]) => {
+    const id = "o-" + l.id + "-" + part, box = el("input", { id, inputMode: "decimal", autocomplete: "off", value: now.legs[l.id][part] });
+    box.addEventListener("input", () => { optionNow().legs[l.id][part] = box.value; showPayoff(); });
+    return el("div", {}, el("label", { htmlFor: id }, label), box);
+  })))));
+  showPayoff();
+}
+const optionMoney = v => (v < 0 ? "−" : "") + rupees(Math.abs(v), Number.isInteger(v) ? 0 : 2), optionGain = v => (v > 0 ? "+" : "") + optionMoney(v), optionPrice = v => num(v, Number.isInteger(v) ? 0 : 2);
+function showPayoff() {
+  const typed = optionNow(), first = Options.example(optionPick), plain = v => JSON.stringify(v, (_, x) => typeof x === "number" ? String(x) : x), same = plain(typed) === plain(first);
+  $("optionTag").textContent = same ? "MADE-UP EXAMPLE" : "TYPED NUMBERS";
+  $("optionSource").replaceChildren(el("strong", {}, same ? "Made-up example, not live chain data. " : "Your numbers, not live chain data. "),
+    same ? "The strikes, premiums, lot size and days are invented to show the arithmetic. Type your own." : "This page fetches no premiums. Boxes you did not change still hold the made-up example.");
+  const p = Options.read(optionPick, typed), wrong = p.error ? { spot: "oSpot", lot: "oLot", days: "oDays" }[p.field] || "o-" + p.field.replace(".", "-") : null;
+  for (const box of $("optionInputs").querySelectorAll("input")) if (box.id === wrong) box.setAttribute("aria-invalid", "true"); else box.removeAttribute("aria-invalid");
+  if (p.error) return $("optionResult").replaceChildren(el("p", { className: "note warn" }, el("strong", {}, "No result. "), p.error));
+  const r = Options.result(p), table = makeTable(["Price at expiry", "What it is", "Result, one lot"], r.points.map(x => [optionPrice(x.price), x.note, el("span", { className: tone(x.result) }, optionGain(x.result))]));
+  table.classList.add("grid-table", "facts-table");
+  const days = p.days ? "About " + optionMoney(Math.round(Math.abs(r.perDay) * 100) / 100) + " a day on average over " + counted(p.days, "day") + ", not evenly" : "Expiry day: it goes today";
+  $("optionResult").replaceChildren(el("dl", { className: "stats" },
+    stat("Largest loss", optionMoney(r.maxLoss), "One lot, held to expiry, before charges"),
+    stat("Largest gain", r.maxGain === null ? "Unlimited" : optionMoney(r.maxGain), r.maxGain === null ? "In theory: a price has no upper end. It needs a rise that may never come" : r.atZero ? "Only if the price fell to 0. Before charges" : "One lot, held to expiry, before charges"),
+    stat(r.breakevens.length > 1 ? "Breakevens at expiry" : "Breakeven at expiry", r.breakevens.map(optionPrice).join(" and "), "Before charges. " + r.breakevens.map(b => signed((b / (p.spot / 100) - 1) * 100)).join(" and ") + " from the price now"),
+    stat(r.premium < 0 ? "Premium paid" : "Premium received", optionMoney(Math.abs(r.premium)), r.premium < 0 ? "One lot" : "One lot. Not a profit until the position is over"),
+    stat("Time value in it", optionMoney(Math.abs(r.timeValue)), (r.timeValue < 0 ? "Works for this position if the price stays. " : r.timeValue > 0 ? "Works against this position. " : "") + days)),
+    ...(r.cheap.length ? [warnNote("Premium below what the option is already worth at this price: " + r.cheap.join(", ") + ". Real prices are rarely like that. Check the numbers.")] : []),
+    payoffChart(p, r), el("div", { className: "scroll" }, table),
+    el("p", { className: "muted small" }, "Arithmetic, not a forecast: it does not say how likely any of these prices is." + (p.legs.length > 1 ? " The limited loss holds only while every part of the position is open." : "")));
+}
+// Corners and straight lines, so the points of the table are enough. The numbers are in the table under it.
+function payoffChart(p, r) {
+  const NS = "http://www.w3.org/2000/svg", make = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+  const pts = r.points, low = pts[0].price, high = pts[pts.length - 1].price, values = pts.map(x => x.result), top = Math.max(0, ...values), bottom = Math.min(0, ...values), spot = p.spot / 100;
+  const x = v => (v - low) / (high - low) * 100, y = v => 4 + (top - v) / (top - bottom) * 92, line = f => pts.map(q => x(q.price).toFixed(2) + " " + y(f(q.result)).toFixed(2)).join("L"), area = f => "M0 " + y(0) + "L" + line(f) + "L100 " + y(0) + "Z";
+  const svg = make("svg", { class: "line", viewBox: "0 0 100 100", preserveAspectRatio: "none", role: "img", "aria-label": "Result at expiry for prices from " + optionPrice(low) + " to " + optionPrice(high) + ". The same numbers are in the table below." });
+  const at = make("path", { class: "at", d: "" }), out = el("p", { className: "small", id: "payoffAt" }), say = (price, words) => { out.textContent = words + optionPrice(price) + ": " + optionGain(Options.at(p, price)); };
+  svg.append(make("path", { class: "win", d: area(v => Math.max(0, v)) }), make("path", { class: "lose", d: area(v => Math.min(0, v)) }), make("path", { class: "base", d: "M0 " + y(0) + "H100" }), make("path", { class: "base", d: "M" + x(spot) + " 0V100" }), make("path", { d: "M" + line(v => v) }), at);
+  const rest = () => { at.setAttribute("d", ""); say(spot, "If it ends at the price now, "); };
+  const move = e => { const b = svg.getBoundingClientRect(), part = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); at.setAttribute("d", "M" + part * 100 + " 0V100"); say(Math.round(low + part * (high - low)), "If it ends at "); };
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerdown", move);
+  svg.addEventListener("pointerleave", rest);
+  rest();
+  return el("div", { className: "payoff" }, el("h3", {}, "Result at expiry, one lot"), out, el("p", { className: "small muted" }, "Shown: " + optionGain(top) + " at the top, " + optionGain(bottom) + " at the bottom. Dashed: zero, and the price now."), svg,
+    el("div", { className: "ends small muted" }, el("span", {}, optionPrice(low)), el("span", {}, "Price at expiry"), el("span", {}, optionPrice(high))));
+}
 
 // Angel One login, on the Settings page. Everything typed here and the session it gives stay in the
 // memory of this tab. This file must never call save(), localStorage, sessionStorage or cookies.
@@ -11244,6 +11502,7 @@ async function pollOnce() {
     fillMinutes();
     fillCompany();
     fillOi();
+    fillVix();
   } catch (e) {
     if (mine !== session || turn !== pollTurn) return;
     LIVE.error = e instanceof Live.LiveError ? e : new Live.LiveError("format", "Unexpected error");
