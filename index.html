@@ -1201,7 +1201,8 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           </fieldset>
           <div id="tokenBox"><div class="notice red" id="linkShared" hidden></div>
             <label for="token">Analytics Token</label>
-            <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the full token">
+            <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the full token" aria-describedby="tokenTidy">
+            <p class="muted small" id="tokenTidy">Spaces and line breaks from copying are removed automatically.</p>
             <label for="tokenMade" style="margin-top:8px">Created on (empty = today for a new token)</label><input id="tokenMade" type="date"></div>
           <p class="small" id="linkMessage" role="status"></p>
           <div class="chips"><button type="submit" class="btn primary" id="linkSave">Save on this device</button>
@@ -1218,8 +1219,9 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         <div id="angelState"></div>
         <div class="notice red" id="angelShared" hidden></div>
         <form class="form" id="angelForm" novalidate autocomplete="off">
-          <div class="wide"><label for="angelKey">API key</label><input class="secret" id="angelKey" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64"></div>
-          <div class="wide"><label for="angelCode">Client code</label><input id="angelCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="15"></div>
+          <div class="wide"><label for="angelKey">API key</label><input class="secret" id="angelKey" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-describedby="angelTidy"></div>
+          <div class="wide"><label for="angelCode">Client code</label><input id="angelCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" aria-describedby="angelTidy">
+            <p class="muted small" id="angelTidy">Spaces and line breaks in the API key and client code are removed automatically. PIN and TOTP are not changed.</p></div>
           <div><label for="angelPin">PIN</label><input class="secret" id="angelPin" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6"></div>
           <div><label for="angelTotp">TOTP (6 digits, new every 30 s)</label><input id="angelTotp" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="7"></div>
           <div class="wide"><button type="submit" class="btn primary" id="angelGo">Log in for this tab</button></div>
@@ -1245,7 +1247,8 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           <div class="wide"><label for="aiProvider">Provider</label><select id="aiProvider"></select></div>
           <div class="wide"><label for="aiBase">Base URL</label><input id="aiBase" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"></div>
           <div class="wide"><label for="aiModel">Model</label><input id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></div>
-          <div class="wide"><label for="aiKeyBox">API key</label><input id="aiKeyBox" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          <div class="wide"><label for="aiKeyBox">API key</label><input id="aiKeyBox" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="aiTidy">
+            <p class="muted small" id="aiTidy">Spaces and line breaks from copying are removed automatically.</p></div>
           <div class="wide"><p class="small" id="aiNote"></p><p class="small" id="aiMessage" role="status"></p>
             <div class="chips"><button type="submit" class="btn primary">Save on this device</button>
               <button type="button" class="btn" id="aiTest">Test connection</button>
@@ -1295,22 +1298,40 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <section class="card" id="cloudCard"><h2>Cloud sync (optional)</h2>
         <p class="muted small">Keeps your lists, alerts, paper trades, drawings, notes, layouts and settings the same on all your devices, in your own Supabase project. Broker tokens, API keys and PINs never leave this device.</p>
         <div id="cloudState"></div>
+        <div class="note" id="cloudFirst"><strong>Start here, about 5 minutes. The project and its tables are ready; only the public key is missing.</strong>
+          <ol class="steps-list small">
+            <li>Type supabase.com yourself, sign in with GitHub and open the project <strong>stock-terminal</strong>.</li>
+            <li>Open <strong>Settings</strong> (the gear), then <strong>API Keys</strong>. Copy the <strong>publishable</strong> key (sb_publishable_...) or the <strong>anon</strong> key (eyJ...).</li>
+            <li>Paste it below and select <strong>Save project</strong>. Once in every browser you use.</li>
+            <li>Type your e-mail and a new password and select <strong>Create account</strong>.</li>
+            <li>Open the link in the e-mail from Supabase, come back here and select <strong>Sign in</strong>. On your other devices only sign in.</li></ol></div>
         <form class="form" id="projectForm" novalidate>
+          <h3 class="wide">1. Project key, once in this browser</h3>
           <div class="wide"><label for="cloudUrl">Project URL</label><input id="cloudUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-          <div class="wide"><label for="cloudKeyBox">anon / publishable key</label><input id="cloudKeyBox" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="wide"><label for="cloudKeyBox">anon / publishable key</label><input id="cloudKeyBox" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloudTidy">
+            <p class="muted small" id="cloudTidy">Spaces and line breaks from copying are removed automatically.</p>
             <p class="note warn"><strong>Never paste the service_role or secret key.</strong> It opens every user's data. The anon / publishable key is made to be public.</p></div>
           <div class="wide"><p class="small" id="projectMessage" role="status"></p><button type="submit" class="btn">Save project</button></div>
         </form>
+        <form class="form" id="newPassForm" novalidate hidden>
+          <h3 class="wide">Choose a new password for <span id="newPassFor"></span></h3>
+          <p class="wide small" style="margin:0">Is this not your own address? Then select Cancel.</p>
+          <div class="wide"><label for="newPassword">New password, at least 10 characters</label><input id="newPassword" type="password" autocomplete="new-password"></div>
+          <div class="wide chips" style="margin:0"><button type="submit" class="btn primary" id="newPassSave">Save and sign in</button><button type="button" class="btn" id="newPassStop">Cancel</button></div>
+        </form>
         <form class="form" id="cloudForm" novalidate hidden>
+          <h3 class="wide">2. Your account</h3>
           <div class="wide note warn" id="cloudShared" hidden></div>
           <div><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
           <div><label for="cloudPassword">Password</label><input id="cloudPassword" type="password" autocomplete="current-password"></div>
-          <div class="wide chips" style="margin:0"><button type="submit" class="btn primary">Sign in</button><button type="button" class="btn" id="cloudJoin">Create account</button><button type="button" class="btn" id="cloudLink">E-mail me a sign-in link</button></div>
+          <div class="wide chips" style="margin:0"><button type="submit" class="btn primary">Sign in</button><button type="button" class="btn" id="cloudJoin">Create account</button><button type="button" class="btn" id="cloudLink">E-mail me a sign-in link</button><button type="button" class="btn" id="cloudForgot">Forgot password</button></div>
+          <p class="wide muted small" style="margin:0">New here: type an e-mail and a new password of at least 10 characters, then Create account. At the first sign-in the lists, trades, notes and drawings of this device and of the cloud are joined. If the same item or setting is in both, the newer change is kept, and the cloud's where the age is not known.</p>
         </form>
         <div class="chips" id="cloudActions" hidden><button type="button" class="btn primary" id="cloudSync">Sync now</button><button type="button" class="btn danger" id="cloudOut">Sign out</button></div>
         <p class="small" id="cloudMessage" role="status"></p>
-        <p class="muted small">If the same item is changed on two devices, the newer change is kept, by the clocks of the devices. Anyone who can use this browser profile stays signed in as you.</p>
-        <details class="more"><summary>Set up the cloud, once</summary>
+        <p class="muted small">If the same item is changed on two devices, the newer change is kept, by the clocks of the devices. Without a connection you can go on working: changes wait here and are sent later. Anyone who can use this browser profile stays signed in as you.</p>
+        <p class="muted small"><strong>Sign out</strong> stops the sync and deletes nothing: your data stays in this browser and in the cloud. On a computer that is not yours, also delete this page's data in the browser settings.</p>
+        <details class="more"><summary>The whole setup, for a new or damaged project (steps 3 and 4 were done on 25 Dec 2026)</summary>
           <ol class="steps-list small">
             <li>Type supabase.com yourself and sign in with GitHub. The account exists already.</li>
             <li>Open the project <strong>stock-terminal</strong> (Mumbai). It exists already. Do not use the DhanYog project: it belongs to another app.</li>
@@ -1342,6 +1363,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <section class="card" id="profileCard"><h2>Profile</h2>
         <p class="muted small">Each profile has its own watchlists, paper trades, alerts, drawings, notes and settings on this device. Broker and AI connections are shared by all of them.</p>
         <p id="profileState" class="note"></p>
+        <p id="profileCloud" class="muted small"></p>
         <label for="profilePick">Open another profile</label><select id="profilePick"></select>
         <form id="profileForm" class="inline" novalidate><div><label for="profileName">Name</label><input id="profileName" maxlength="30" autocomplete="off"></div><button type="submit" class="btn">Save name</button></form>
         <div class="inline"><div><label for="profileNew">New profile</label><input id="profileNew" maxlength="30" autocomplete="off" placeholder="Name"></div><button type="button" class="btn" id="profileAdd">Add</button></div>
@@ -2535,6 +2557,12 @@ const Logic = (() => {
   // ---------- browser notifications: only while the page is open; there is no push service ----------
   // permission: Notification.permission, or null where the browser has none. on: the user's own switch.
   const notifyState = (permission, on) => permission === null ? "unsupported" : permission === "denied" ? "denied" : permission !== "granted" ? "ask" : on ? "on" : "off";
+  // ---------- pasted keys and addresses ----------
+  // A copied token often brings spaces, tabs, line breaks or invisible characters along, also in its middle. No token,
+  // key or address contains any, so all are taken out. Never use this for a password, PIN or TOTP.
+  const noSpaces = raw => String(raw === null || raw === undefined ? "" : raw).replace(/[\s\u200b-\u200d\u2060]+/g, "");
+  const tidySecret = raw => noSpaces(String(raw === null || raw === undefined ? "" : raw).replace(/^[\s\u200b-\u200d\u2060]*Bearer\s+/i, ""));
+
   // ---------- triggered alerts: one record each, for the history, notifications and e-mail ----------
   const MAX_HISTORY = 200, SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   // The id is the same on every device that notices the same alert on the same day, so it is stored and mailed once.
@@ -2732,7 +2760,7 @@ const Logic = (() => {
     parseParams, VIEWS, calculate, COST_WARNING, MIN_TURNOVER, readNumber, stopFacts, checklist, readWatch,
     sortStocks, rsRanks, triggerOf, triggerDistance, ZONES, ZONE_RULES, STEPS, ALERTS, SPIKE, candles, volumeRatio,
     isCross, isRsi, atrSeries, roundTripCost, orderBlocks, keyZones, volumeProfile, pressure, swingStep, seriesBlock, missingSessions, analyse, createAlert, readAlerts, alertSplit,
-    alertText, evaluateAlerts, evaluateQuotes, simulateAlert, notifyState, notifications, makeEvent, readHistory, eventMessage, timeIst, dayText: day, readTrades, PLAN_WAIT, readWait, newTrade, followTrade, brokerPrice, stopLoss, MISTAKES, makeReview, makeExit };
+    alertText, evaluateAlerts, evaluateQuotes, simulateAlert, notifyState, notifications, noSpaces, tidySecret, makeEvent, readHistory, eventMessage, timeIst, dayText: day, readTrades, PLAN_WAIT, readWait, newTrade, followTrade, brokerPrice, stopLoss, MISTAKES, makeReview, makeExit };
 })();
 if (typeof module !== "undefined") module.exports = Logic;
 
@@ -3097,6 +3125,7 @@ if (typeof module !== "undefined") module.exports = Company;
 // OpenAI-compatible address, so there is one adapter. Tested in tests/test_ai.py with imitated replies.
 "use strict";
 const Ai = (() => {
+  const LogicRef = typeof Logic !== "undefined" ? Logic : require("./ui_logic.js");
   // Addresses, formats and browser access checked on 25 Dec 2026. The model is only a starting value: the user can change it.
   const PRESETS = {
     gemini: { name: "Gemini (Google AI Studio)", base: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-helium", keys: "https://aistudio.google.com/apikey",
@@ -3114,15 +3143,15 @@ const Ai = (() => {
   // ---------- settings ----------
   function cleanBase(raw) {
     let url;
-    try { url = new URL(String(raw || "").trim()); } catch (e) { return { error: "Enter the full base URL, starting with https://" }; }
+    try { url = new URL(LogicRef.noSpaces(raw)); } catch (e) { return { error: "Enter the full base URL, starting with https://" }; }
     if (url.protocol !== "https:" && !(url.protocol === "http:" && LOCAL.includes(url.hostname))) return { error: "The base URL must start with https:// (http:// only for localhost)." };
     if (url.username || url.password || url.search || url.hash) return { error: "The base URL must not contain a key, a password, ? or #." };
     if (!/^[a-z0-9.-]+(:\d+)?$/i.test(url.host)) return { error: "This server name cannot be used." };
     return { base: (url.origin + url.pathname).replace(/\/+$/, "").replace(/\/chat\/completions$/, "") };
   }
   function cleanKey(raw) {
-    const key = String(raw || "").trim().replace(/^Bearer\s+/i, "");
-    return !key ? { error: "Paste your API key." } : !/^[\x21-\x7e]{8,400}$/.test(key) ? { error: "This does not look like a full key. Copy it again, without spaces." } : { key };
+    const key = LogicRef.tidySecret(raw);
+    return !key ? { error: "Paste your API key." } : !/^[\x21-\x7e]{8,400}$/.test(key) ? { error: "This does not look like a full key. Copy it again." } : { key };
   }
   const cleanModel = raw => { const model = String(raw || "").trim(); return /^[\w.:/~@-]{1,100}$/.test(model) ? { model } : { error: "Enter the model name as the provider writes it." }; };
   const isLocal = base => LOCAL.includes(new URL(base).hostname);
@@ -5423,6 +5452,7 @@ if (typeof module !== "undefined") module.exports = ChartMath;
 "use strict";
 const Live = (() => {
   const CalcRef = typeof Calc !== "undefined" ? Calc : require("./ui_calc.js"), FramesRef = typeof Frames !== "undefined" ? Frames : require("./ui_frames.js");
+  const LogicRef = typeof Logic !== "undefined" ? Logic : require("./ui_logic.js");
   const DIRECT = "https://api.upstox.com", HELPER = "http://127.0.0.1:8787";
   const DAY = 86400000, IST = 5.5 * 3600000, HOUR = 3600000;
   const FINAL = 16 * HOUR, OPEN = 9.25 * HOUR, CLOSE = 15 * HOUR + 40 * 60000; // closing auction ends 15:40
@@ -5486,9 +5516,9 @@ const Live = (() => {
 
   // ---------- token ----------
   function cleanToken(raw) {
-    const token = String(raw || "").trim().replace(/^Bearer\s+/i, "");
+    const token = LogicRef.tidySecret(raw);
     if (!token) return { error: "Paste the token first." };
-    if (!/^[\x21-\x7e]+$/.test(token)) return { error: "The token has a space or line break in it. Copy it again with the copy icon." };
+    if (!/^[\x21-\x7e]+$/.test(token)) return { error: "The token has a character in it that does not belong there. Copy it again with the copy icon." };
     if (token.length < 30) return { error: "This is too short to be the full token. Use the copy icon on the Upstox page." };
     return { token };
   }
@@ -5797,7 +5827,7 @@ if (typeof module !== "undefined") module.exports = Live;
 "use strict";
 const Angel = (() => {
   const LiveRef = typeof Live !== "undefined" ? Live : require("./ui_live.js");
-  const { LiveError, today } = LiveRef;
+  const { LiveError, today } = LiveRef, LogicRef = typeof Logic !== "undefined" ? Logic : require("./ui_logic.js");
   const ROOT = "https://apiconnect.angelone.in", STREAM = "wss://smartapisocket.angelone.in/smart-stream";
   const ADDRESSES = Object.freeze({ login: "/rest/auth/angelbroking/user/v1/loginByPassword",
     candles: "/rest/secure/angelbroking/historical/v1/getCandleData", quote: "/rest/secure/angelbroking/market/v1/quote/" });
@@ -5809,8 +5839,8 @@ const Angel = (() => {
 
   // ---------- login form ----------
   function cleanLogin({ apiKey, clientCode, pin, totp }) {
-    const [key, code, p, t] = [apiKey, clientCode, pin, totp].map(v => String(v || "").trim());
-    if (!/^[\x21-\x7e]{6,64}$/.test(key)) return { error: "Enter the API key of your SmartAPI app. It has no spaces." };
+    const key = LogicRef.tidySecret(apiKey), code = LogicRef.noSpaces(clientCode), [p, t] = [pin, totp].map(v => String(v || "").trim()); // the PIN is taken as typed
+    if (!/^[\x21-\x7e]{6,64}$/.test(key)) return { error: "Enter the API key of your SmartAPI app." };
     if (!/^[A-Za-z0-9]{4,15}$/.test(code)) return { error: "Enter your Angel One client code, for example the one on your contract note." };
     if (!/^\d{4,6}$/.test(p)) return { error: "Enter the PIN you use to log in to Angel One. It has only digits." };
     if (!/^\d{6}$/.test(t.replace(/\s/g, ""))) return { error: "Enter the 6 digits your authenticator app shows now." };
@@ -6385,6 +6415,8 @@ const Sync = (() => {
     return { apply, conflicts };
   }
   const joined = (key, text, changes) => { const { codec, mode } = codecOf(key); return codec.join(text === null ? undefined : parse(text), changes, mode); };
+  // Text that looks like a key of a known kind, also one that is not saved here (an old one in a note, for example).
+  const looksSecret = text => /eyJ[\w-]{20,}|sb_secret_|\bsk-[\w-]{16,}|AIza[\w-]{20,}/.test(text);
   // The queue as rows for the cloud. read(storage name) -> stored text. secrets: strings that must never be sent.
   function outgoing(meta, read, secrets = []) {
     const rows = [], values = new Map(), hidden = secrets.filter(s => typeof s === "string" && s.length >= 8);
@@ -6396,7 +6428,7 @@ const Sync = (() => {
       const data = m.d ? null : values.get(key).get(id);
       if (!m.d && (!data || hash(data) !== m.h)) continue; // changed a moment ago: the next round sends it
       const text = data ? JSON.stringify(data) + id : id;
-      if (hidden.some(s => text.includes(s)) || new TextEncoder().encode(text).length > 19000) { held++; continue; }
+      if (hidden.some(s => text.includes(s)) || looksSecret(text) || new TextEncoder().encode(text).length > 19000) { held++; continue; }
       rows.push({ kind, id, data, updated_at: m.t, deleted: Boolean(m.d) });
     }
     return { rows, held };
@@ -6444,9 +6476,9 @@ const Sync = (() => {
   // Only a key that is meant to be public is accepted. -> { url, key } or { error }
   function cleanProject(url, key) {
     let u;
-    try { u = new URL(String(url).trim()); } catch (e) { return { error: "Enter the Project URL, like " + PROJECT }; }
+    try { u = new URL(L.noSpaces(url)); } catch (e) { return { error: "Enter the Project URL, like " + PROJECT }; }
     if (u.protocol !== "https:" || !/^[a-z0-9]{16,30}\.supabase\.co$/.test(u.host) || u.username || u.password) return { error: "The Project URL looks like https://abcdefghijklmnopqrst.supabase.co" };
-    const k = String(key || "").trim(), secret = { error: "STOP: this is a secret key (service_role). Never put it in a web page: it opens every user's data. Copy the anon / publishable key instead, and replace the secret key in Supabase if it was shown to anyone.", secret: true };
+    const k = L.tidySecret(key), secret = { error: "STOP: this is a secret key (service_role). Never put it in a web page: it opens every user's data. Copy the anon / publishable key instead, and replace the secret key in Supabase if it was shown to anyone.", secret: true };
     if (!k) return { error: "Paste the anon / publishable key." };
     if (/^sb_secret_/i.test(k)) return secret;
     if (/^sb_publishable_[\w-]{10,200}$/.test(k)) return { url: u.origin, key: k };
@@ -6459,19 +6491,21 @@ const Sync = (() => {
   const cleanEmail = v => { const e = String(v || "").trim(); return /^[^\s@<>"']{1,64}@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(e) && e.length <= 200 ? e : null; };
   class CloudError extends Error { constructor(kind, message, more = {}) { super(message || kind); this.kind = kind; Object.assign(this, more); } }
   const EXPLAIN = {
-    offline: "No connection to the cloud. Your changes are kept here and sent later.", key: "The cloud refused the key. Check the Project URL and the anon / publishable key.",
-    login: "E-mail or password is not right.", unconfirmed: "Open the confirmation link in your e-mail first.", session: "The sign-in has ended. Sign in again; your changes are kept here.",
+    offline: "No connection to the cloud. Your changes are kept here and sent later. If your internet works and this stays, open the project at supabase.com: a free project is paused when nobody uses it for a while.", key: "The cloud refused the key. Check the Project URL and the anon / publishable key.",
+    login: "E-mail or password is not right.", unconfirmed: "This e-mail address is not confirmed yet. Open the link in the e-mail from Supabase, then sign in. Look in the spam folder too.", session: "The sign-in has ended. Sign in again; your changes are kept here.",
     setup: "The tables are missing in this Supabase project. Run the SQL from the setup steps once.", denied: "The cloud refused access. Run the setup SQL again; it also sets the access rules.",
-    rate: "Too many requests or e-mails. Wait some minutes.", server: "The cloud has a problem. It is tried again.", format: "The cloud sent something unexpected.", signup: "This project accepts no new accounts.",
+    rate: "Too many requests or e-mails. Wait before you try again: Supabase's own mail service sends only a few e-mails an hour.",
+    mail: "Supabase does not send e-mail to this address. Use the address of your Supabase account, or add the user by hand at supabase.com: Authentication, Users, Add user.", email: "Supabase does not accept this e-mail address. Check the spelling.",
+    same: "This is the password you already have. Choose another one.", server: "The cloud has a problem. It is tried again.", format: "The cloud sent something unexpected.", signup: "This project accepts no new accounts.",
     weak: "Choose a longer password.", exists: "This e-mail already has an account. Sign in instead.", link: "The link in the e-mail has expired or was used already. Ask for a new one.",
     owner: "This profile is already linked to another cloud account. Add a new profile for this account, so that the two are not mixed." };
   const explain = e => EXPLAIN[e && e.kind] || EXPLAIN.format;
   function errorOf(status, body, isAuth) {
     const code = String(body && (body.error_code || body.code || body.error) || ""), text = String(body && (body.msg || body.message || body.error_description) || "");
     const kind = code === "PGRST205" || code === "42P01" ? "setup" : code === "42501" ? "denied" : /email_not_confirmed/.test(code) || /not confirmed/i.test(text) ? "unconfirmed" : /signup_disabled|otp_disabled/.test(code) || /signups? not allowed/i.test(text) ? "signup"
-      : /weak_password/.test(code) ? "weak" : /user_already_exists|email_exists/.test(code) ? "exists" : /invalid_credentials|invalid_grant/.test(code) || /invalid login/i.test(text) ? "login"
-        : /api key/i.test(text) ? "key" : /refresh_token|session_not_found|bad_jwt/.test(code) || /^PGRST30/.test(code) ? "session" : status === 429 ? "rate" : status >= 500 ? "server" : status === 401 ? (isAuth ? "key" : "session") : status === 403 ? "denied" : status === 404 ? "setup" : "format";
-    return new CloudError(kind, "HTTP " + status);
+      : /same_password/.test(code) ? "same" : /email_address_not_authorized/.test(code) ? "mail" : /email_address_invalid/.test(code) ? "email" : /weak_password/.test(code) ? "weak" : /user_already_exists|email_exists/.test(code) ? "exists" : /invalid_credentials|invalid_grant/.test(code) || /invalid login/i.test(text) ? "login"
+        : /api key/i.test(text) ? "key" : /refresh_token|session_not_found|session_expired|user_not_found|bad_jwt/.test(code) || /^PGRST30/.test(code) ? "session" : status === 429 ? "rate" : status >= 500 ? "server" : status === 401 ? (isAuth ? "key" : "session") : status === 403 ? "denied" : status === 404 ? "setup" : "format";
+    return new CloudError(kind, "HTTP " + status, { status });
   }
   // Every request of the cloud part. fetch and now are passed in.
   function createCloud({ fetch, now, url, key }) {
@@ -6494,9 +6528,15 @@ const Sync = (() => {
     const go = "redirect_to=" + encodeURIComponent(REDIRECT);
     return {
       signIn: (email, password) => withSession(auth("token?grant_type=password", { email, password })),
-      signUp: async (email, password) => sessionOf(await auth("signup?" + go, { email, password })), // null: the e-mail must be confirmed first
+      // null: the e-mail must be confirmed first. For an address that has an account already, Supabase answers the same
+      // way so as not to tell strangers, but without identities; no e-mail comes then, so it is said.
+      signUp: async (email, password) => { const r = await auth("signup?" + go, { email, password }), s = sessionOf(r); if (!s && isObject(r) && Array.isArray(r.identities) && !r.identities.length) throw new CloudError("exists"); return s; },
       sendLink: async email => { await auth("otp?" + go, { email, create_user: true }); },
-      refresh: async s => { try { return await withSession(auth("token?grant_type=refresh_token", { refresh_token: s.refresh_token })); } catch (e) { throw e.kind === "login" || e.kind === "format" ? new CloudError("session") : e; } },
+      sendAgain: async email => { await auth("resend?" + go, { type: "signup", email }); }, // the confirmation e-mail
+      sendReset: async email => { await auth("recover?" + go, { email }); },
+      setPassword: (token, password) => ask("/auth/v1/user", { method: "PUT", token, body: { password } }),
+      // Only a refusal ends the sign-in. An odd reply (a hotel's login page, for example) is tried again later.
+      refresh: async s => { try { return await withSession(auth("token?grant_type=refresh_token", { refresh_token: s.refresh_token })); } catch (e) { throw e.kind === "login" || (e.kind === "format" && e.status >= 400) ? new CloudError("session") : e; } },
       user: token => ask("/auth/v1/user", { token }),
       signOut: token => ask("/auth/v1/logout?scope=local", { method: "POST", token }),
       // All rows that arrived after `since`, page by page: each(rows, arrival time of the last one). The next page starts after
@@ -6525,10 +6565,11 @@ const Sync = (() => {
     if (!isObject(raw) || typeof raw.access_token !== "string" || typeof raw.refresh_token !== "string" || !raw.access_token || !raw.refresh_token || !isObject(raw.user) || !/^[0-9a-f-]{36}$/i.test(raw.user.id)) return null;
     return { access_token: raw.access_token, refresh_token: raw.refresh_token, expires_at: Number(raw.expires_at) || 0, user: { id: raw.user.id, email: typeof raw.user.email === "string" ? raw.user.email.slice(0, 200) : "" } };
   }
-  // What a confirmation or magic link leaves in the address: { access_token, refresh_token, expires_in }, { error } or null.
+  // What a link in an e-mail leaves in the address: { access_token, refresh_token, expires_in, type }, { error } or null.
+  // type: "signup" (address confirmed) or "recovery" (forgotten password); left out for a plain sign-in link.
   function readLink(hashText) {
-    const p = new URLSearchParams(String(hashText || "").replace(/^#/, ""));
-    if (p.get("access_token") && p.get("refresh_token")) return { access_token: p.get("access_token"), refresh_token: p.get("refresh_token"), expires_in: Number(p.get("expires_in")) || 3600 };
+    const p = new URLSearchParams(String(hashText || "").replace(/^#/, "")), type = p.get("type");
+    if (p.get("access_token") && p.get("refresh_token")) return { access_token: p.get("access_token"), refresh_token: p.get("refresh_token"), expires_in: Number(p.get("expires_in")) || 3600, ...(type === "signup" || type === "recovery" ? { type } : {}) };
     return p.get("error") || p.get("error_code") ? { error: "link" } : null;
   }
   // One round: fetch, merge, send. `store`: change(fn) runs fn(meta) and saves it, read(name), write(name, value),
@@ -6536,12 +6577,16 @@ const Sync = (() => {
   async function exchange({ cloud, store, now }) {
     let s = store.session();
     if (!s) throw new CloudError("session");
-    if (s.expires_at - now() < 60000) { s = await cloud.refresh(s); store.renew(s); }
+    // After signing out (also in another tab) nothing more may be saved or sent, and a late answer must not sign in again.
+    const still = same => { const have = store.session(); if (!have || !same(have)) throw new CloudError("stopped"); };
+    const mine = () => still(have => have.user.id === s.user.id);
+    if (s.expires_at - now() < 60000) { const next = await cloud.refresh(s); still(have => have.refresh_token === s.refresh_token); s = next; store.renew(s); }
     store.flush();
     store.change(meta => { if (meta.owner && meta.owner !== s.user.id) throw new CloudError("owner"); meta.owner = s.user.id; });
     const conflicts = [], touched = new Set();
     let pulled = 0, pushed = 0, held = 0;
     await cloud.pull(s.access_token, store.change(meta => meta.cursor), (rows, at) => {
+      mine();
       store.flush(); // edits made while waiting count with their own time
       store.change(meta => {
         const r = merge(meta, rows);
@@ -6555,13 +6600,14 @@ const Sync = (() => {
     held = out.held;
     for (let i = 0; i < out.rows.length; i += 200) {
       const part = out.rows.slice(i, i + 200);
+      mine();
       await cloud.push(s.access_token, s.user.id, part);
       store.change(meta => sent(meta, part));
       pushed += part.length;
     }
     return { pulled, pushed, held, conflicts, touched: [...touched], session: s };
   }
-  return { KEYS, SETTINGS, PREFIX, PROJECT, REDIRECT, keyOf, codecOf, label, canonical, hash, readMeta, track, prune, waiting, merge, joined, outgoing, sent, backup, restore, cleanProject, cleanEmail, CloudError, explain, createCloud, readSession, readLink, exchange };
+  return { KEYS, SETTINGS, PREFIX, PROJECT, REDIRECT, keyOf, codecOf, label, canonical, hash, readMeta, track, prune, waiting, merge, joined, looksSecret, outgoing, sent, backup, restore, cleanProject, cleanEmail, CloudError, explain, createCloud, readSession, readLink, exchange };
 })();
 if (typeof module !== "undefined") module.exports = Sync;
 
@@ -6625,6 +6671,13 @@ function button(text, onClick, className = "btn") {
   const b = el("button", { type: "button", className }, text);
   b.addEventListener("click", onClick);
   return b;
+}
+// A box for a token, key or address: what a paste brought along is taken out where the user can see it. Saving cleans
+// once more. Never use it for a password, PIN or TOTP.
+function tidyBox(id, clean = Logic.tidySecret) {
+  const tidy = () => { const now = $(id).value, next = clean(now); if (next !== now) $(id).value = next; };
+  $(id).addEventListener("change", tidy);
+  $(id).addEventListener("paste", () => setTimeout(tidy, 0)); // after the browser has put the text in
 }
 const press = (group, wanted) => { for (const b of group.children) b.setAttribute("aria-pressed", String(wanted(b))); };
 const tone = v => v > 0 ? "gain" : v < 0 ? "loss" : "";
@@ -9281,7 +9334,7 @@ function snapshotOf(kind, plan, why, via, override = "") {
 }
 const whyText = id => Decide.line($(id).value, Decide.WHY_MAX);
 // A key pasted by mistake must not get into a record that is backed up and synced.
-const holdsSecret = text => secretsHere().some(s => s.length >= 8 && text.includes(s)) || /eyJ[\w-]{20,}|sb_secret_|\bsk-[\w-]{16,}|AIza[\w-]{20,}/.test(text);
+const holdsSecret = text => secretsHere().some(s => s.length >= 8 && text.includes(s)) || Sync.looksSecret(text);
 const SECRET_NOTE = ["Nothing was saved", ["Your text seems to hold a token or key. Take it out first."]];
 const eventWords = { ok: "Clear", warn: "Caution", unknown: "Unknown" };
 function snapBox(snap, bad = false) {
@@ -9649,7 +9702,8 @@ function formAi() {
   const provider = $("aiProvider").value, base = Ai.cleanBase($("aiBase").value).base, typed = $("aiKeyBox").value;
   return Ai.makeConfig({ provider, base: $("aiBase").value, model: $("aiModel").value, key: typed.trim() || !ai || ai.base !== base ? typed : ai.key });
 }
-$("aiProvider").addEventListener("change", () => { say("aiMessage", ""); fillAi($("aiProvider").value); });
+tidyBox("aiKeyBox"); tidyBox("aiBase", Logic.noSpaces); tidyBox("aiModel", v => v.trim()); // a model name with a space inside is a mistake to show, not to hide
+$("aiProvider").addEventListener("change",() => { say("aiMessage", ""); fillAi($("aiProvider").value); });
 $("aiForm").addEventListener("submit", e => {
   e.preventDefault();
   const next = formAi();
@@ -10002,6 +10056,7 @@ $("poolRule").replaceChildren(...(() => { const p = Pooled.RULE.limits, T = Pool
 let angel = null, angelBusy = 0; // angel: the logged-in client (ui_angel.js), else null
 const ANGEL_BOXES = ["angelKey", "angelCode", "angelPin", "angelTotp"];
 const clearAngelBoxes = () => { for (const id of ANGEL_BOXES) $(id).value = ""; };
+tidyBox("angelKey"); tidyBox("angelCode", Logic.noSpaces); // not the PIN and not the TOTP
 let angelNumbers = null; // made at the first login, as most visits do not need it
 function showAngel() {
   const on = Boolean(angel && angel.alive);
@@ -10229,7 +10284,7 @@ function noteSave(key) { // called by save()
   if (profileGone || !syncedKey(key)) return;
   dirtyKeys.add(bare(key));
   clearTimeout(changeTimer);
-  changeTimer = setTimeout(() => { flushChanges(); if (cloudSession()) syncNow(); else showCloud(); }, 1500);
+  changeTimer = setTimeout(() => { flushChanges(); if (cloudSession() && !ended()) syncNow(); else showCloud(); }, 1500);
 }
 function changeMeta(work) {
   const meta = Sync.readMeta(readJson(metaKey)), out = work(meta);
@@ -10278,6 +10333,7 @@ function showNew(keys) {
 window.addEventListener("storage", e => { // saved by another tab
   const key = e.key && Sync.KEYS.find(k => Profile.keyFor(profile.id, Profile.PREFIX + k) === e.key);
   if (key) takeOver(key);
+  if (e.key === placeOf(sessionKey)) { cloud = { ...cloud, error: null }; showCloud(); } // signed in or out in another tab
 });
 
 // ---------- backup file ----------
@@ -10305,6 +10361,8 @@ $("backupFile").addEventListener("change", async e => {
 const readProject = () => { const raw = readJson(cloudKey), p = raw && Sync.cleanProject(raw.url, raw.key); return p && !p.error ? p : null; };
 let project = readProject(), syncing = false, syncAgain = false, cloud = { error: null, at: 0, conflicts: [], held: 0 };
 const cloudSession = () => project ? Sync.readSession(readJson(sessionKey)) : null;
+const ended = () => Boolean(cloud.error) && cloud.error.kind === "session"; // Supabase refused to renew the sign-in: only signing in again helps
+let recovery = null; // the session of a "forgot password" link, until the new password is saved. In memory only
 const newCloud = () => Sync.createCloud({ fetch: (...a) => window.fetch(...a), now: () => Date.now(), url: project.url, key: project.key });
 const cloudOpen = () => Boolean(project) && AI_HOSTS.split(" ").includes(project.url); // the content policy is fixed when the page opens
 const secretsHere = () => [link && link.token, ai && ai.key, (cloudSession() || {}).access_token, (cloudSession() || {}).refresh_token].filter(Boolean);
@@ -10316,7 +10374,7 @@ async function syncNow() {
   if (syncing) { syncAgain = true; return; }
   syncing = true;
   showCloud();
-  const round = () => oneTab(async () => { const r = await Sync.exchange({ cloud: newCloud(), store, now: () => Date.now() }); await sendQueue(newCloud(), r.session); return r; });
+  const round = () => oneTab(async () => { const r = await Sync.exchange({ cloud: newCloud(), store, now: () => Date.now() }); if (cloudSession()) await sendQueue(newCloud(), r.session); return r; });
   try {
     const r = await round().catch(e => { // an access token can end early: once with a new one
       const s = cloudSession();
@@ -10325,7 +10383,7 @@ async function syncNow() {
       return round();
     });
     cloud = { error: null, at: Date.now(), held: r.held, conflicts: [...r.conflicts, ...cloud.conflicts].slice(0, 10) };
-  } catch (e) { cloud = { ...cloud, error: e instanceof Sync.CloudError ? e : new Sync.CloudError("format") }; }
+  } catch (e) { if (e.kind !== "stopped") cloud = { ...cloud, error: e instanceof Sync.CloudError ? e : new Sync.CloudError("format") }; } // stopped: signed out meanwhile
   syncing = false;
   showCloud();
   if (syncAgain) { syncAgain = false; clearTimeout(changeTimer); changeTimer = setTimeout(syncNow, 1500); }
@@ -10334,6 +10392,7 @@ function cloudWord() { // [state, short text]
   const n = Sync.waiting(Sync.readMeta(readJson(metaKey))), wait = n ? " · " + n + " waiting" : "";
   if (!cloudSession()) return ["local", "Local only"];
   if (syncing) return ["busy", "Syncing"];
+  if (ended()) return ["bad", "Sign in again" + wait];
   if (cloud.error) return cloud.error.kind === "offline" ? ["late", "Offline" + wait] : ["bad", "Sync error" + wait];
   return !cloud.at ? ["late", "Not synced yet" + wait] : n - cloud.held > 0 ? ["late", "Synced " + clock(cloud.at) + wait] : ["on", "Synced " + clock(cloud.at)];
 }
@@ -10347,12 +10406,17 @@ function showCloud() {
     ...(s ? [el("dl", { className: "pairs" }, ...pairs([["Status", word], ["Account", s.user.email || "signed in"], ["Project", new URL(project.url).host]]))] : [el("p", { className: "note" }, el("strong", {}, "Local only. "), "Everything stays in this browser. Nothing is sent to a cloud.")]),
     ...(s && onShared ? [warnNote("You are signed in at this shared address. Other pages under it could read your synced trades and notes. If you did not mean that, select Sign out.")] : []),
     ...(s && cloud.error ? [warnNote(Sync.explain(cloud.error))] : []),
-    ...(cloud.held ? [warnNote(counted(cloud.held, "item") + " not sent, because it is too long or contains a token or key saved here.")] : []),
+    ...(cloud.held ? [warnNote(counted(cloud.held, "item") + " not sent, because it is too long or seems to hold a token or key. Take that out of your note and it is sent.")] : []),
     ...(cloud.conflicts.length ? [el("div", { className: "note" }, el("strong", {}, "Changed on two devices. "), "The newer change was kept, the older one is gone:", list(cloud.conflicts.map(c => c.what + ": kept from " + c.kept + ".")))] : []),
     ...(project && !cloudOpen() ? [warnNote("Reload the page once. Only then may it contact this new project."), button("Reload now", () => location.reload())] : []));
+  const again = Boolean(s) && ended();
+  $("cloudFirst").hidden = Boolean(project);
   $("projectForm").hidden = Boolean(s);
-  $("cloudForm").hidden = Boolean(s) || !project || !cloudOpen();
+  $("newPassForm").hidden = !recovery;
+  $("cloudForm").hidden = Boolean(recovery) || (Boolean(s) && !again) || !project || !cloudOpen();
+  if (again && !$("cloudEmail").value) $("cloudEmail").value = s.user.email;
   $("cloudActions").hidden = !s;
+  $("profileCloud").textContent = s ? "Cloud account of this profile: " + (s.user.email || "signed in") + "." : "No cloud account: this profile is on this device only.";
   $("cloudUrl").value = $("cloudUrl").value || (project ? project.url : Sync.PROJECT);
   $("cloudKeyBox").placeholder = project ? "Saved. Paste a new one to replace it" : "sb_publishable_... or eyJ...";
   showChannels(); // it names the address of the account
@@ -10365,16 +10429,18 @@ $("projectForm").addEventListener("submit", e => {
   project = next;
   save(cloudKey, project);
   cloud = { error: null, at: 0, conflicts: [], held: 0 };
-  say("projectMessage", "Saved. Now sign in below.", "gain");
+  say("projectMessage", "Key saved in this browser. Now create your account below, or sign in.", "gain");
   showCloud();
+  if (startLink && !linkDone && cloudOpen()) useLink(); // a link was opened before the key was here
 });
-function signedIn(s) {
+tidyBox("cloudKeyBox"); tidyBox("cloudUrl", Logic.noSpaces);
+function signedIn(s, before = "") {
   const meta = Sync.readMeta(readJson(metaKey));
-  if (meta.owner && meta.owner !== s.user.id) { say("cloudMessage", Sync.explain({ kind: "owner" }), "loss"); return; }
+  if (meta.owner && meta.owner !== s.user.id) { say("cloudMessage", before + Sync.explain({ kind: "owner" }), "loss"); return; }
   save(sessionKey, s);
   $("cloudPassword").value = "";
   cloud = { error: null, at: 0, conflicts: [], held: 0 };
-  say("cloudMessage", "Signed in as " + s.user.email + ".", "gain");
+  say("cloudMessage", before + "Signed in as " + s.user.email + ".", "gain");
   syncNow();
 }
 async function account(work) { // one request of the sign-in form
@@ -10384,9 +10450,15 @@ async function account(work) { // one request of the sign-in form
   if (!email) return say("cloudMessage", "Enter your e-mail address.", "loss");
   for (const b of $("cloudForm").querySelectorAll("button")) b.disabled = true;
   say("cloudMessage", "Asking the cloud.");
-  try { await work(newCloud(), email, password); } catch (e) { say("cloudMessage", Sync.explain(e), "loss"); }
+  try { await work(newCloud(), email, password); } catch (e) { say("cloudMessage", Sync.explain(e), "loss"); if (e.kind === "unconfirmed") offerAgain(); }
   for (const b of $("cloudForm").querySelectorAll("button")) b.disabled = false;
 }
+const FROM_FILE = location.protocol === "file:";
+const rememberAsked = email => { try { sessionStorage.setItem("stock-terminal.asked", email.toLowerCase()); } catch (e) { /* it is confirmed by hand then */ } };
+const offerAgain = () => $("cloudMessage").append(" ", button("Send the confirmation e-mail again", () => account(async (c, email) => {
+  await c.sendAgain(email);
+  say("cloudMessage", "Sent again to " + email + ". Only the newest link works.", "gain");
+}), "btn small-btn"));
 $("cloudForm").addEventListener("submit", e => {
   e.preventDefault();
   account(async (c, email, password) => { if (!password) return say("cloudMessage", "Enter the password, or use the e-mail link.", "loss"); signedIn(await c.signIn(email, password)); });
@@ -10395,21 +10467,46 @@ $("cloudJoin").addEventListener("click", () => account(async (c, email, password
   if (password.length < 10) return say("cloudMessage", "Choose a password of at least 10 characters, used nowhere else.", "loss");
   const s = await c.signUp(email, password);
   if (s) return signedIn(s);
-  say("cloudMessage", "Almost done: open the link in the e-mail that was sent to you, then sign in here.", "gain");
+  say("cloudMessage", "Almost done: confirm your e-mail. Open the link in the e-mail sent to " + email + " (look in the spam folder too), then come back and select Sign in."
+    + (FROM_FILE ? " The link opens the web page, which only confirms the address: close it again and sign in here." : ""), "gain");
+  offerAgain();
 }));
+$("cloudForgot").addEventListener("click", () => account(async (c, email) => {
+  await c.sendReset(email);
+  rememberAsked(email);
+  say("cloudMessage", "If " + email + " has an account, an e-mail with a link is on its way. The link opens the web page, where you choose a new password." + (FROM_FILE ? " Then come back and sign in here with it." : ""), "gain");
+}));
+$("newPassForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const s = recovery, password = $("newPassword").value;
+  if (!s) return;
+  if (password.length < 10) return say("cloudMessage", "Choose a password of at least 10 characters, used nowhere else.", "loss");
+  $("newPassSave").disabled = true;
+  try {
+    await newCloud().setPassword(s.access_token, password);
+    recovery = null;
+    $("newPassword").value = "";
+    signedIn(s, "Password changed. ");
+    showCloud();
+  } catch (err) { say("cloudMessage", Sync.explain(err.kind === "session" ? { kind: "link" } : err), "loss"); }
+  $("newPassSave").disabled = false;
+});
+$("newPassStop").addEventListener("click", () => { recovery = null; $("newPassword").value = ""; showCloud(); say("cloudMessage", "The password was not changed."); });
 $("cloudLink").addEventListener("click", () => account(async (c, email) => {
   await c.sendLink(email);
-  try { sessionStorage.setItem("stock-terminal.asked", email.toLowerCase()); } catch (e) { /* it is confirmed by hand then */ }
-  say("cloudMessage", "The link is on its way. It opens the hosted page, so use it in the browser where you want to be signed in." + (location.protocol === "file:" ? " It cannot sign in this file; use the password here." : ""), "gain");
+  rememberAsked(email);
+  say("cloudMessage", "The link is on its way. It opens the hosted page, so use it in the browser where you want to be signed in." + (FROM_FILE ? " It cannot sign in this file; use the password here." : ""), "gain");
 }));
 $("cloudSync").addEventListener("click", syncNow);
 $("cloudOut").addEventListener("click", async () => {
   const s = cloudSession(), c = newCloud();
   flushChanges();
+  const left = Sync.waiting(Sync.readMeta(readJson(metaKey)));
   forget(sessionKey);
   cloud = { error: null, at: 0, conflicts: [], held: 0 };
   showCloud();
-  say("cloudMessage", "Signed out. Your data stays on this device and is no longer synced.");
+  say("cloudMessage", "Signed out. Your data stays on this device, and the copy in the cloud stays too. Nothing is synced until you sign in again."
+    + (left ? " " + counted(left, "change") + " not sent yet: kept here and sent when you sign in to the same account." : ""));
   if (s) try { await c.signOut(s.access_token); } catch (e) { /* it is gone here in any case */ }
 });
 $("syncChip").addEventListener("click", () => { go("settings"); $("cloudCard").scrollIntoView({ block: "start" }); });
@@ -10419,30 +10516,45 @@ $("copySql").addEventListener("click", async () => {
   catch (e) { getSelection().selectAllChildren($("setupSql")); say("copyMessage", "Selected. Press Ctrl + C to copy it."); }
 });
 // A confirmation or magic link ends here with the session in the address. startLink was read, and taken out of the address, at the top of the page.
+let linkDone = false;
 async function useLink() {
-  if (!startLink) return;
+  if (!startLink || linkDone) return;
   go("settings");
   $("cloudCard").scrollIntoView({ block: "start" });
-  if (startLink.error || !project) return say("cloudMessage", startLink.error ? Sync.explain({ kind: "link" }) : "The link works, but this browser does not know the project yet. Save the project key, then ask for a new link.", "loss");
+  if (startLink.error) return say("cloudMessage", Sync.explain({ kind: "link" }), "loss");
+  const confirmed = startLink.type === "signup" ? "Your e-mail address is confirmed. " : "";
+  if (!project) return say("cloudMessage", confirmed + "This browser does not have the project key yet. Save it above, and it goes on here by itself." + (confirmed ? " If you use the app as a file, close this page and sign in there instead." : ""), confirmed ? "gain" : "loss");
   let asked = null;
   try { asked = sessionStorage.getItem("stock-terminal.asked"); } catch (e) { /* unknown */ }
   if (onShared && !asked && !$("cloudOk").checked) { // asked for in this tab: the risk was accepted then
-    say("cloudMessage", "You opened a sign-in link at a shared address. Nothing was sent. Read the warning above and tick the box first. ");
+    say("cloudMessage", confirmed + "You opened a sign-in link at a shared address. Nothing was sent. Read the warning above and tick the box first. ");
     return $("cloudMessage").append(button("Go on", () => { if ($("cloudOk").checked) useLink(); }, "btn small-btn"));
   }
   try {
     const user = await newCloud().user(startLink.access_token), s = Sync.readSession({ ...startLink, expires_at: Date.now() + startLink.expires_in * 1000, user });
     if (!s) throw new Sync.CloudError("link");
-    if (cloudSession() && cloudSession().user.id === s.user.id) return signedIn(s);
-    if (asked && asked === s.user.email.toLowerCase()) return signedIn(s);
+    linkDone = true;
+    if (startLink.type === "recovery") { // the form names the account, so a link sent by somebody else is noticed
+      recovery = s;
+      $("newPassFor").textContent = s.user.email;
+      showCloud();
+      say("cloudMessage", "");
+      return $("newPassword").focus();
+    }
+    if (cloudSession() && cloudSession().user.id === s.user.id) return signedIn(s, confirmed);
+    if (asked && asked === s.user.email.toLowerCase()) return signedIn(s, confirmed);
     // Someone else could have sent this link, to make this browser sync into their account. So the user decides.
-    say("cloudMessage", "This link signs in as " + s.user.email + ". Is this your own address?");
-    $("cloudMessage").append(" ", button("Yes, sign in", () => signedIn(s), "btn small-btn"), " ", button("No", () => say("cloudMessage", "Nothing was changed."), "btn small-btn"));
-  } catch (e) { say("cloudMessage", Sync.explain(e.kind === "session" ? { kind: "link" } : e), "loss"); }
+    say("cloudMessage", confirmed + "This link signs in as " + s.user.email + ". Is this your own address?");
+    $("cloudMessage").append(" ", button("Yes, sign in", () => signedIn(s, confirmed), "btn small-btn"), " ", button("No", () => say("cloudMessage", "Nothing was changed."), "btn small-btn"));
+  } catch (e) {
+    say("cloudMessage", Sync.explain(e.kind === "session" ? { kind: "link" } : e), "loss");
+    if (e.kind === "offline" || e.kind === "server") $("cloudMessage").append(" ", button("Try again", useLink, "btn small-btn"));
+  }
 }
-window.addEventListener("online", syncNow);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && cloudSession()) syncNow(); });
-setInterval(() => { if (!document.hidden && cloudSession() && !syncing) syncNow(); }, EVERY);
+window.addEventListener("online", () => { if (!ended()) syncNow(); });
+window.addEventListener("offline", () => { if (cloudSession() && !ended()) { cloud = { ...cloud, error: new Sync.CloudError("offline") }; showCloud(); } }); // said at once, not at the next try
+document.addEventListener("visibilitychange", () => { if (!document.hidden && cloudSession() && !ended()) syncNow(); });
+setInterval(() => { if (!document.hidden && cloudSession() && !ended() && !syncing) syncNow(); }, EVERY);
 setTimeout(() => { flushChanges(); showCloud(); if (cloudSession()) syncNow(); }, 1200); // after the chart is there
 
 // Live mode, the Settings page and the page start. Requests and parsing live in ui_live.js.
@@ -10951,7 +11063,8 @@ function formLink() {
   const { token, error } = Live.cleanToken(typed);
   return error ? { error } : { route: "direct", token };
 }
-$("token").addEventListener("input", () => { if (link && $("tokenMade").value === link.since) $("tokenMade").value = ""; }); // that day belongs to the old token
+tidyBox("token");
+$("token").addEventListener("input",() => { if (link && $("tokenMade").value === link.since) $("tokenMade").value = ""; }); // that day belongs to the old token
 $("linkForm").addEventListener("change", e => { if (e.target.name === "route") { say("linkMessage", ""); showLink(); } });
 $("linkForm").addEventListener("submit", e => {
   e.preventDefault();
