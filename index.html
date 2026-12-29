@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Two policies apply together. The first is fixed; its connect-src must be wide because the user may enter their own AI address.
-     The script below adds the second, which allows only Upstox, Angel One (prices), the helper on this computer, the two crypto exchanges (public prices), the four AI presets, that one saved address and one Supabase project.
-     Nothing is contacted until the user connects Upstox, logs in to Angel One, asks the AI, signs in to the cloud or agrees on the Crypto page. -->
+     The script below adds the second, which allows only Upstox, Angel One (prices), the helper on this computer, the two crypto exchanges (public prices), two news feeds, the four AI presets, that one saved address and one Supabase project.
+     Nothing is contacted until the user connects Upstox, logs in to Angel One, asks the AI, signs in to the cloud or agrees on the Crypto page; the news feeds only when the user presses "Load headlines" there. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https: http://127.0.0.1:* http://localhost:* wss://*.upstox.com wss://smartapisocket.angelone.in wss://data-stream.binance.vision wss://ws.kraken.com; form-action 'none'; base-uri 'none'">
 <script>
 const AI_HOSTS = (() => {
@@ -16,7 +16,7 @@ const AI_HOSTS = (() => {
   } catch (e) { /* no custom address */ }
   let cloud = "https://meemvzxnizolbiudtkth.supabase.co"; // the user's own project for sync; used only after signing in
   try { const u = new URL(JSON.parse(localStorage.getItem("stock-terminal.cloud")).url); if (u.protocol === "https:" && /^[a-z0-9]{16,30}\.supabase\.co$/.test(u.host)) cloud = u.origin; } catch (e) { /* the default */ }
-  const hosts = "https://api.upstox.com wss://*.upstox.com https://apiconnect.angelone.in wss://smartapisocket.angelone.in http://127.0.0.1:8787 https://data-api.binance.vision wss://data-stream.binance.vision https://api.kraken.com wss://ws.kraken.com https://generativelanguage.googleapis.com https://api.openai.com https://openrouter.ai https://api.groq.com " + cloud + own;
+  const hosts = "https://api.upstox.com wss://*.upstox.com https://apiconnect.angelone.in wss://smartapisocket.angelone.in http://127.0.0.1:8787 https://data-api.binance.vision wss://data-stream.binance.vision https://api.kraken.com wss://ws.kraken.com https://www.coindesk.com https://cointelegraph.com https://generativelanguage.googleapis.com https://api.openai.com https://openrouter.ai https://api.groq.com " + cloud + own;
   document.head.append(Object.assign(document.createElement("meta"), { httpEquiv: "Content-Security-Policy", content: "connect-src " + hosts }));
   return hosts;
 })();
@@ -57,7 +57,7 @@ showTheme(themeOf((() => {
   --ch-line: #3b4656; --ch-area: rgba(59,70,86,.12); --ch-grid: #eef0f3; --ch-axis: #d5d9e0; --ch-volume: #cfd5de; --ch-spike: #5b6678; --ch-cross: #8a93a1;
   --ch-label: rgba(255,255,255,.9); --ch-forming: rgba(31,85,196,.09); --ch-demand: rgba(15,122,77,.13); --ch-supply: rgba(192,50,47,.11); --ch-buy: rgba(15,122,77,.16); --ch-wait: rgba(214,158,20,.16);
   --ch-gain: rgba(15,122,77,.13); --ch-risk: rgba(192,50,47,.12); --ch-shape: rgba(31,85,196,.09); --ch-band: #7b8494; --ch-bb: rgba(90,99,114,.07); --ch-atr: rgba(31,85,196,.05);
-  --ch-value: #6b7587; --ch-poc: #3f4959; --ch-most: rgba(70,80,98,.42); --ch-inside: rgba(90,99,114,.24); --ch-outside: rgba(90,99,114,.12);
+  --ch-value: #6b7587; --ch-poc: #3f4959; --ch-most: rgba(70,80,98,.42); --ch-inside: rgba(90,99,114,.24); --ch-outside: rgba(90,99,114,.12); --ch-heat: #c2571a;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
   --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px; --t-xl: 22px; --t-2xl: 28px;
   --r: 6px; --r-card: 12px; --control: 32px;
@@ -85,7 +85,7 @@ showTheme(themeOf((() => {
   --ch-line: #c3cbd8; --ch-area: rgba(195,203,216,.12); --ch-grid: #282d36; --ch-axis: #414956; --ch-volume: #4a5363; --ch-spike: #a9b3c3; --ch-cross: #8b95a5;
   --ch-label: rgba(28,32,39,.88); --ch-forming: rgba(134,173,255,.13); --ch-demand: rgba(79,199,142,.16); --ch-supply: rgba(245,139,135,.15); --ch-buy: rgba(79,199,142,.2); --ch-wait: rgba(227,176,79,.18);
   --ch-gain: rgba(79,199,142,.17); --ch-risk: rgba(245,139,135,.16); --ch-shape: rgba(134,173,255,.14); --ch-band: #8f99a9; --ch-bb: rgba(165,174,188,.09); --ch-atr: rgba(134,173,255,.08);
-  --ch-value: #949eae; --ch-poc: #cdd4df; --ch-most: rgba(165,174,188,.46); --ch-inside: rgba(165,174,188,.27); --ch-outside: rgba(165,174,188,.14);
+  --ch-value: #949eae; --ch-poc: #cdd4df; --ch-most: rgba(165,174,188,.46); --ch-inside: rgba(165,174,188,.27); --ch-outside: rgba(165,174,188,.14); --ch-heat: #ff9d5c;
 }
 /* While the theme changes, one animation moves the colours above for the whole page; the own transitions of the parts would lag behind it. */
 .theming *, .theming *::before, .theming *::after { transition: none !important; }
@@ -311,7 +311,7 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 @media (hover: hover) { .eye:hover { background: var(--none-wash); } }
 .eye:focus-visible { outline-offset: -2px; }
 .eye .swatch { margin: 0; height: 3px; } .eye-icon { display: inline-flex; color: var(--muted); }
-:is(.eye, #coinStudies .btn)[aria-pressed=true] .icon:last-child, :is(.eye, #coinStudies .btn)[aria-pressed=false] .icon:first-child { display: none; }
+:is(.eye, .coin-eyes .btn)[aria-pressed=true] .icon:last-child, :is(.eye, .coin-eyes .btn)[aria-pressed=false] .icon:first-child { display: none; }
 .legend-item.off .eye { color: var(--dim); } .legend-item.off .eye > span:last-child { text-decoration: line-through; } .legend-item.off .swatch { opacity: .35; }
 .chart-box { --base: clamp(390px, calc(100vh - 310px), 680px); position: relative; height: calc(var(--chart-h, var(--base)) + var(--panes, 0) * 84px); overflow: hidden; }
 /* Drawing tools in a strip at the left. It takes its place from the width, never from the height, and never makes the chart taller. */
@@ -355,11 +355,11 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .chart-card.full .chart-main { flex: 1; min-height: 0; display: flex; }
 .chart-card.full .chart-box { flex: 1; height: auto; min-width: 0; min-height: 0; }
 .chart-card.full .grip, .chart-card.full .chart-foot, .chart-card.full #sizes, .chart-card.full #chartFold { display: none; }
-.chart-card.full #chartTop { touch-action: none; }
+.chart-card.full :is(#chartTop, #coinTop) { touch-action: none; }
 @media (min-width: 600px) { /* no title: its row goes to the chart, its buttons stand beside the tools */
   .chart-card.full .chart-head { position: absolute; z-index: 2; top: env(safe-area-inset-top); right: env(safe-area-inset-right); gap: 4px; padding: 8px var(--s2); }
   .chart-card.full .chart-head h2 { display: none; }
-  .chart-card.full .tool-rows { margin-right: calc(2 * var(--control) + 12px); }
+  .chart-card.full .tool-rows, #coinChart.full .tools { margin-right: calc(2 * var(--control) + 12px); }
 }
 body.locked { overflow: hidden; }
 .only-narrow { display: none; }
@@ -372,15 +372,18 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
 .coin-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); margin-top: var(--s3); }
 .coin-name h2 { font-size: var(--t-lg); } .coin-name .live { margin-left: auto; }
 #coinCard .stats { margin-bottom: var(--s2); } #coinCard > .note, #coinAsk > p + p { margin-top: var(--s2); }
-#coinMain { margin-left: 0; margin-right: 0; border-top: 0; } #coinBox { margin-left: 0; }
-#coinStudies, #coinTools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: var(--s2); }
-#coinStudies .swatch { margin: 0; height: 3px; } #coinStudies .btn, #coinTools .btn { font-size: var(--t-sm); padding: 0 9px; }
+#coinBox { margin-left: var(--rail); }
+.coin-eyes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: var(--s2); }
+.coin-eyes .swatch { margin: 0; height: 3px; } .coin-eyes .block { width: 12px; height: 10px; margin: 0; border-radius: 2px; background: var(--c); } .coin-eyes .btn { font-size: var(--t-sm); padding: 0 9px; }
+.stop-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); margin: var(--s2) 0; max-width: 520px; } .stop-form input { width: 100%; }
+.news { margin: var(--s2) 0; padding: 0; list-style: none; } .news li { padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } #coinNews a { color: var(--accent); } .news a { font-weight: 500; } #coinNewsList > * { margin-top: var(--s2); } #coinSetupState { margin: var(--s3) 0 var(--s2); } .news .small { display: block; }
 #coinTakerNote { padding-bottom: var(--s2); }
 #coinRead div { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .coin-law { margin: 0; } .coin-law > summary { font-weight: 600; font-size: var(--t-lg); padding: 0; } .coin-law[open] > summary { margin-bottom: var(--s2); } .coin-law .scroll { margin: var(--s2) 0; } .coin-law h3 { margin-top: var(--s4); }
 @media (max-width: 599px), (pointer: coarse) { .coin-law > summary { min-height: 44px; padding: 10px 0; } .coin-law { margin: calc(-1 * var(--s2)) 0; } }
 @media (max-width: 599px) { #coinStats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  #coinStudies, #coinTools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s3)); padding: 2px var(--s3) var(--s2); } :is(#coinStudies, #coinTools)::-webkit-scrollbar { display: none; } :is(#coinStudies, #coinTools) > * { flex: none; }
+  .coin-eyes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s3)); padding: 2px var(--s3) var(--s2); } .coin-eyes::-webkit-scrollbar { display: none; } .coin-eyes > * { flex: none; }
+  #coinTools button { flex: none; } .news a { display: inline-block; min-height: 44px; }
   #coinChart .tools { margin: 0; padding: var(--s2) 0; flex-wrap: wrap; overflow: visible; } }
 
 /* ---------- data lists ---------- */
@@ -616,6 +619,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   .chart-card.full .readout div { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
   .chart-card.full .chart-main { margin: 0; }
   .chart-card.full .studies { max-height: 45vh; overflow: auto; }
+  #coinChart.full .coin-eyes, #coinChart.full #coinTakerNote, #coinChart.full #coinRead > :not(:first-child) { display: none; } #coinChart.full .tools { padding: 4px 8px; }
 }
 /* Less motion: nothing moves or flashes. Opening and changing the page is a short fade, all at once. */
 @media (prefers-reduced-motion: reduce) {
@@ -822,10 +826,10 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <div class="notice red" id="coinError" role="alert" hidden></div>
       <dl class="stats" id="coinStats"></dl>
       <p class="small muted" id="coinReported"></p>
-      <p class="note"><strong>No setup rule exists for crypto here. None has been tested.</strong> This page shows prices for learning on paper. It gives no answer, no score and no tips. Edge: NOT PROVEN.</p>
+      <p class="note"><strong>No setup rule for crypto has been tested here.</strong> This page shows prices for learning on paper. It gives no answer, no score and no tips. The checklist below the chart is untested too. Edge: NOT PROVEN.</p>
     </section>
     <section class="card chart-card" id="coinChart" aria-labelledby="coinChartTitle" hidden>
-      <div class="chart-head"><h2 id="coinChartTitle"></h2></div>
+      <div class="chart-head"><h2 id="coinChartTitle"></h2><button type="button" class="btn quiet square" id="coinFull"></button></div>
       <div class="chart-body">
         <div class="tools" role="toolbar" aria-label="Crypto chart tools">
           <div class="group" id="coinFrames" role="group" aria-label="Candle timeframe"></div>
@@ -836,11 +840,11 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
             <button type="button" id="coinReset" aria-label="Reset the view" title="Reset the view"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
           </div>
         </div>
-        <div id="coinStudies" role="group" aria-label="Indicators: show or hide"></div>
+        <div id="coinLayers" class="coin-eyes" role="group" aria-label="On the chart: show or hide"></div>
+        <div id="coinStudies" class="coin-eyes" role="group" aria-label="Indicators: show or hide"></div>
         <p class="small muted" id="coinTakerNote" hidden></p>
-        <div id="coinTools" role="group" aria-label="Drawing tools"></div>
         <div class="readout" id="coinRead"></div>
-        <div class="chart-main" id="coinMain"><div class="chart-box" id="coinBox">
+        <div class="chart-main" id="coinMain"><div class="draw-rail" id="coinTools" role="toolbar" aria-orientation="vertical" aria-label="Drawing tools"></div><div class="chart-box" id="coinBox">
           <canvas id="coinCanvas" aria-hidden="true"></canvas>
           <canvas id="coinTop" tabindex="0" role="img" aria-describedby="coinHelp"></canvas>
           <p class="ha-note" id="coinHa" hidden>Heikin Ashi: averaged prices, not real ones</p>
@@ -855,6 +859,15 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           <p class="small muted" id="coinSpan"></p>
           <div id="coinWarn"></div>
           <p class="small muted">Indicators are facts from past prices, not a forecast. They count completed candles only; the shaded candle is still forming.</p>
+          <details class="more" id="coinLayersHelp"><summary>What the areas, blocks, gaps and colours mean</summary>
+            <p class="small">All of it is worked out here from the candles above. It describes the past. <strong>None of it was tested, and none of it says where the price goes.</strong> Only the nearest ones are drawn. The candle still forming never counts.</p>
+            <ul class="list">
+              <li><strong>Support and resistance:</strong> areas where the price turned at least twice within 0.75 ATR, in the last 250 candles. ATR is the usual size of one candle.</li>
+              <li><strong>Order block (estimated):</strong> the last opposite candle before a strong move, with a turning point or unusual volume there. The name suggests large orders. Candles cannot show whose orders they were. It goes away when a candle closes beyond its far side.</li>
+              <li><strong>Fair value gap (FVG):</strong> three candles in a row where the first and the third do not touch. Only the part that later candles have not traded through is drawn. Gaps can stay open for good.</li>
+              <li><strong>Volume by price (estimated):</strong> the colour strip at the right edge. The stronger the colour, the more volume near that price, for the candles on the screen. The volume of each candle is spread evenly over its low to high, because a candle does not say where inside it traded.</li>
+              <li><strong>Candle split:</strong> the volume of each candle in two bars, as Binance reports it: taker buy volume above the line, the rest below. <strong>It is not a tick footprint:</strong> it does not show at which prices inside the candle the trades took place.</li></ul>
+            <p class="note"><strong>Why there is no liquidation heatmap here:</strong> exchanges do not publish where the positions of others would be closed by force. Such maps are made from guessed leverage and guessed entry prices, so their levels are invented. This page does not draw invented levels.</p></details>
           <details class="more" id="coinTakerHelp"><summary>What taker delta and CVD mean</summary>
             <ul class="list">
               <li><strong>Taker:</strong> every trade has two sides. The taker accepted a price that was already waiting, so the taker was the one in a hurry.</li>
@@ -863,10 +876,29 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
               <li><strong>CVD:</strong> the running total of taker delta. It starts at 0 at the first candle on the screen, so its level means nothing, only its change does.</li></ul>
             <p class="note"><strong>A real example:</strong> BTC/USDT on Binance, week of 21 to 27 Dec 2026. The price went up 6.1%, and still the taker delta was −1,020 BTC, with a taker buy share of 49.68%. Price and delta went different ways. That is a description of one week. It does not say what comes next, and no rule in this app uses it.</p>
             <p class="small muted">One exchange and one pair only: not the whole market. Volume is what Binance reports. This is not the same as the delta on the stock pages, which is an estimate from the shape of the candles, so do not compare the two.</p></details>
-          <p class="small muted" id="coinHelp">Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. Drag the prices on the right to make candles taller or flatter. Tap or hover to read a candle. Keys: arrows move, Shift and arrows move the crosshair, plus and minus zoom, 0 resets.</p>
+          <p class="small muted" id="coinHelp">Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. Drag the prices on the right to make candles taller or flatter. Tap or hover to read a candle. With the mouse, drag a line of yours to move it; with a finger, tap it first, then drag. Keys: arrows move, Shift and arrows move the crosshair, plus and minus zoom, 0 resets.</p>
         </div>
       </div>
     </section>
+    <section class="card" id="coinSetup" aria-labelledby="coinSetupTitle" hidden><h2 id="coinSetupTitle">Zones: facts to check</h2>
+      <p class="note"><strong>Untested rule, for paper learning.</strong> The limits were chosen by hand on 29 Dec 2026. Nobody has shown that they make money. It looks only at rising markets and only at completed candles.</p>
+      <p class="reason" id="coinSetupState" role="status"></p>
+      <div id="coinSetupRows"></div>
+      <p class="small" id="coinSetupArea"></p></section>
+    <section class="card" id="coinStop" aria-labelledby="coinStopTitle" hidden><h2 id="coinStopTitle">Your stop line, on paper</h2>
+      <p class="small muted">A line of your own on the chart, to see distance and size. Nothing is sent anywhere and nothing happens when the price reaches it.</p>
+      <div class="stop-form">
+        <div><label for="coinStopPrice" id="coinStopPriceLabel">Stop price</label><input id="coinStopPrice" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="coinStopRisk" id="coinStopRiskLabel">Paper risk</label><input id="coinStopRisk" inputmode="decimal" autocomplete="off"></div></div>
+      <p class="note warn" id="coinStopBad" role="alert" hidden></p>
+      <dl class="stats" id="coinStopFacts"></dl>
+      <p class="small muted" id="coinStopNote"></p>
+      <div class="chips"><button type="button" class="btn" id="coinStopPlace">Place on the chart</button><button type="button" class="btn quiet" id="coinStopRemove">Remove the line</button></div></section>
+    <section class="card" id="coinNews" aria-labelledby="coinNewsTitle" hidden><h2 id="coinNewsTitle">News about BTC and ETH</h2>
+      <p class="small muted">Headlines with source, time and link from the public feeds of CoinDesk and Cointelegraph, when their sites allow it. Pressing the button asks both sites once; they then see your internet address. Headlines are the words of others, not checked here.</p>
+      <div class="chips"><button type="button" class="btn" id="coinNewsLoad">Load headlines</button></div>
+      <div id="coinNewsList" role="status"></div>
+      <p class="small">Read at the source: <a href="https://www.coindesk.com/" target="_blank" rel="noopener noreferrer">CoinDesk</a> &middot; <a href="https://cointelegraph.com/" target="_blank" rel="noopener noreferrer">Cointelegraph</a></p></section>
     <section class="card"><details class="more coin-law" id="coinIndia"><summary>Crypto in India: tax and rules</summary>
       <p><strong>Information, not tax or legal advice.</strong> <span id="coinChecked"></span></p>
       <p class="note warn" id="coinOld" hidden><strong>This text is old.</strong> It was checked more than 180 days ago. Check it again before you rely on it.</p>
@@ -891,7 +923,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         <li><strong>Exchanges fail.</strong> Outages in fast markets, frozen withdrawals, theft and bankruptcy have all happened. Coins on an exchange are a claim on that company.</li>
         <li><strong>Little protection in India.</strong> SEBI does not regulate crypto like shares, and a registration with FIU-IND does not make an exchange safe.</li>
         <li><strong>This page never touches</strong> a wallet, an exchange account or a key, and it cannot place an order.</li></ul></details></section>
-    <section class="card" id="coinLeave" hidden><h2>Stop loading</h2><p class="small">Ends every connection to the exchanges and forgets your choice. The page asks again next time. Your drawings stay on this device.</p>
+    <section class="card" id="coinLeave" hidden><h2>Stop loading</h2><p class="small">Ends every connection to the exchanges and forgets your choice. The page asks again next time. Your drawings and stop lines stay on this device.</p>
       <p><button type="button" class="btn" id="coinForget">Stop loading and forget my choice</button></p></section>
   </div>
   <section class="card" data-in="home" aria-labelledby="actionTitle"><h2 id="actionTitle">Needs action today</h2><div id="actionBox"></div></section>
@@ -5032,6 +5064,7 @@ const ChartMath = (() => {
     let low = pane.zero ? 0 : Infinity, high = pane.zero ? 0 : -Infinity;
     for (const values of [pane.bars, ...(pane.lines || []).map(l => l.values)]) if (values)
       for (let i = first; i <= last; i++) { const v = values[i]; if (v === null || v === undefined) continue; if (v < low) low = v; if (v > high) high = v; }
+    if (pane.split) for (let i = first; i <= last; i++) { const s = pane.split[i]; if (s) { low = Math.min(low, -s.down); high = Math.max(high, s.up); } }
     if (low === Infinity) return null;
     const pad = (high - low) * 0.08 || Math.abs(high) * 0.1 || 1;
     return { low: low - pad, high: high + pad };
@@ -5085,8 +5118,11 @@ const ChartMath = (() => {
 //   bands    [{ upper, lower, color, fill }]       two lines with a wash between them
 //   panes    [{ id, label, bars, lines, guides, fixed, zero, format, axis, rebase }]  rebase: `base` is set to the first visible value   sub-charts under the volume
 //   profile  { from, size, volume[], low, high }   volume by price, rupees
+//   heat     (first, last, low, high) -> { from, size, volume[], most }   volume by price of the visible candles as a strip at the right, paise
+//   (panes)  split: [null or { up, down }]         two bars per candle, up above and down below 0, with numbers where there is room
 //   flags    [null or { side, absorbed }]          marks beside single candles
 //   drawings [{ id, type, a: { i, price }, b, c, text, tagged, locked }]   see ui_draw.js, rupees; tagged: the line is a mark
+//   A drawing may have color and, for a level, moveText(price): what stands beside the line while it is dragged.
 function ChartView(options) {
   const M = ChartMath, { base, overlay, tip, axis, auto, colors: C } = options;
   const ctx = base.getContext("2d", { alpha: false }), top = overlay.getContext("2d");
@@ -5239,6 +5275,8 @@ function ChartView(options) {
     if (L.hasVolume) drawVolume(s, first, last, x);
     ctx.beginPath(); ctx.rect(0, 0, L.plotW, L.drawBottom); ctx.clip();
     if (data.profile) drawProfile(data.profile, y);
+    L.heat = data.heat ? data.heat(first, last, Math.max(0, low), high) : null;
+    if (L.heat) drawHeat(L.heat, y);
     for (const m of shown) if (m.high > m.low) drawBand(m, y, x);
     for (const b of data.bands || []) drawWash(b, first, last, x, y);
     if (data.forming && last === total() - 1) { ctx.fillStyle = C.chart.forming; ctx.fillRect(x(last) - Math.max(3, L.step / 2), L.top, Math.max(6, L.step), L.mainBase - L.top); }
@@ -5320,6 +5358,20 @@ function ChartView(options) {
       ctx.fillRect(L.plotW - w, y1, w, Math.max(1, Math.min(y2, L.priceBottom) - y1 - 1));
     });
   }
+  // Volume by price as a strip of colour: the stronger, the more volume.
+  function drawHeat(h, y) {
+    if (!(h.most > 0)) return;
+    const width = L.heat.width = L.w < 520 ? 14 : 22;
+    ctx.fillStyle = C.chart.heat;
+    h.volume.forEach((v, k) => {
+      if (!(v > 0)) return;
+      const y1 = Math.max(L.top, y(h.from + (k + 1) * h.size)), y2 = Math.min(L.priceBottom, y(h.from + k * h.size));
+      if (y2 <= y1) return;
+      ctx.globalAlpha = 0.06 + 0.84 * v / h.most;
+      ctx.fillRect(L.plotW - width, y1, width, y2 - y1);
+    });
+    ctx.globalAlpha = 1;
+  }
   // Triangle = one-sided volume (below the candle: buying, above: selling). Diamond = absorption.
   function drawFlags(s, first, last, x, y) {
     ctx.lineWidth = 1.5;
@@ -5345,7 +5397,7 @@ function ChartView(options) {
   function drawShape(c, d, chosen = false) {
     const x1 = L.x(d.a.i), y1 = L.y(d.a.price * 100), x2 = d.b ? L.x(d.b.i) : 0, y2 = d.b ? L.y(d.b.price * 100) : 0, price = v => options.formatPrice(v);
     const box = (left, a, right, b, fill) => { c.fillStyle = fill; c.fillRect(left, Math.min(a, b), right - left, Math.abs(b - a)); };
-    c.strokeStyle = c.fillStyle = C.accent; c.lineWidth = chosen ? 2.25 : 1.5; c.setLineDash([]); c.textBaseline = "middle"; c.textAlign = "left";
+    c.strokeStyle = c.fillStyle = d.color || C.accent; c.lineWidth = chosen ? 2.25 : 1.5; c.setLineDash([]); c.textBaseline = "middle"; c.textAlign = "left";
     if (d.type === "anchor") { c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x1, L.top); c.lineTo(x1, L.priceBottom); c.stroke(); c.setLineDash([]); return; }
     const shape = outline(d), { lines } = shape;
     const stroke = l => { c.beginPath(); c.moveTo(l[0], l[1]); c.lineTo(l[2], l[3]); c.stroke(); };
@@ -5414,12 +5466,26 @@ function ChartView(options) {
           ctx.fill();
         }
       }
+      if (pane.split) drawSplit(pane, first, last, x, y);
       for (const l of pane.lines || []) line(l, first, last, x, y);
       ctx.restore();
     }
     ctx.font = "600 11px" + FONT; ctx.textAlign = "left";
     ctx.fillStyle = C.chart.label; ctx.fillRect(2, y1 + 2, p.labelEnd - 6, 14);
     ctx.fillStyle = C.ink; ctx.fillText(pane.label, 6, y1 + 9.5);
+  }
+  function drawSplit(pane, first, last, x, y) {
+    const body = Math.max(1, Math.min(56, Math.floor(L.step * 0.8))), zero = y(0);
+    for (const side of ["up", "down"]) {
+      ctx.fillStyle = C[side];
+      ctx.beginPath();
+      for (let i = first; i <= last; i++) { const s = pane.split[i]; if (!s) continue; const py = y(side === "up" ? s.up : -s.down); ctx.rect(x(i) - body / 2, Math.min(py, zero), body, Math.max(0.5, Math.abs(py - zero))); }
+      ctx.fill();
+    }
+    if (body < 38) return;
+    ctx.font = "600 10px" + FONT; ctx.textAlign = "center"; ctx.fillStyle = C.onFill;
+    for (let i = first; i <= last; i++) { const s = pane.split[i]; if (!s) continue; for (const [v, py] of [[s.up, y(s.up)], [s.down, y(-s.down)]]) if (Math.abs(py - zero) >= 12) ctx.fillText(pane.format(v), x(i), (py + zero) / 2 + 0.5); }
+    ctx.textAlign = "left";
   }
   function drawGrid(low, high, y, x) {
     const { step, decimals, labels: prices, tags } = L.prices;
@@ -5571,6 +5637,12 @@ function ChartView(options) {
       if (draft) drawShape(top, tool === "anchor" ? { type: tool, a: draft.now } : Draw.complete(tool, [...draft.points, draft.now]));
       top.restore();
       top.textAlign = "left"; top.textBaseline = "middle";
+      if (moving() && chosen.type === "level") { // the price goes along with the line
+        const { price } = chosen.a, py = M.clamp(L.y(price * 100), L.top + 9, L.priceBottom - 9), color = chosen.color || C.accent;
+        top.font = "600 12px" + FONT;
+        tag(top, options.formatPrice(price, L.prices.decimals), L.plotW + 1, py, color, C.onFill, L.w - L.plotW - 1);
+        if (chosen.moveText) tag(top, chosen.moveText(price), 6, py, color, C.onFill);
+      }
     }
     const on = cursor && L && L.x && cursor.i >= first && cursor.i <= last;
     const i = on ? cursor.i : null;
@@ -7375,11 +7447,14 @@ const Coin = (() => {
   }
 
   // ---------- what this device keeps. Stored text is untrusted ----------
-  const STUDIES = ["volume", "taker", "cvd", "sma20", "sma50", "sma200", "ema9", "ema21", "bb", "vwap", "rsi", "macd"];
+  const STUDIES = ["volume", "taker", "cvd", "sma20", "sma50", "sma200", "ema9", "ema21", "bb", "vwap", "rsi", "macd", "areas", "blocks", "fvg", "heat", "split", "stop", "drawn"];
+  const SHOWN = ["volume", "sma20", "sma50", "sma200", "areas", "blocks", "fvg", "heat", "stop", "drawn"]; // on until switched off
+  const cleanStudies = s => Object.fromEntries(STUDIES.map(k => [k, s && typeof s === "object" && typeof s[k] === "boolean" ? s[k] : SHOWN.includes(k)]));
+  // What is switched on belongs to a coin. `sets` holds all of them, `studies` IS the one of the open coin. Views saved before 29 Dec 2026 have only `studies`: both coins start from it.
   function cleanView(raw) {
-    const r = raw && typeof raw === "object" ? raw : {}, s = r.studies && typeof r.studies === "object" ? r.studies : {};
-    return { source: SOURCES.includes(r.source) ? r.source : "binance", coin: COINS.includes(r.coin) ? r.coin : "BTC", frame: typeof r.frame === "string" && Object.hasOwn(FRAMES, r.frame) ? r.frame : "1D",
-      type: StudyRef.chartType(r.type), studies: Object.fromEntries(STUDIES.map(k => [k, typeof s[k] === "boolean" ? s[k] : ["volume", "sma20", "sma50", "sma200"].includes(k)])) };
+    const r = raw && typeof raw === "object" ? raw : {}, kept = r.sets && typeof r.sets === "object" ? r.sets : {}, coin = COINS.includes(r.coin) ? r.coin : "BTC";
+    const sets = Object.fromEntries(COINS.map(c => [c, cleanStudies(Object.hasOwn(kept, c) ? kept[c] : r.studies)]));
+    return { source: SOURCES.includes(r.source) ? r.source : "binance", coin, frame: typeof r.frame === "string" && Object.hasOwn(FRAMES, r.frame) ? r.frame : "1D", type: StudyRef.chartType(r.type), sets, studies: sets[coin] };
   }
   const agreed = raw => Boolean(raw) && typeof raw === "object" && raw.ok === true;
   const cleanPauses = (raw, now) => Object.fromEntries(SOURCES.flatMap(k => raw && Number.isSafeInteger(raw[k]) && raw[k] > now && raw[k] <= now + MAX_PAUSE ? [[k, raw[k]]] : []));
@@ -7400,6 +7475,180 @@ const Coin = (() => {
     gaps, merge, columns, takerDelta, takerShare, cvd, dayVwap, usualRange, state, wait, pauseFor, createClient, readMessage, createStream, cleanView, agreed, cleanPauses, drawKey, cleanDrawings, CHECKED, textIsOld };
 })();
 if (typeof module !== "undefined") module.exports = Coin;
+
+// More for the Crypto chart, pure: support and resistance areas, order blocks, fair value gaps, volume by price, the split of a candle,
+// the setup checklist, the user's stop line, and reading two news feeds. No DOM, no storage, no clock: tests/test_coinpro.py runs all of it.
+// Everything here describes past candles. No limit below was tested, none may be tuned by looking at results, and nothing here is a rule to trade by.
+// Bars: { o, h, l, c, v }, completed candles only, oldest first, in the pair's own currency.
+"use strict";
+const CoinPro = (() => {
+  const LogicRef = typeof Logic !== "undefined" ? Logic : require("./ui_logic.js");
+  const LOOK = 250; // candles that count for areas, blocks and gaps
+  const known = v => typeof v === "number" && Number.isFinite(v);
+  const median = list => { const s = [...list].sort((a, b) => a - b), m = s.length >> 1; return !s.length ? null : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+  // ---------- areas ----------
+  // Turning points: higher (lower) than the 5 candles on each side. Of two equal ones the earlier counts.
+  function turns(bars, width = 5) {
+    const out = [];
+    for (let i = width; i < bars.length - width; i++) {
+      let high = true, low = true;
+      for (let k = 1; k <= width && (high || low); k++) {
+        if (!(bars[i].h > bars[i - k].h && bars[i].h >= bars[i + k].h)) high = false;
+        if (!(bars[i].l < bars[i - k].l && bars[i].l <= bars[i + k].l)) low = false;
+      }
+      if (high) out.push({ i, price: bars[i].h });
+      if (low) out.push({ i, price: bars[i].l });
+    }
+    return out;
+  }
+  // Areas where the price turned at least twice within 0.75 ATR, among the last LOOK candles. support: the highest that starts at or
+  // below the newest close. resistance: the lowest that starts above it. null = there is none in these candles.
+  function areas(bars, atr) {
+    const none = { support: null, resistance: null };
+    if (!known(atr) || !(atr > 0) || !bars.length) return none;
+    const from = Math.max(0, bars.length - LOOK), close = bars[bars.length - 1].c, groups = [];
+    for (const p of turns(bars.slice(from)).sort((a, b) => a.price - b.price)) {
+      const g = groups[groups.length - 1];
+      if (g && p.price - g.low <= 0.75 * atr) { g.high = p.price; g.touches++; g.i = Math.min(g.i, p.i + from); } else groups.push({ low: p.price, high: p.price, touches: 1, i: p.i + from });
+    }
+    const wide = groups.filter(g => g.touches > 1).map(g => ({ ...g, low: g.low - 0.1 * atr, high: g.high + 0.1 * atr }));
+    return { support: wide.filter(g => g.low <= close).pop() || null, resistance: wide.find(g => g.low > close) || null };
+  }
+  // The nearest `each` on both sides of the price, the nearest first. Of zones that overlap only the nearer one is shown.
+  function nearest(zones, close, each) {
+    const away = z => close < z.low ? z.low - close : close > z.high ? close - z.high : 0;
+    const near = list => list.sort((a, b) => away(a) - away(b) || b.i - a.i).reduce((out, z) => out.length < each && !out.some(o => z.low < o.high && z.high > o.low) ? [...out, z] : out, []);
+    return [...near(zones.filter(z => (z.low + z.high) / 2 <= close)), ...near(zones.filter(z => (z.low + z.high) / 2 > close))];
+  }
+  // Order blocks by the same definition as on the stock pages (Logic.orderBlocks), in words of their own. up: a strong rise started there.
+  const blocks = (bars, atrs) => LogicRef.orderBlocks(bars, atrs).map(z => ({ i: z.i, low: z.low, high: z.high, up: z.kind === "demand" }));
+  // Fair value gap: three candles in a row where the first and the third do not touch. At least 0.1 ATR wide. It is open until a later
+  // candle has traded through all of it; what is left after a part was filled is `low` to `high`.
+  function gaps(bars, atrs) {
+    const out = [];
+    for (let i = Math.max(2, bars.length - LOOK); i < bars.length; i++) {
+      const a = bars[i - 2], b = bars[i], up = b.l > a.h, atr = atrs[i - 1];
+      if (!known(atr) || !(up || b.h < a.l)) continue;
+      let low = up ? a.h : b.h, high = up ? b.l : a.l;
+      const whole = high - low;
+      if (whole < 0.1 * atr) continue;
+      for (let k = i + 1; k < bars.length && high > low; k++) if (up) high = Math.min(high, Math.max(low, bars[k].l)); else low = Math.max(low, Math.min(high, bars[k].h));
+      if (high > low) out.push({ i: i - 1, low, high, up, left: (high - low) / whole });
+    }
+    return out;
+  }
+
+  // ---------- volume by price ----------
+  // The volume of each candle first..last spread evenly over its low to high. That is an assumption: a candle does not say where inside it traded.
+  // Buckets lie on whole multiples of their size, so they stay where they are while the chart is moved. cols in hundredths (Coin.columns), v in coins.
+  function heat(cols, first, last, low, high, want = 40) {
+    if (!(high > low) || last < first) return null;
+    const raw = (high - low) / want, power = 10 ** Math.floor(Math.log10(raw)), size = [1, 2, 2.5, 5, 10].map(m => m * power).find(s => s >= raw * (1 - 1e-9));
+    const from = Math.floor(low / size), count = Math.ceil(high / size - 1e-9) - from, volume = new Array(count).fill(0);
+    for (let i = first; i <= last; i++) {
+      const v = cols.v[i], l = cols.l[i], h = cols.h[i];
+      if (!(v > 0)) continue;
+      const a = Math.floor(l / size) - from, b = Math.floor(h / size) - from;
+      if (h <= l || a === b) { if (a >= 0 && a < count) volume[a] += v; continue; }
+      for (let k = Math.max(0, a); k <= Math.min(count - 1, b); k++) volume[k] += v * Math.max(0, Math.min(h, (k + from + 1) * size) - Math.max(l, (k + from) * size)) / (h - l);
+    }
+    return { from: from * size, size, volume, most: Math.max(...volume) };
+  }
+  // The two sides of a candle as the exchange reported them. b = taker buy volume; null = no usable value, never a guess.
+  const split = (v, b) => known(b) && known(v) && b >= 0 && b <= v ? { up: b, down: v - b } : null;
+
+  // ---------- the checklist ----------
+  // Chosen by hand on 29 Dec 2026, never tested.
+  const LIMITS = Object.freeze({ near: 1, room: 2, volume: 1.2, volumeOf: 20, rsi: Object.freeze([40, 65]) });
+  // -> [{ id, ok, ...numbers }]. ok: true, false, or null = not known. Not known never passes.
+  function checks({ close, sma50, sma200, atr, support, resistance, volumes, delta, rsi, hasTaker }) {
+    const usual = volumes.length > LIMITS.volumeOf ? median(volumes.slice(-LIMITS.volumeOf - 1, -1)) : null, ratio = usual > 0 ? volumes[volumes.length - 1] / usual : null, sized = known(atr) && atr > 0;
+    const near = sized && support ? Math.max(0, close - support.high) / atr : null, room = sized && resistance ? (resistance.low - close) / atr : null;
+    return [
+      { id: "trend", ok: known(sma50) && known(sma200) ? close > sma50 && sma50 > sma200 : null, close, sma50, sma200 },
+      { id: "support", ok: near === null ? sized ? false : null : near <= LIMITS.near, near, area: support },
+      { id: "room", ok: room === null ? null : room >= LIMITS.room, room, area: resistance },
+      { id: "volume", ok: ratio === null ? null : ratio >= LIMITS.volume, ratio, usual },
+      { id: "taker", ok: hasTaker && known(delta) ? delta > 0 : null, delta: known(delta) ? delta : null, hasTaker: Boolean(hasTaker) },
+      { id: "rsi", ok: known(rsi) ? rsi >= LIMITS.rsi[0] && rsi <= LIMITS.rsi[1] : null, rsi: known(rsi) ? rsi : null }];
+  }
+  const worthWatching = list => list.length > 0 && list.every(c => c.ok === true);
+
+  // ---------- the user's stop line, on paper ----------
+  const readPrice = v => { const n = typeof v === "number" ? v : typeof v === "string" && /^\s*\d{1,3}(,?\d{3})*(\.\d+)?\s*$|^\s*\d+(\.\d+)?\s*$/.test(v) ? Number(v.replace(/,/g, "")) : NaN; return Number.isFinite(n) && n >= 0.01 && n < 1e12 ? Math.round(n * 100) / 100 : null; };
+  // Distance from the last price, and with an amount to lose on paper: how large a paper position would be. No fees, no slippage.
+  function stop(last, price, risk = null) {
+    if (!known(last) || !known(price) || !(last > 0) || !(price > 0) || last === price) return null;
+    const gap = Math.abs(last - price), size = risk > 0 ? risk / gap : null;
+    return { side: price < last ? "below" : "above", gap, pct: gap / last * 100, size, worth: size === null ? null : size * last };
+  }
+  const stopKey = (source, coin) => source + "|" + coin; // USDT and USD are never mixed, so each exchange has its own
+  function cleanStops(raw, keys) { // stored text is untrusted
+    const out = {};
+    for (const key of keys) {
+      const s = raw && typeof raw === "object" && Object.hasOwn(raw, key) ? raw[key] : null, price = s && typeof s === "object" ? readPrice(s.price) : null, risk = s && typeof s === "object" ? readPrice(s.risk) : null;
+      if (price !== null || risk !== null) out[key] = { price, risk };
+    }
+    return out;
+  }
+
+  // ---------- news: headline, source, time and link. Never the text of an article, and never a headline of our own ----------
+  const FEEDS = Object.freeze([
+    Object.freeze({ id: "coindesk", name: "CoinDesk", feed: "https://www.coindesk.com/arc/outboundfeeds/rss/", home: "https://www.coindesk.com/", host: "coindesk.com" }),
+    Object.freeze({ id: "cointelegraph", name: "Cointelegraph", feed: "https://cointelegraph.com/rss", home: "https://cointelegraph.com/", host: "cointelegraph.com" })]);
+  const NAMED = { BTC: /\b(bitcoin|btc)\b/i, ETH: /\b(ether|ethereum|eth)\b/i };
+  const coinsIn = title => Object.keys(NAMED).filter(c => NAMED[c].test(title));
+  // This page uses no words that push to a deal, so headlines with one are left out and counted, not reworded.
+  const PUSHY = /\b(buy|sell|bought|sold)|bullish|bearish|\bsignals?\b|[\u2190-\u21ff\u25b2\u25bc]/i;
+  const SIGNS = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " " };
+  const decode = text => text.replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|(amp|lt|gt|quot|apos|nbsp));/gi, (all, d, x, name) => {
+    if (name) return SIGNS[name.toLowerCase()];
+    const code = d ? Number(d) : parseInt(x, 16);
+    return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : "";
+  });
+  function part(item, tag) { // the text of one element; what lies in CDATA is taken as it is
+    const m = new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i").exec(item);
+    if (!m) return "";
+    const raw = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(m[1]);
+    return (raw ? raw[1] : decode(m[1])).replace(/[\s\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").trim();
+  }
+  function safeLink(text, host) { // https and the feed's own site only; the part that tracks readers is cut off
+    let u;
+    try { u = new URL(text); } catch (e) { return null; }
+    if (u.protocol !== "https:" || u.username || u.password || u.port || !(u.hostname === host || u.hostname.endsWith("." + host))) return null;
+    return u.origin + u.pathname;
+  }
+  // -> { items: [{ source, title, link, t, coins }], other, pushy, damaged }, newest first; or null if it is no feed at all.
+  function readFeed(source, text, now) {
+    if (typeof text !== "string" || !/<rss[\s>]/i.test(text)) return null;
+    const { name, host } = FEEDS.find(f => f.id === source), out = { items: [], other: 0, pushy: 0, damaged: 0 }, seen = new Set();
+    for (const [item] of text.matchAll(/<item[\s>][\s\S]*?<\/item>/gi)) {
+      const title = part(item, "title").slice(0, 300), link = safeLink(part(item, "link"), host), t = Date.parse(part(item, "pubDate")), coins = coinsIn(title);
+      if (!title || !link || !Number.isFinite(t) || t > now + 3600000 || seen.has(link)) { out.damaged++; continue; }
+      seen.add(link);
+      if (!coins.length) out.other++; else if (PUSHY.test(title)) out.pushy++; else out.items.push({ source: name, title, link, t, coins });
+    }
+    out.items.sort((a, b) => b.t - a.t);
+    return out;
+  }
+  // Asks one feed once. -> { id, name, home, news } or { id, name, home, error }. A browser does not tell a page whether a reply was refused
+  // because the site sent no CORS header or because there is no connection: both are "blocked".
+  async function askFeed(feed, { fetch, now, signal, timeout = 15000 }) {
+    const { id, name, home } = feed, own = new AbortController(), stopIt = () => own.abort(), timer = setTimeout(stopIt, timeout), done = more => ({ id, name, home, ...more });
+    if (signal) { if (signal.aborted) stopIt(); signal.addEventListener("abort", stopIt); }
+    try {
+      const reply = await fetch(feed.feed, { method: "GET", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: own.signal });
+      if (reply.status !== 200) return done({ error: "http", status: reply.status });
+      const text = await reply.text(), news = text.length > 3e6 ? null : readFeed(id, text, now());
+      return done(news ? { news } : { error: "shape" });
+    } catch (e) { return done({ error: signal && signal.aborted ? "stopped" : "blocked" }); }
+    finally { clearTimeout(timer); if (signal) signal.removeEventListener("abort", stopIt); }
+  }
+
+  return { LOOK, LIMITS, FEEDS, turns, areas, nearest, blocks, gaps, heat, split, checks, worthWatching, readPrice, stop, stopKey, cleanStops, coinsIn, safeLink, readFeed, askFeed };
+})();
+if (typeof module !== "undefined") module.exports = CoinPro;
 
 </script>
 <script>
@@ -7642,7 +7891,7 @@ const themeKey = "stock-terminal.theme", THEME_NAMES = { light: "Light", dark: "
 const readTheme = () => { const v = readJson(themeKey); return typeof v === "string" && Object.hasOwn(THEME_NAMES, v) ? v : "auto"; }; // stored text is untrusted
 let themePick = readTheme();
 const COLORS = {}, PLAIN = ["surface", "ink", "muted", "accent", "up", "down", "buy", "wait", "avoid", "none", "rise", "fall", "sma20", "sma50", "sma200", "ema9", "ema21", "vwap"],
-  DRAWN = ["line", "area", "grid", "axis", "volume", "spike", "cross", "label", "forming", "demand", "supply", "buy", "wait", "gain", "risk", "shape", "band", "bb", "atr", "value", "poc", "most", "inside", "outside"];
+  DRAWN = ["line", "area", "grid", "axis", "volume", "spike", "cross", "label", "forming", "demand", "supply", "buy", "wait", "gain", "risk", "shape", "band", "bb", "atr", "value", "poc", "most", "inside", "outside", "heat"];
 function readColors() {
   for (const k of PLAIN) COLORS[k] = css("--" + k);
   COLORS.onFill = css("--on-fill");
@@ -8039,21 +8288,23 @@ function showFold() {
 $("chartFold").addEventListener("click", () => { look.folded = !look.folded; showFold(); saveLook(); });
 
 // Full screen: the card covers the page; the browser's own full screen is added where it exists.
-const isFull = () => $("chartCard").classList.contains("full");
+// The stock chart and the chart of the Crypto page share it; only one of them can be open.
+const isFull = () => Boolean(document.querySelector(".chart-card.full"));
 function setFull(on) {
   if (on === isFull()) return;
-  if (on && look.folded) { look.folded = false; showFold(); }
-  $("chartCard").classList.toggle("full", on);
-  if (on) fullEntry(); else foldLegend(true);
+  const card = on ? $(view === "crypto" ? "coinChart" : "chartCard") : document.querySelector(".chart-card.full"), coin = card.id === "coinChart", knob = $(coin ? "coinFull" : "chartFull");
+  if (on && !coin && look.folded) { look.folded = false; showFold(); }
+  card.classList.toggle("full", on);
+  if (on) fullEntry(); else if (!coin) foldLegend(true);
   document.body.classList.toggle("locked", on);
   // Nothing behind the chart can be reached with the keyboard.
-  for (let node = $("chartCard"); node !== document.body; node = node.parentElement)
+  for (let node = card; node !== document.body; node = node.parentElement)
     for (const other of node.parentElement.children) if (other !== node && other.id !== "toast") other.inert = on;
-  setIcon($("chartFull"), on ? "shrink" : "expand", on ? "Leave full screen (Esc)" : "Full screen");
+  setIcon(knob, on ? "shrink" : "expand", on ? "Leave full screen (Esc)" : "Full screen");
   const page = document.documentElement;
   if (on && page.requestFullscreen) page.requestFullscreen().catch(() => { /* the covering card is enough */ });
   if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => { /* already left */ });
-  $("chartFull").focus({ preventScroll: true });
+  knob.focus({ preventScroll: true });
 }
 // On a low screen (a phone held sideways) the legend is folded away in full screen; elsewhere the button is not shown.
 function foldLegend(fold) { $("chartCard").classList.toggle("legend-open", !fold); $("legendOpen").setAttribute("aria-expanded", String(!fold)); }
@@ -11195,7 +11446,7 @@ function openCoinStream(job) { // best effort: without it the price is asked for
   const { source, coin, frame } = coinLook;
   if (job.stream || coinClient.blocked(source)) return;
   job.stream = Coin.createStream({ source, coin, frame, open: url => new window.WebSocket(url), now: () => Date.now(), later: (f, ms) => setTimeout(f, ms), cancel: clearTimeout,
-    onCandles: list => { if (job === coinJob && takeCoin(job, list, true).changed) { showCoinHead(); drawCoin(); } },
+    onCandles: list => { if (job === coinJob && takeCoin(job, list, true).changed) { showCoinHead(); drawCoin(); showCoinSetup(); showCoinStop(); } },
     onChange: status => { if (job === coinJob) { job.data.stream = status; showCoinWhen(); } } });
   job.stream.start();
 }
@@ -11216,13 +11467,16 @@ $("coinType").replaceChildren(...Object.entries(TYPE_NAMES).map(([k, name]) => e
 $("coinType").addEventListener("change", e => { coinLook = Coin.cleanView({ ...coinLook, type: e.target.value }); keepCoin("view", coinLook); showCoin(); });
 for (const b of $("coinAsk").querySelectorAll("[data-agree]")) b.addEventListener("click", () => { coinYes = true; keepCoin("consent", { ok: true }); chooseCoin({ source: b.dataset.agree }); $("coinTop").focus({ preventScroll: true }); });
 $("coinNo").addEventListener("click", () => go("home"));
-$("coinForget").addEventListener("click", () => { stopCoin(); coinYes = false; COIN = null; dropCoin("consent"); showCoin(); window.scrollTo(0, 0); toast("Loading stopped", ["No exchange is contacted until you agree again."]); });
+$("coinForget").addEventListener("click", () => { stopCoin(); dropCoinNews(); coinYes = false; COIN = null; dropCoin("consent"); showCoin(); window.scrollTo(0, 0); toast("Loading stopped", ["No exchange is contacted until you agree again."]); });
 
+const COIN_LAYERS = [["areas", "Support / resistance", "none"], ["blocks", "Order blocks", "accent"], ["fvg", "FVG", "wait"], ["heat", "Volume by price", "ch-heat"], ["split", "Candle split"], ["stop", "Stop line", "avoid"], ["drawn", "Drawings"]];
 const COIN_STUDIES = [["volume", "Volume"], ["taker", "Taker delta"], ["cvd", "CVD"], ["sma20", "SMA 20", "sma20"], ["sma50", "SMA 50", "sma50"], ["sma200", "SMA 200", "sma200"], ["ema9", "EMA 9", "ema9"], ["ema21", "EMA 21", "ema21"],
   ["bb", "Bollinger 20, 2"], ["vwap", "VWAP (UTC day)", "vwap"], ["rsi", "RSI 14"], ["macd", "MACD"]];
-$("coinStudies").replaceChildren(...COIN_STUDIES.map(([id, name, color]) => {
-  const b = button(name, () => { coinLook.studies[id] = !coinLook.studies[id]; keepCoin("view", coinLook); showCoin(); }, "btn");
-  if (color) { const s = el("i", { className: "swatch" }); s.style.setProperty("--c", "var(--" + color + ")"); b.prepend(s); }
+const coinEyes = () => [...$("coinLayers").children, ...$("coinStudies").children];
+function switchCoin(id, on = !coinLook.studies[id]) { coinLook.studies[id] = on; keepCoin("view", coinLook); showCoin(); } // kept for each coin, on this device
+for (const [box, all] of [["coinLayers", COIN_LAYERS], ["coinStudies", COIN_STUDIES]]) $(box).replaceChildren(...all.map(([id, name, color]) => {
+  const b = button(name, () => switchCoin(id), "btn");
+  if (color) { const s = el("i", { className: box === "coinLayers" ? "block" : "swatch" }); s.style.setProperty("--c", "var(--" + color + ")"); b.prepend(s); }
   b.prepend(el("span", { className: "eye-icon" }, icon("eye-on"), icon("eye"))); // as in the legend of the stock chart
   b.dataset.coinStudy = id;
   return b;
@@ -11245,7 +11499,7 @@ const sayCoin = (id, text) => { if ($(id).textContent !== text) $(id).textConten
 function showCoin() {
   if (view !== "crypto") return;
   $("coinAsk").hidden = coinYes;
-  for (const id of ["coinCard", "coinChart", "coinLeave"]) $(id).hidden = !coinYes;
+  for (const id of ["coinCard", "coinChart", "coinSetup", "coinStop", "coinNews", "coinLeave"]) $(id).hidden = !coinYes;
   sayCoin("coinChecked", "Checked " + niceDate(Coin.CHECKED) + ".");
   $("coinOld").hidden = !Coin.textIsOld(Date.now());
   if (!coinYes) return;
@@ -11255,14 +11509,14 @@ function showCoin() {
   $("coinType").value = coinLook.type;
   $("coinHa").hidden = coinLook.type !== "ha";
   const noVwap = Coin.FRAMES[coinLook.frame].ms >= Coin.DAY, noTaker = coinLook.source !== "binance";
-  for (const b of $("coinStudies").children) {
-    const id = b.dataset.coinStudy, taker = id === "taker" || id === "cvd";
+  for (const b of coinEyes()) {
+    const id = b.dataset.coinStudy, taker = COIN_TAKER.includes(id);
     b.disabled = id === "vwap" && noVwap || taker && noTaker;
     b.setAttribute("aria-pressed", String(coinHas(id)));
-    if (taker) { b.setAttribute("aria-describedby", "coinTakerNote"); b.title = noTaker ? NO_TAKER : id === "cvd" ? "Running total of taker delta, 0 at the first candle on the screen" : "Taker delta of each completed candle, in coins"; }
+    if (taker) { b.setAttribute("aria-describedby", "coinTakerNote"); b.title = noTaker ? NO_TAKER : id === "split" ? "Volume of each completed candle in two parts, as reported. Not a tick footprint" : id === "cvd" ? "Running total of taker delta, 0 at the first candle on the screen" : "Taker delta of each completed candle, in coins"; }
   }
   $("coinTakerNote").hidden = !noTaker && !coinTaker();
-  sayCoin("coinTakerNote", noTaker ? "Taker delta and CVD are not available here: " + NO_TAKER + "." : TAKER_NOTE);
+  sayCoin("coinTakerNote", noTaker ? "Taker delta, CVD and the candle split are not available here: " + NO_TAKER + "." : TAKER_NOTE);
   $("coinStudies").querySelector("[data-coin-study=vwap]").title = noVwap ? "VWAP starts again every UTC day, so it needs 15m, 1h or 4h candles" : "Average price weighted by volume, from 05:30 IST each day, estimated from candles";
   const name = Coin.title(coinLook.source, coinLook.coin);
   sayCoin("coinPair", name);
@@ -11270,7 +11524,7 @@ function showCoin() {
   $("coinTop").setAttribute("aria-label", TYPE_NAMES[coinLook.type] + " chart, " + coinLook.frame + " candles, " + name + (coinLook.type === "ha" ? ", averaged prices, not real ones" : ""));
   sayCoin("coinTimes", "Daily candles run 05:30 to 05:30 IST (UTC day). 1h and 4h candles start at :30 IST. Crypto trades 24x7; weekends are normal, often thinner."
     + (coinLook.frame === "1W" ? " Weekly candles of " + coinInfo().name + " run " + Coin.weekWords(coinLook.source) + " (UTC days)." : ""));
-  showCoinHead(); showCoinFacts(); showCoinEmpty(); showCoinTools(); drawCoin();
+  showCoinHead(); showCoinFacts(); showCoinEmpty(); showCoinTools(); drawCoin(); showCoinSetup(); showCoinStop(); showCoinNews();
 }
 function showCoinHead() {
   const data = COIN, newest = data && data.candles[data.candles.length - 1], { quote } = coinInfo(), { coin, source } = coinLook;
@@ -11340,10 +11594,10 @@ function coinStudy(id, make) { // from completed candles only, kept until one of
   if (coinStudied.key !== s.key) { const cut = a => a.slice(0, s.done); coinStudied = { key: s.key, made: {}, cols: Object.fromEntries(Object.entries(s.cols).map(([k, a]) => [k, cut(a)])), times: cut(COIN.candles).map(c => c.t) }; }
   return coinStudied.made[id] = coinStudied.made[id] || make(coinStudied.cols, coinStudied.times);
 }
-const coinHas = id => coinLook.studies[id] && !(id === "vwap" && Coin.FRAMES[coinLook.frame].ms >= Coin.DAY) && !((id === "taker" || id === "cvd") && coinLook.source !== "binance");
+const coinHas = id => coinLook.studies[id] && !(id === "vwap" && Coin.FRAMES[coinLook.frame].ms >= Coin.DAY) && !(COIN_TAKER.includes(id) && coinLook.source !== "binance");
 // Taker delta is what Binance reports with each candle. It is described, never read as a sign of what comes next. Tests allow no other wording for its two sides than the fixed terms.
-const NO_TAKER = "Kraken candles do not carry this", TAKER_NOTE = "Taker delta, reported by Binance for this pair only. Who was in a hurry, not where the price goes.";
-const coinTaker = () => coinHas("taker") || coinHas("cvd");
+const COIN_TAKER = ["taker", "cvd", "split"], NO_TAKER = "Kraken candles do not carry this", TAKER_NOTE = "Taker delta, reported by Binance for this pair only. Who was in a hurry, not where the price goes.";
+const coinTaker = () => COIN_TAKER.some(coinHas);
 const coinDeltas = () => coinStudy("taker", c => c.v.map((v, i) => Coin.takerDelta(v, c.b[i]))), coinCvd = () => coinStudy("cvd", () => Coin.cvd(coinDeltas()));
 const coinAmount = v => missing(v) ? "no value" : coinSigned(v, " " + coinLook.coin), coinShare = (v, b) => { const s = Coin.takerShare(v, b); return s === null ? "no value" : coinNum(s) + "%"; };
 const coinShort = v => { const r = Math.round(v); return Math.abs(v) >= 100 ? (r < 0 ? "−" : "") + coinNum(Math.abs(r), 0) : Math.abs(v) < 0.005 ? "0" : coinSigned(v, "").replace("+", ""); }; // for the scale at the right
@@ -11366,11 +11620,12 @@ function drawCoin() {
     panes.unshift(pane);
   }
   if (coinHas("taker")) { const d = coinDeltas(); panes.unshift({ id: "taker", label: "Taker delta", bars: pad(d), zero: true, format: coinShort, value: i => missing(d[at(i)]) ? "no value" : paneAmount(d[at(i)]) + (narrow ? ", " : ", share ") + coinShare(s.cols.v[at(i)], s.cols.b[at(i)]) + ended(i) }); }
+  if (coinHas("split")) panes.unshift(coinSplitPane(s, at, ended, narrow));
   $("coinBox").style.setProperty("--panes", panes.length);
-  const drawn = placedCoinDrawings(s.dates), live = coinStateNow() === "LIVE";
-  coinChart.set({ id: COIN.id, dates: s.dates, series: s.cols, type: coinLook.type, forming: s.forming, volume: coinLook.studies.volume, close, averages, bands, panes,
-    marks: [...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, text: "Your level", short: "Yours", color: COLORS.accent, loose: true })), { name: "price", low: close, high: close, color: live ? COLORS.accent : COLORS.ink, dash: [3, 3] }],
-    drawings: drawn.map(d => ({ ...d, tagged: d.type === "level" })) });
+  const drawn = coinHas("drawn") ? placedCoinDrawings(s.dates) : [], line = coinStopLine(), live = coinStateNow() === "LIVE";
+  coinChart.set({ id: COIN.id, dates: s.dates, series: s.cols, type: coinLook.type, forming: s.forming, volume: coinLook.studies.volume, close, averages, bands, panes, heat: coinHas("heat") ? (first, last, low, high) => CoinPro.heat(s.cols, first, last, low, high) : null,
+    marks: [...coinZoneMarks(), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, text: "Your level", short: "Yours", color: COLORS.accent, loose: true })), { name: "price", low: close, high: close, color: live ? COLORS.accent : COLORS.ink, dash: [3, 3] }],
+    drawings: [...drawn.map(d => ({ ...d, tagged: d.type === "level" })), ...line.drawings] });
   if (coinShownFor !== COIN.id) { coinShownFor = COIN.id; coinChart.show(coinCount()); }
   showCoinRead(coinChart.cursor);
 }
@@ -11401,9 +11656,22 @@ new ResizeObserver(() => coinChart.resize()).observe($("coinBox"));
 
 // ---------- drawings: this device only, one list for each exchange, pair and timeframe ----------
 const COIN_TOOLS = { level: "Horizontal line: click a price.", trend: "Trend line: click two points, or drag.", ray: "Ray: click its start, then a point it passes through.",
-  fib: "Fibonacci: click where the move started, then where it ended.", measure: "Measure: click two points, or drag." };
-$("coinTools").replaceChildren(...Object.keys(COIN_TOOLS).map(id => { const b = button("", () => coinChart.setTool(coinChart.tool === id ? null : id), "btn square"); b.dataset.coinTool = id; setIcon(b, id, Draw.NAMES[id]); return b; }),
-  Object.assign(button("Delete", () => deleteCoinDrawing(coinChart.picked)), { id: "coinDelete", title: "Delete the selected drawing" }), Object.assign(button("Clear all", clearCoinDrawings), { id: "coinClear", title: "Clear all drawings of this exchange, pair and timeframe" }));
+  fib: "Fibonacci: click where the move started, then where it ended.", measure: "Measure: click two points, or drag.", stop: "Stop line: click the price. Drag the line later to move it." };
+let coinStopTool = false; // the level tool is placing the stop line, not a drawing
+const coinToolNow = () => coinChart.tool && coinStopTool ? "stop" : coinChart.tool;
+function useCoinTool(id) {
+  const same = coinToolNow() === id;
+  coinChart.setTool(null);
+  if (same) return;
+  coinStopTool = id === "stop";
+  if (!coinLook.studies[coinStopTool ? "stop" : "drawn"]) switchCoin(coinStopTool ? "stop" : "drawn", true); // what is being placed must be seen
+  coinChart.setTool(coinStopTool ? "level" : id);
+}
+const coinToolButton = (id, name, press, more = {}) => { const b = button("", press, ""); setIcon(b, more.icon || id, name); if (more.id) b.id = more.id; else b.dataset.coinTool = id; return b; };
+$("coinTools").replaceChildren(
+  el("div", { className: "group" }, ...Object.keys(COIN_TOOLS).filter(id => id !== "stop").map(id => coinToolButton(id, Draw.NAMES[id], () => useCoinTool(id)))),
+  el("div", { className: "group" }, coinToolButton("stop", "Stop line, on paper", () => useCoinTool("stop"), { icon: "risk" })),
+  el("div", { className: "group" }, coinToolButton("", "Delete the selected line or drawing", () => deleteCoinDrawing(coinChart.picked), { icon: "cross", id: "coinDelete" }), coinToolButton("", "Clear all drawings of this exchange, pair and timeframe", clearCoinDrawings, { icon: "trash", id: "coinClear" })));
 const coinItems = () => coinDrawn[coinId()] || [];
 function placedCoinDrawings(dates) { // a drawing that starts before the loaded candles would be bent, so it is left out; a level has no start
   const places = new Map(dates.map((d, i) => [d, i])), at = p => places.get(p.date + (p.time ? " " + p.time : ""));
@@ -11417,14 +11685,15 @@ function keepCoinDrawings(items, key = coinId()) {
 }
 function addCoinDrawing(shape) {
   if (!COIN || !COIN.candles.length) return;
+  if (coinStopTool) return setCoinStop({ price: Math.max(0.01, shape.a.price) });
   const item = Draw.readItem({ id: newId(), updated_at: Date.now(), type: shape.type, ...storedCoinPoints(shape) }), items = coinItems();
   if (!item) return;
   if (items.length >= Draw.MAX) return toast("No room for another drawing", ["At most " + Draw.MAX + " are kept here. Delete one first."]);
   keepCoinDrawings([...items, item]);
   coinChart.select(item.id);
 }
-function editCoinDrawing(id, shape) { const next = Draw.readItem({ ...shape, id, updated_at: Date.now(), ...storedCoinPoints(shape) }); if (next) keepCoinDrawings(coinItems().map(d => d.id === id ? next : d)); }
-function deleteCoinDrawing(id) { if (coinItems().some(d => d.id === id)) { coinChart.select(null); keepCoinDrawings(coinItems().filter(d => d.id !== id)); } }
+function editCoinDrawing(id, shape) { if (id === COIN_STOP) return setCoinStop({ price: Math.max(0.01, shape.a.price) }); const next = Draw.readItem({ ...shape, id, updated_at: Date.now(), ...storedCoinPoints(shape) }); if (next) keepCoinDrawings(coinItems().map(d => d.id === id ? next : d)); }
+function deleteCoinDrawing(id) { if (id === COIN_STOP) { coinChart.select(null); setCoinStop({ price: null }); } else if (coinItems().some(d => d.id === id)) { coinChart.select(null); keepCoinDrawings(coinItems().filter(d => d.id !== id)); } }
 function clearCoinDrawings() {
   const had = coinItems(), key = coinId();
   coinChart.select(null);
@@ -11432,9 +11701,9 @@ function clearCoinDrawings() {
   toast("Drawings cleared", [Coin.title(coinLook.source, coinLook.coin) + ", " + coinLook.frame + "."], ["Undo", () => keepCoinDrawings([...had, ...(coinDrawn[key] || [])], key)]);
 }
 function showCoinTools() {
-  const { tool, picked } = coinChart, items = coinItems();
+  const { picked } = coinChart, tool = coinToolNow(), items = coinItems();
   for (const b of $("coinTools").querySelectorAll("[data-coin-tool]")) b.setAttribute("aria-pressed", String(b.dataset.coinTool === tool));
-  $("coinDelete").disabled = !items.some(d => d.id === picked);
+  $("coinDelete").disabled = picked !== COIN_STOP && !items.some(d => d.id === picked);
   $("coinClear").disabled = !items.length;
   $("coinHint").hidden = !tool;
   sayCoin("coinHint", tool ? COIN_TOOLS[tool] + " Esc cancels. With the keyboard: Shift and arrows move, Enter places a point." : "");
@@ -11450,6 +11719,139 @@ $("coinTop").addEventListener("keydown", e => {
   act();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && view === "crypto") { if (coinChart.tool) coinChart.setTool(null); else coinChart.select(null); } });
+
+// The Crypto page, second part: zones on the chart, candle split, checklist, stop line on paper, news, full screen. Maths in ui_coinpro.js.
+// Joined after ui_crypto.js into the same script. Zones, checklist and stop line change nothing but this page; there is no order anywhere.
+const coinMade = () => COIN.candles.slice(0, coinSeries().done); // the completed candles
+const coinAtr = () => coinStudy("atr", () => Logic.atrSeries(coinMade())), coinAreas = () => coinStudy("areas", () => CoinPro.areas(coinMade(), coinAtr().at(-1)));
+const coinBlocks = () => coinStudy("blocks", () => CoinPro.blocks(coinMade(), coinAtr())), coinGaps = () => coinStudy("fvg", () => CoinPro.gaps(coinMade(), coinAtr()));
+const coinRange = z => coinNum(z.low) + " to " + coinNum(z.high);
+
+// ---------- zones on the chart ----------
+function coinZoneMarks() {
+  if (!coinSeries().done) return [];
+  const close = COIN.candles[coinSeries().done - 1].c, each = window.innerWidth < 600 ? 1 : 2, out = [], C = COLORS.chart;
+  const zone = (name, z, text, short, color, fill) => out.push({ name, low: z.low, high: z.high, start: z.i, text, short, color, fill, edge: true, loose: true });
+  if (coinHas("areas")) for (const [id, name] of [["support", "Support"], ["resistance", "Resistance"]]) { const z = coinAreas()[id]; if (z) zone("area", z, name + " area, turned " + z.touches + "x", name, COLORS.none, C.outside); }
+  if (coinHas("blocks")) for (const z of CoinPro.nearest(coinBlocks(), close, each)) zone("block", z, "Order block (est.)", "Block", COLORS.accent, C.shape);
+  if (coinHas("fvg")) for (const z of CoinPro.nearest(coinGaps(), close, each)) zone("fvg", z, "FVG, still open", "FVG", COLORS.wait, C.wait);
+  return out;
+}
+function coinSplitPane(s, at, ended, narrow) {
+  const list = coinStudy("split", c => c.v.map((v, i) => CoinPro.split(v, c.b[i])));
+  return { id: "split", label: narrow ? "Split, not ticks" : "Candle split, reported per candle, not a tick footprint", split: list, zero: true, format: v => coinShort(Math.abs(v)),
+    value: i => { const p = list[at(i)]; return p ? coinShort(p.up) + " / " + coinShort(p.down) + " " + coinLook.coin + ended(i) : "no value"; } };
+}
+
+// ---------- checklist ----------
+const COIN_WORDS = { true: ["yes", "Met"], false: ["no", "Not met"], null: ["unknown", "Unknown"] };
+function coinCheckText(c) {
+  const L = CoinPro.LIMITS, atr = v => coinNum(v, 1) + " ATR";
+  return {
+    trend: ["Trend: close above SMA 50, and SMA 50 above SMA 200", c.ok === null ? "Needs 200 completed candles." : "Close " + coinNum(c.close) + ", SMA 50 " + coinNum(c.sma50 || 0) + ", SMA 200 " + coinNum(c.sma200 || 0) + "."],
+    support: ["Near a support area: at most " + atr(L.near) + " above it", c.area ? "Area " + coinRange(c.area) + ". The close is " + (c.near ? atr(c.near) + " above it." : "inside it.") : "No support area below the price in the last " + CoinPro.LOOK + " candles."],
+    room: ["Room up to the resistance area: at least " + atr(L.room), c.area ? "Area " + coinRange(c.area) + ". It starts " + atr(c.room) + " above the close." : "No resistance area above the price in the last " + CoinPro.LOOK + " candles, so the room is not known."],
+    volume: ["Volume: at least " + coinNum(L.volume, 1) + " times the median", c.ratio === null ? "Needs " + (L.volumeOf + 1) + " completed candles." : coinNum(c.ratio) + " times the median of the " + L.volumeOf + " candles before (" + coinNum(c.usual, 0) + " " + coinLook.coin + ")."],
+    taker: ["Taker delta above zero", c.delta !== null ? coinAmount(c.delta) + " in the last completed candle, reported by Binance." : c.hasTaker ? "The last completed candle came without a usable value." : NO_TAKER + "."],
+    rsi: ["RSI 14 between " + L.rsi[0] + " and " + L.rsi[1], c.rsi === null ? "Needs more completed candles." : "RSI is " + coinNum(c.rsi, 1) + "."] }[c.id];
+}
+function coinChecks() {
+  if (!COIN || !COIN.candles.length || !coinSeries().done) return null;
+  return coinStudy("checks", cols => {
+    const end = a => a.length ? a[a.length - 1] : null, sma = n => { const v = end(coinStudy("sma" + n, COIN_LINES["sma" + n])); return missing(v) ? null : v / 100; }, { support, resistance } = coinAreas();
+    return CoinPro.checks({ close: end(cols.c) / 100, sma50: sma(50), sma200: sma(200), atr: end(coinAtr()), support, resistance, volumes: cols.v.slice(-CoinPro.LIMITS.volumeOf - 1), delta: end(coinDeltas()), rsi: end(coinRsi()), hasTaker: coinLook.source === "binance" });
+  });
+}
+let coinChecksShown = null;
+function showCoinSetup() {
+  const list = coinChecks(), s = list && coinSeries(), late = list && coinLate() > 0;
+  sayCoin("coinSetupState", !list ? "Unknown: no candles yet." : late ? "Unknown: the newest candles are missing." : CoinPro.worthWatching(list) ? "Zones worth watching, on paper" : "Not now");
+  if (list && list === coinChecksShown) return; // no other candle is completed since
+  coinChecksShown = list;
+  $("coinSetupRows").replaceChildren(...(list || []).map(c => { const [kind, word] = COIN_WORDS[c.ok], [name, text] = coinCheckText(c); const row = checkRow(kind, word, name, text); row.dataset.coinCheck = c.id; return row; }));
+  const area = list && list.find(c => c.id === "support").area;
+  sayCoin("coinSetupArea", !list ? "" : (area ? "Support area to watch: " + coinRange(area) + ". A " + coinLook.frame + " candle that closes below " + coinNum(area.low) + " ends this area. " : "") + "All six must be met; unknown counts as not met. Read from the " + coinLook.frame + " candle " + coinCandleName(s.done - 1) + ", " + Coin.title(coinLook.source, coinLook.coin) + ". Other timeframes can say something else.");
+}
+
+// ---------- stop line ----------
+const COIN_STOP = "stop-line", COIN_STOP_KEYS = Coin.SOURCES.flatMap(s => Coin.COINS.map(c => CoinPro.stopKey(s, c)));
+let coinStops = CoinPro.cleanStops(readCoin("stop"), COIN_STOP_KEYS);
+const coinStopNow = () => coinStops[CoinPro.stopKey(coinLook.source, coinLook.coin)] || { price: null, risk: null };
+const coinLast = () => COIN && COIN.candles.length ? COIN.candles[COIN.candles.length - 1].c : null;
+const coinAway = price => { const m = CoinPro.stop(coinLast(), price); return m ? (m.side === "below" ? "−" : "+") + coinNum(m.pct) + "%" : "0.00%"; };
+function setCoinStop(change) {
+  const key = CoinPro.stopKey(coinLook.source, coinLook.coin);
+  coinStops = CoinPro.cleanStops({ ...coinStops, [key]: { ...coinStopNow(), ...change } }, COIN_STOP_KEYS);
+  keepCoin("stop", coinStops);
+  $("coinStopBad").hidden = true;
+  drawCoin(); showCoinTools(); showCoinStop(true);
+}
+function coinStopLine() {
+  const { price } = coinStopNow();
+  if (price === null || !coinHas("stop")) return { marks: [], drawings: [] };
+  return { marks: [{ name: "stop", id: COIN_STOP, low: price, high: price, text: "Your stop line " + coinAway(price), short: "Stop " + coinAway(price), color: COLORS.avoid, loose: true }],
+    drawings: [{ id: COIN_STOP, type: "level", a: { i: 0, price }, tagged: true, color: COLORS.avoid, moveText: p => coinAway(p) + " from the last price" }] };
+}
+function showCoinStop(fill = false) {
+  const { price, risk } = coinStopNow(), { quote } = coinInfo(), { coin } = coinLook, last = coinLast(), m = price === null ? null : CoinPro.stop(last, price, risk), key = CoinPro.stopKey(coinLook.source, coin);
+  sayCoin("coinStopPriceLabel", "Stop price, " + quote); sayCoin("coinStopRiskLabel", "Paper risk, " + quote);
+  for (const [id, v] of [["coinStopPrice", price], ["coinStopRisk", risk]]) if (fill || $(id).dataset.of !== key) { $(id).value = v === null ? "" : String(v); $(id).dataset.of = key; } // while typing, a new price must not write into the box
+  $("coinStopRemove").disabled = price === null; $("coinStopPlace").disabled = last === null;
+  $("coinStopFacts").replaceChildren(...(m ? [stat("Distance from the last price", coinNum(m.pct) + "%", coinNum(m.gap) + " " + quote + ", the line is " + m.side + " the price"),
+    ...(m.size === null ? [] : [stat("Paper size for that risk", coinNum(m.size, 6) + " " + coin, "paper risk divided by the distance"), stat("Worth at the last price", coinNum(m.worth) + " " + quote, "paper only")])] : []));
+  sayCoin("coinStopNote", price === null ? "No line yet. Type a price, or press Place on the chart and click there." : last === null ? "The distance needs a price." : (m ? "" : "The line is exactly at the last price, so there is no distance. ")
+    + (coinHas("stop") ? "" : "The line is switched off on the chart. ") + (risk === null ? "Type an amount you would accept to lose on paper to see a size. " : "") + "Without fees. In a fast market the real loss can be larger than planned, because the price can jump over a line. Kept on this device only, for " + Coin.title(coinLook.source, coin) + ".");
+}
+for (const [id, field, name] of [["coinStopPrice", "price", "stop price"], ["coinStopRisk", "risk", "paper risk"]]) $(id).addEventListener("change", e => {
+  const text = e.target.value.trim(), v = CoinPro.readPrice(text);
+  if (text && v === null) { sayCoin("coinStopBad", "The " + name + " must be a number above zero, such as 48250.50. The old value stays."); $("coinStopBad").hidden = false; return; }
+  setCoinStop({ [field]: v });
+});
+$("coinStopPlace").addEventListener("click", () => { coinChart.setTool(null); useCoinTool("stop"); $("coinMain").scrollIntoView({ block: "center" }); });
+$("coinStopRemove").addEventListener("click", () => setCoinStop({ price: null }));
+
+// ---------- news: asked only by a press, never again by itself, nothing kept ----------
+let coinNews = null, coinNewsJob = null; // coinNews: { at, feeds }
+async function loadCoinNews() {
+  if (coinNewsJob || !coinYes) return;
+  const job = coinNewsJob = new AbortController();
+  showCoinNews();
+  const feeds = await Promise.all(CoinPro.FEEDS.map(f => CoinPro.askFeed(f, { fetch: (url, o) => window.fetch(url, o), now: () => Date.now(), signal: job.signal })));
+  if (coinNewsJob !== job) return;
+  coinNewsJob = null; coinNews = { at: Date.now(), feeds };
+  showCoinNews();
+}
+function dropCoinNews() { if (coinNewsJob) coinNewsJob.abort(); coinNewsJob = null; coinNews = null; }
+$("coinNewsLoad").addEventListener("click", loadCoinNews);
+const coinFeedWords = f => f.error === "http" ? f.name + " answered with error " + f.status + "." : f.error === "shape" ? "The reply of " + f.name + " was not a news feed." : f.name + " could not be read here. Its site does not allow other pages to read its feed, or there is no connection. Your browser does not say which.";
+let coinNewsShown;
+function showCoinNews() {
+  const state = coinNewsJob || coinNews;
+  $("coinNewsLoad").disabled = Boolean(coinNewsJob);
+  if (state === coinNewsShown) return;
+  coinNewsShown = state;
+  sayCoin("coinNewsLoad", coinNews ? "Load again" : "Load headlines");
+  if (coinNewsJob) return $("coinNewsList").replaceChildren(el("p", { className: "small" }, "Asking CoinDesk and Cointelegraph."));
+  if (!coinNews) return $("coinNewsList").replaceChildren();
+  const good = coinNews.feeds.filter(f => f.news), items = good.flatMap(f => f.news.items).sort((a, b) => b.t - a.t).slice(0, 20), sum = k => good.reduce((n, f) => n + f.news[k], 0);
+  const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text), left = [[sum("other"), "about something else"], [sum("pushy"), "with words that push to a deal"], [sum("damaged"), "without a usable title, time or link"]].filter(([n]) => n);
+  $("coinNewsList").replaceChildren(
+    ...coinNews.feeds.filter(f => f.error).map(f => { const n = warnNote(coinFeedWords(f) + " No headline is made up in its place. "); n.lastElementChild.append(link(f.home, "Open " + f.name)); return n; }),
+    ...(items.length ? [el("ul", { className: "news" }, ...items.map(n => el("li", {}, link(n.link, n.title), el("span", { className: "small muted" }, n.source + ", " + coinTime(n.t) + ", names " + n.coins.join(" and ")))))] : good.length ? [el("p", { className: "small" }, "No headline in the feed names BTC or ETH.")] : []),
+    el("p", { className: "small muted" }, "Asked at " + coinTime(coinNews.at) + "." + (left.length ? " Left out: " + left.map(([n, why]) => n + " " + why).join(", ") + "." : "")));
+}
+
+// ---------- full screen and the wheel, as on the stock chart ----------
+setIcon($("coinFull"), "expand", "Full screen");
+$("coinFull").addEventListener("click", () => setFull(!isFull()));
+$("coinChart").addEventListener("wheel", e => { // beside the chart it zooms where nothing else can scroll
+  if (e.defaultPrevented || !COIN || !COIN.candles.length) return;
+  const rail = $("coinTools"), own = rail.contains(e.target) ? rail.scrollHeight > rail.clientHeight || rail.scrollWidth > rail.clientWidth : !isFull() || e.target.closest("select, .coin-eyes");
+  if (!own) coinChart.wheel(e);
+}, { passive: false });
+const fitCoinRail = () => $("coinTools").setAttribute("aria-orientation", PHONE.matches ? "horizontal" : "vertical");
+PHONE.addEventListener("change", () => { fitCoinRail(); drawCoin(); });
+fitCoinRail();
 
 // Angel One login, on the Settings page. Everything typed here and the session it gives stay in the
 // memory of this tab. This file must never call save(), localStorage, sessionStorage or cookies.
