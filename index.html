@@ -489,7 +489,8 @@ footer { padding: var(--s2) var(--s4) var(--s5); text-align: center; color: var(
 .grid-table th button:hover, .grid-table th[aria-sort] button { color: var(--accent); }
 .grid-table th[aria-sort=ascending] button::after { content: " \25B4"; } .grid-table th[aria-sort=descending] button::after { content: " \25BE"; }
 .grid-table th:first-child, .grid-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); padding-right: var(--s3); }
-.wide-tabs { justify-self: start; max-width: 100%; } .facts-table th, .facts-table td { text-align: left; white-space: normal; min-width: 76px; }
+.wide-tabs { justify-self: start; max-width: 100%; } .oi-pair { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } #mOi { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); } #mOi > * { min-width: 0; } #mOi > .btn { justify-self: start; align-self: center; } #oiCard > * + * { margin-top: var(--s3); } #oiCard h3 { margin-bottom: var(--s1); }
+.facts-table th, .facts-table td { text-align: left; white-space: normal; min-width: 76px; }
 #scanTable tbody tr { cursor: pointer; } .grid-table tbody tr:hover td { background: var(--sunken); }
 .grid-table td.text, .grid-table th.text { text-align: left; }
 .line { display: block; width: 100%; height: 150px; margin-top: var(--s2); touch-action: pan-y; }
@@ -529,7 +530,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   .search { flex: 1; } #themeSwitch { margin-left: auto; }
   .toast { left: 12px; right: 12px; width: auto; bottom: calc(72px + env(safe-area-inset-bottom)); }
   footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  body[data-view=home] .brand span, body[data-view=search] .brand span, body[data-view=detail] .brand span, body[data-view=setup] .brand span, body[data-view=plan] .brand span { display: none; }
+  body[data-view=home] .brand span, body[data-view=morning] .brand span, body[data-view=search] .brand span, body[data-view=detail] .brand span, body[data-view=setup] .brand span, body[data-view=plan] .brand span { display: none; }
 }
 @media (min-width: 600px) and (max-width: 999px) {
   .levels { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s5); }
@@ -656,7 +657,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 <header class="bar" id="bar">
   <div class="bar-row">
     <div class="brand"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg><span>Paper Swing Terminal</span></div>
-    <div class="search" id="searchBox" data-in="home search scan market ruletest detail setup plan">
+    <div class="search" id="searchBox" data-in="home morning search scan market ruletest detail setup plan">
       <label class="sr" for="q">Search for a stock</label>
       <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
       <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="results"
@@ -687,13 +688,13 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 <main id="main">
   <noscript><p class="card">This page needs JavaScript.</p></noscript>
 
-  <div class="page-head" data-in="home search scan market ruletest watchlist alerts risk events settings">
+  <div class="page-head" data-in="home morning search scan market ruletest watchlist alerts risk events settings">
     <h1 id="pageTitle"></h1>
     <div class="group" id="levels" data-in="home scan market ruletest risk" role="group" aria-label="Level of detail">
       <button type="button" data-chart="simple">Simple</button>
       <button type="button" data-chart="advanced">Advanced</button>
     </div>
-    <div class="group" id="modes" data-in="home search scan market ruletest watchlist alerts risk events" role="group" aria-label="Data set">
+    <div class="group" id="modes" data-in="home morning search scan market ruletest watchlist alerts risk events" role="group" aria-label="Data set">
       <button type="button" data-mode="sample">Sample</button>
       <button type="button" data-mode="real">Old real data</button>
       <button type="button" data-mode="live">Live</button>
@@ -703,15 +704,38 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 
   <div class="notes">
     <div class="notice red" id="liveError" role="alert" hidden></div>
-    <p class="notice amber" id="rawNote" data-in="home search scan market detail setup plan watchlist alerts" data-quiet="true"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span><strong>Raw prices.</strong> Angel One does not adjust past prices for splits or bonuses. One of them looks like a crash and spoils averages, zones and levels. Check the company's announcements first.</span></p>
-    <p class="notice" id="tokenNote" role="status" data-in="home search scan market ruletest detail setup plan watchlist alerts risk" data-quiet="true"></p>
+    <p class="notice amber" id="rawNote" data-in="home morning search scan market detail setup plan watchlist alerts" data-quiet="true"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span><strong>Raw prices.</strong> Angel One does not adjust past prices for splits or bonuses. One of them looks like a crash and spoils averages, zones and levels. Check the company's announcements first.</span></p>
+    <p class="notice" id="tokenNote" role="status" data-in="home morning search scan market ruletest detail setup plan watchlist alerts risk" data-quiet="true"></p>
     <p class="notice" id="copyNote" role="status" data-in="detail setup plan" data-quiet="true"></p>
-    <p class="notice" id="fresh" role="status" data-in="home search scan market setup plan watchlist alerts risk"></p>
+    <p class="notice" id="fresh" role="status" data-in="home morning search scan market setup plan watchlist alerts risk"></p>
     <p class="notice" id="regime" data-in="home scan setup"></p>
     <p class="notice amber" id="unknown" role="status" hidden></p>
   </div>
 
   <section class="card" data-in="search"><h2>All stocks in this data</h2><div id="searchHome"></div></section>
+
+  <div class="group wide-tabs" id="homeTabs" data-in="home morning" role="group" aria-label="Home pages">
+    <button type="button" data-home="home">Overview</button>
+    <button type="button" data-home="morning">Morning</button>
+  </div>
+
+  <div class="stack" data-in="morning">
+    <section class="card"><h2>Before you look at charts</h2><p id="mNow"></p><p class="note" id="mQuote" hidden></p>
+      <p class="muted small">Separate facts, each with its own day. They are not added up, and none of them says what comes next. Edge: NOT PROVEN.</p></section>
+    <div class="pair even">
+      <section class="card"><h2>Nifty <span class="tag" data-kind></span></h2><p class="muted small" id="mRegimeNote"></p><div id="mRegime"></div></section>
+      <section class="card"><h2>Breadth of the stocks loaded here <span class="tag" data-kind></span></h2><p class="note" id="mBreadthNote"></p><div id="mBreadth"></div></section>
+    </div>
+    <div class="pair even">
+      <section class="card"><h2>Sector strength <span class="tag" data-kind></span></h2><p class="muted small" id="mSectorNote"></p><div id="mSectors"></div></section>
+      <section class="card"><h2>Momentum leaders <span class="tag" data-kind></span></h2><p class="muted small" id="mLeadersNote"></p><div id="mLeaders"></div></section>
+    </div>
+    <section class="card" id="oiCard"><h2>Options positioning - information only, not a buy/sell signal.</h2>
+      <p class="muted small">Open interest (OI) counts option contracts that are open. Every one has a buyer and a seller, so OI does not say who is right. What PCR and max pain mean is disputed. No zone, plan or alert on this page uses them.</p>
+      <div id="mOi"></div>
+      <button type="button" class="btn small-btn" id="oiAgain" hidden>Ask for OI again</button></section>
+    <section class="card"><h2>Not on this page</h2><p class="small">FII / DII figures, India VIX, pre-open prices, overseas markets and news. They are left out, not guessed.</p></section>
+  </div>
 
   <p class="notice amber" id="backupNote" data-in="home risk" data-quiet="true"></p>
   <section class="card" data-in="home" aria-labelledby="actionTitle"><h2 id="actionTitle">Needs action today</h2><div id="actionBox"></div></section>
@@ -2037,7 +2061,7 @@ const Logic = (() => {
       text: "The open data set (" + tag + ") has no prices for " + item.symbol + ", so no chart, zone or level is shown." };
 
   // ---------- URL ----------
-  const VIEWS = ["home", "search", "scan", "market", "ruletest", "detail", "setup", "plan", "watchlist", "alerts", "risk", "events", "settings"];
+  const VIEWS = ["home", "morning", "search", "scan", "market", "ruletest", "detail", "setup", "plan", "watchlist", "alerts", "risk", "events", "settings"];
   // Without mode=, a symbol or search found only in the old real data opens that data.
   // `preferred` is the mode to open when the address does not name one ("live" when connected).
   function parseParams(text, sets, preferred = "sample") {
@@ -4414,6 +4438,80 @@ const Pooled = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Pooled;
 
+// The Morning page's own maths: which day the numbers belong to, index options OI, and the list of the strongest loaded shares.
+// Pure. Tested in tests/test_morning.py. Everything here is a fact about positions or past prices. None of it is a signal, and
+// no zone, plan, alert or test reads it. A reply that is not clearly understood gives a reason, never a number.
+"use strict";
+const Morning = (() => {
+  const DAY = 86400000, IST = 5.5 * 3600000, OPEN = 9.25 * 3600000, CLOSE = 15 * 3600000 + 40 * 60000;
+  const TOP = 3, LEADERS = 8, MIN_STRIKES = 3, SAME = 0.01, PACE_OPEN = 300000, PACE_CLOSED = 1800000;
+  // Weekly expiries: Nifty. Bank Nifty is asked for by month. The Bank Nifty key and both keywords were never tried with a real token.
+  const INDICES = [{ id: "nifty", name: "Nifty 50", key: "NSE_INDEX|Nifty 50", expiry: "current_week" }, { id: "bank", name: "Bank Nifty", key: "NSE_INDEX|Nifty Bank", expiry: "current_month" }];
+  const isoDay = ms => new Date(ms).toISOString().slice(0, 10), missing = v => v === null || v === undefined || Number.isNaN(v);
+
+  // ---------- which day ----------
+  const isSession = (iso, cal) => { const d = new Date(iso + "T00:00:00Z").getUTCDay(); return d > 0 && d < 6 && !cal.holidays.includes(iso); };
+  function previousSession(iso, cal) { let t = Date.parse(iso + "T00:00:00Z"); do t -= DAY; while (!isSession(isoDay(t), cal)); return isoDay(t); }
+  // state: pre (a trading day before 9:15), open, after (a trading day after the close), closed (no trading day).
+  // day: the newest session that has begun, so the only one there can be open interest for. known: false after the holiday list ends.
+  function moment(nowMs, cal) {
+    const today = isoDay(nowMs + IST), time = (nowMs + IST) % DAY, session = isSession(today, cal);
+    const state = !session ? "closed" : time < OPEN ? "pre" : time < CLOSE ? "open" : "after";
+    return { state, today, day: state === "pre" || state === "closed" ? previousSession(today, cal) : today, known: today <= cal.until };
+  }
+  const pace = state => state === "open" ? PACE_OPEN : PACE_CLOSED;
+
+  // ---------- open interest ----------
+  const number = v => typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && /^\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : null;
+  const day = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z")) ? v : null;
+  // data of GET /v2/market/oi: { total_puts, total_calls, expiry, call_put_oi_data_list: [{ strike_price, call_oi, put_oi }] }
+  // -> { rows, left, expiry, totals } or { problem: "empty" | "format" }. left: strikes without a readable call or put value; they are
+  // counted and left out, never read as 0. More than one in ten of them, a strike without a price, or one that comes twice: not usable.
+  function readOi(data) {
+    const list = data && typeof data === "object" ? data.call_put_oi_data_list : null, rows = [], seen = new Set();
+    if (!Array.isArray(list)) return { problem: "format" };
+    if (!list.length) return { problem: "empty" };
+    for (const r of list) {
+      const strike = r && typeof r === "object" ? number(r.strike_price) : null;
+      if (!(strike > 0) || seen.has(strike)) return { problem: "format" };
+      seen.add(strike);
+      const call = number(r.call_oi), put = number(r.put_oi);
+      if (call !== null && put !== null && call >= 0 && put >= 0) rows.push({ strike, call, put });
+    }
+    if (list.length - rows.length > list.length / 10) return { problem: "format" };
+    if (!rows.some(r => r.call || r.put)) return { problem: "empty" };
+    const calls = number(data.total_calls), puts = number(data.total_puts);
+    return { rows: rows.sort((a, b) => a.strike - b.strike), left: list.length - rows.length, expiry: day(data.expiry), totals: calls === null || puts === null ? null : { calls, puts } };
+  }
+  // The strike at which all option buyers together would be paid least at expiry, counted from the open interest alone.
+  // -> { low, high }: both the same, or the ends of the range of strikes with the same smallest sum. null: too few strikes, or one side is empty.
+  function maxPain(rows) {
+    if (rows.length < MIN_STRIKES || !rows.some(r => r.call) || !rows.some(r => r.put)) return null;
+    const paid = rows.map(k => rows.reduce((sum, r) => sum + r.call * Math.max(0, k.strike - r.strike) + r.put * Math.max(0, r.strike - k.strike), 0));
+    const least = Math.min(...paid), at = rows.filter((_, i) => paid[i] === least).map(r => r.strike);
+    return { low: at[0], high: at[at.length - 1] };
+  }
+  // agree: do Upstox's own totals fit the sum of the strikes (within 1%)? null: it gave none.
+  function summary({ rows, left, expiry, totals }) {
+    const calls = rows.reduce((s, r) => s + r.call, 0), puts = rows.reduce((s, r) => s + r.put, 0), near = (a, b) => Math.abs(a - b) <= SAME * Math.max(a, b);
+    const top = (side, all) => rows.filter(r => r[side] > 0).sort((a, b) => b[side] - a[side] || a.strike - b.strike).slice(0, TOP).map(r => ({ strike: r.strike, oi: r[side], share: r[side] / all * 100 }));
+    return { strikes: rows.length, low: rows[0].strike, high: rows[rows.length - 1].strike, left, expiry, calls, puts, pcr: calls ? puts / calls : null, agree: totals ? near(totals.calls, calls) && near(totals.puts, puts) : null,
+      pain: maxPain(rows), topCalls: top("call", calls), topPuts: top("put", puts) };
+  }
+  // The reply does not name its index. Strikes that do not reach around the index's own price belong to something else.
+  const fits = (s, price) => missing(price) || (s.low <= price && price <= s.high);
+
+  // ---------- momentum ----------
+  // rows: [{ symbol, date, ahead, high, volume, zone }]. Only shares whose data ends on the newest day and that are ahead (above 0);
+  // the largest first. It is an order by one measurement, not a rating.
+  function leaders(rows, limit = LEADERS) {
+    const date = rows.map(r => r.date).sort().pop() || null, today = rows.filter(r => r.date === date), known = today.filter(r => !missing(r.ahead)), found = known.filter(r => r.ahead > 0);
+    return { date, total: rows.length, known: known.length, ahead: found.length, rows: found.sort((a, b) => b.ahead - a.ahead || (a.symbol < b.symbol ? -1 : 1)).slice(0, limit) };
+  }
+  return { INDICES, TOP, moment, previousSession, pace, readOi, maxPain, summary, fits, leaders };
+})();
+if (typeof module !== "undefined") module.exports = Morning;
+
 // Drawing tools without a DOM: what is stored, and the geometry. Tested in tests/test_draw.py. ui_chart.js draws and
 // handles the pointer, ui_adv.js has the buttons and saves.
 // Stored:       { id, updated_at (ms), type, a: { date, time, price }, b, c, text }; time ("10:15") only if drawn on candles inside a day. Dates and rupees, so a drawing stays on its
@@ -5535,7 +5633,7 @@ if (typeof module !== "undefined") module.exports = ChartMath;
 "use strict";
 const Live = (() => {
   const CalcRef = typeof Calc !== "undefined" ? Calc : require("./ui_calc.js"), FramesRef = typeof Frames !== "undefined" ? Frames : require("./ui_frames.js");
-  const LogicRef = typeof Logic !== "undefined" ? Logic : require("./ui_logic.js");
+  const LogicRef = typeof Logic !== "undefined" ? Logic : require("./ui_logic.js"), MorningRef = typeof Morning !== "undefined" ? Morning : require("./ui_morning.js");
   const DIRECT = "https://api.upstox.com", HELPER = "http://127.0.0.1:8787";
   const DAY = 86400000, IST = 5.5 * 3600000, HOUR = 3600000;
   const FINAL = 16 * HOUR, OPEN = 9.25 * HOUR, CLOSE = 15 * HOUR + 40 * 60000; // closing auction ends 15:40
@@ -5732,6 +5830,13 @@ const Live = (() => {
     return last ? { promoter: { value: last.value, period: last.period } } : {};
   }
 
+  // Open interest of one index and expiry (rules in ui_morning.js). The reply names neither the index nor a time.
+  function parseOi(text) {
+    const got = MorningRef.readOi(readBody(text));
+    if (got.problem) throw new LiveError(got.problem, "No usable open interest");
+    return got;
+  }
+
   // ---------- requests ----------
   // route "direct": browser to Upstox with the token. "helper": to the local proxy, which has its own.
   function createClient({ fetch, now, route, token, wait = ms => new Promise(ok => setTimeout(ok, ms)) }) {
@@ -5819,6 +5924,8 @@ const Live = (() => {
         if (failed.length === 2) throw failed[0];
         return out;
       },
+      // index: { key, expiry: a keyword such as current_week }. day: YYYY-MM-DD. Information only, never for zones.
+      async marketOi(index, day) { return parseOi(await send("/v2/market/oi?instrument_key=" + id(index) + "&expiry=" + index.expiry + "&date=" + day)); },
       async dayCandle(item) { return parseCandles(await send("/v3/historical-candle/intraday/" + id(item) + "/days/1")); },
     };
   }
@@ -5897,7 +6004,7 @@ const Live = (() => {
   }
 
   return { DIRECT, HELPER, NIFTY, STALE, POLL_STREAM, POLL_CLOSED, LiveError, explain, today, marketOpen, candleEpoch, completed, pollDelay, quoteState,
-    cleanToken, maskToken, validIsin, parseMaster, unpackUniverse, stepIn, catalog, parseCandles, readCandles, parseQuotes, parseNews, parseRatios, parseHoldings, createClient, loadCandles, loadBars, renewBars, loadStock, buildStock, marketFor, priceNote };
+    cleanToken, maskToken, validIsin, parseMaster, unpackUniverse, stepIn, catalog, parseCandles, readCandles, parseQuotes, parseNews, parseRatios, parseHoldings, parseOi, createClient, loadCandles, loadBars, renewBars, loadStock, buildStock, marketFor, priceNote };
 })();
 if (typeof module !== "undefined") module.exports = Live;
 
@@ -8157,6 +8264,7 @@ function showLists() {
   showAlerts();
   showScan();
   showMarket();
+  showMorning();
   showRuleTest();
   showEvents();
 }
@@ -8177,7 +8285,7 @@ function setMode(name) {
   showLists();
   showLiveBar();
 }
-const TITLES = { home: "Overview", search: "Find a stock", scan: "Scanner", market: "Market and breadth", ruletest: "Rule test", watchlist: "Watchlist", alerts: "Alerts", risk: "Risk and paper trades", events: "Event calendar", settings: "Settings" };
+const TITLES = { home: "Overview", morning: "Morning", search: "Find a stock", scan: "Scanner", market: "Market and breadth", ruletest: "Rule test", watchlist: "Watchlist", alerts: "Alerts", risk: "Risk and paper trades", events: "Event calendar", settings: "Settings" };
 const STOCK_VIEWS = ["detail", "setup", "plan"];
 function setView(name) {
   view = name;
@@ -8187,14 +8295,16 @@ function setView(name) {
   for (const node of document.querySelectorAll("[data-in]")) node.hidden = !node.dataset.in.split(" ").includes(name);
   $("duo").classList.toggle("detail", name === "detail");
   for (const b of $("nav").children) {
-    if (b.dataset.view === (STOCK_VIEWS.includes(name) ? "search" : WIDE.includes(name) ? "scan" : name)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    if (b.dataset.view === (STOCK_VIEWS.includes(name) ? "search" : WIDE.includes(name) ? "scan" : name === "morning" ? "home" : name)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
   closeResults();
   showStage();
   if (WIDE.includes(name) && !look.advanced) setChartMode("advanced");
   press($("wideTabs"), b => b.dataset.wide === name);
+  press($("homeTabs"), b => b.dataset.home === name);
   if (name === "detail" && stock) { showFrameRow(); startBars(); showIntraday(); if (isLive()) fillMinutes(); }
   if (name === "home") showHome();
+  if (name === "morning") { showMorning(); fillOi(); }
   if (name === "search") showSearchList();
   if (name === "watchlist") showWatch();
   if (name === "scan") showScan();
@@ -9066,7 +9176,7 @@ function keepCompany(symbol, part, value) { // value null removes the entry
   showTopSetups();
   showEvents();
   if (view === "risk") { showTrades(); if (part === "sector") showBrakes(); }
-  if (part === "sector") { showScan(); showMarket(); }
+  if (part === "sector") { showScan(); showMarket(); showMorning(); }
 }
 // target=_blank without access back to this page. Opened by the user's tap; the page itself fetches nothing here.
 function outLink(text, href) {
@@ -10029,51 +10139,61 @@ function showSweep() { // progress only: the page itself is built again when the
 // ---------- market and breadth ----------
 const shareText = s => s.known ? num(s.pct, 0) + "%" : "Unknown", ofKnown = s => s.known ? s.yes + " of " + counted(s.known, "stock") : "no stock has enough history";
 const aged = (text, old) => old ? text + ", old" : text;
+const loadedRows = () => ({ rows: tradable().map(x => wideRow(x, freshOf(x), answerOf(x))), who: { sample: "30 large companies chosen by hand, with made-up prices", real: "12 shares chosen by hand, mostly small companies", live: "your watchlist, alerts and trades only" }[mode] });
 function wideRows() { // -> { rows, who }: a finished live scan, else the stocks of the open data set
   const s = sweepNow();
   if (s && s.state === "done" && s.rows.length) return { rows: s.rows, who: "the " + num(s.wanted, 0) + " most traded EQ shares of the day of the scan" };
-  return { rows: tradable().map(x => wideRow(x, freshOf(x), answerOf(x))), who: { sample: "30 large companies chosen by hand, with made-up prices", real: "12 shares chosen by hand, mostly small companies", live: "your watchlist, alerts and trades only" }[mode] };
+  return loadedRows();
 }
 function showMarket() { // only while it can be seen: it reads every stock
   if (view !== "market") return;
   showSweep();
-  const { rows, who } = wideRows(), b = Market.breadth(rows), listedCount = isLive() ? LIVE.catalog.filter(i => i.series !== "INDEX").length : DATA.universe.count;
-  showNiftyFacts();
-  const kind = { sample: "SAMPLE, made-up prices", real: "OLD REAL DATA, not live", live: SET.tag }[mode], stale = b && !rows.some(r => r.fresh && r.date === b.date);
-  const cover = b ? [el("strong", {}, "Coverage: " + counted(b.counted, "stock") + (b.counted < b.total ? " of " + b.total + " loaded" : "")), " (" + who + "), close of " + niceDate(b.date) + ". Data: " + aged(kind, stale && mode === "sample") + (stale && isLive() ? ", not up to date" : "") + ". NSE lists " + num(listedCount, 0) + " shares, so this is not the breadth of the market."] : ["No stock is loaded yet."];
-  $("breadthCover").replaceChildren(...cover);
-  if (!b) { $("breadthBox").replaceChildren(); $("rotationBox").replaceChildren(); $("rotationNote").textContent = ""; }
-  else {
-    const m = b.moves;
-    $("breadthBox").replaceChildren(el("dl", { className: "stats" }, stat("Above the 50-day average", shareText(b.above50), ofKnown(b.above50)), stat("Above the 200-day average", shareText(b.above200), ofKnown(b.above200)),
-      stat("New 52-week highs", b.highs.known ? String(b.highs.yes) : "Unknown", ofKnown(b.highs)), stat("New 52-week lows", b.lows.known ? String(b.lows.yes) : "Unknown", ofKnown(b.lows)),
-      stat("Rose / fell that day", m.known ? m.up + " / " + m.down : "Unknown", m.known ? m.flat + " unchanged, " + counted(m.known, "stock") : "no two days to compare")),
-      ...(b.counted < b.total ? [warnNote(counted(b.total - b.counted, "stock") + " left out: the data ends on another day.")] : []), ...(b.counted < 100 ? [warnNote("Only " + counted(b.counted, "stock") + ". One stock more or less moves these numbers a lot.")] : []));
-    showRotation(rows, kind);
-  }
-  showFunnel(rows, listedCount, who);
+  const { rows, who } = wideRows(), b = Market.breadth(rows), n = niftyReading(), facts = makeTable(["Fact", "Reading", "How it is measured"], n.facts);
+  facts.classList.add("grid-table", "facts-table");
+  $("niftyCover").textContent = n.cover;
+  $("niftyFacts").replaceChildren(el("div", { className: "scroll" }, facts));
+  $("breadthCover").replaceChildren(...breadthCover(rows, b, who));
+  $("breadthBox").replaceChildren(...(b ? breadthNodes(b) : []));
+  const sectors = Market.sectors(rows);
+  $("rotationNote").textContent = b ? rotationText(sectors) : "";
+  $("rotationBox").replaceChildren(...(b ? rotationNodes(sectors) : []));
+  showFunnel(rows, listedNow(), who);
 }
-function showNiftyFacts() {
-  const n = SET.nifty && loaded(SET.nifty), r = n && Market.regime(n.daily, n.dates || SET.dates), box = $("niftyFacts"), table = facts => { const t = makeTable(["Fact", "Reading", "How it is measured"], facts); t.classList.add("grid-table", "facts-table"); return el("div", { className: "scroll" }, t); };
+// The parts below are shown here and on the Morning page (ui_brief.js).
+const listedNow = () => isLive() ? LIVE.catalog.filter(i => i.series !== "INDEX").length : DATA.universe.count;
+const pricesKind = () => ({ sample: "SAMPLE, made-up prices", real: "OLD REAL DATA, not live", live: SET.tag })[mode];
+function breadthCover(rows, b, who) {
+  const stale = b && !rows.some(r => r.fresh && r.date === b.date);
+  return b ? [el("strong", {}, "Coverage: " + counted(b.counted, "stock") + (b.counted < b.total ? " of " + b.total + " loaded" : "")), " (" + who + "), close of " + niceDate(b.date) + ". Data: " + aged(pricesKind(), stale && mode === "sample") + (stale && isLive() ? ", not up to date" : "") + ". NSE lists " + num(listedNow(), 0) + " shares, so this is not the breadth of the market."] : ["No stock is loaded yet."];
+}
+function breadthNodes(b) {
+  const m = b.moves;
+  return [el("dl", { className: "stats" }, stat("Above the 50-day average", shareText(b.above50), ofKnown(b.above50)), stat("Above the 200-day average", shareText(b.above200), ofKnown(b.above200)),
+    stat("New 52-week highs", b.highs.known ? String(b.highs.yes) : "Unknown", ofKnown(b.highs)), stat("New 52-week lows", b.lows.known ? String(b.lows.yes) : "Unknown", ofKnown(b.lows)),
+    stat("Rose / fell that day", m.known ? m.up + " / " + m.down : "Unknown", m.known ? m.flat + " unchanged, " + counted(m.known, "stock") : "no two days to compare")),
+  ...(b.counted < b.total ? [warnNote(counted(b.total - b.counted, "stock") + " left out: the data ends on another day.")] : []), ...(b.counted < 100 ? [warnNote("Only " + counted(b.counted, "stock") + ". One stock more or less moves these numbers a lot.")] : [])];
+}
+function niftyReading() { // -> { cover, facts: [[fact, reading, how it is measured]] }
+  const n = SET.nifty && loaded(SET.nifty), r = n && Market.regime(n.daily, n.dates || SET.dates);
   const vix = ["India VIX", "Unknown", "Not in this data. No free source is connected for it"], value = (v, text) => missing(v) ? "Unknown" : el("span", { className: tone(v) }, text || signed(v));
   if (!r) {
     const own = SET.regime, only = !missing(own.pct); // old real data: one typed Nifty fact, of its own date
-    $("niftyCover").textContent = only ? "There is no Nifty series in this data. One fact was noted by hand for " + niceDate(own.date) + ", which is not the day of the stock prices." : "Nifty's prices are not loaded, so nothing is known.";
-    return box.replaceChildren(table([["Close against the 50-day average", "Unknown", "Needs a Nifty series"], ["Close against the 200-day average", only ? value(own.pct) : "Unknown", only ? "Noted for " + niceDate(own.date) + ", not calculated here" : "Needs a Nifty series"], ["Slope of the 200-day average", "Unknown", "Needs a Nifty series"], ["Realised volatility", "Unknown", "Needs a Nifty series"], ["Distance from the 52-week high", "Unknown", "Needs a Nifty series"], vix]));
+    return { cover: only ? "There is no Nifty series in this data. One fact was noted by hand for " + niceDate(own.date) + ", which is not the day of the stock prices." : "Nifty's prices are not loaded, so nothing is known.",
+      facts: [["Close against the 50-day average", "Unknown", "Needs a Nifty series"], ["Close against the 200-day average", only ? value(own.pct) : "Unknown", only ? "Noted for " + niceDate(own.date) + ", not calculated here" : "Needs a Nifty series"], ["Slope of the 200-day average", "Unknown", "Needs a Nifty series"], ["Realised volatility", "Unknown", "Needs a Nifty series"], ["Distance from the 52-week high", "Unknown", "Needs a Nifty series"], vix] };
   }
-  $("niftyCover").textContent = "Nifty 50, " + { sample: "SAMPLE, made-up prices", live: SET.tag }[mode] + ", " + counted(r.sessions, "session") + " up to the close of " + niceDate(r.date) + (isOld(n) ? ". This is old, not today's market." : ".");
-  box.replaceChildren(table([["Close against the 50-day average", value(r.from50), "Close against the average of 50 closes"], ["Close against the 200-day average", value(r.from200), "The zone rule needs this above 0"],
-    ["Slope of the 200-day average", value(r.slope200), "Change of the average itself over " + Market.SLOPE + " sessions"], ["Realised volatility, " + Market.VOL + " sessions", missing(r.vol) ? "Unknown" : num(r.vol, 1) + "%", missing(r.volYear) ? "As a yearly rate" : "As a yearly rate. Over the past year: " + num(r.volYear, 1) + "%"],
-    ["Distance from the 52-week high", value(r.fromHigh), "Close against the highest price of 252 sessions"], vix]));
+  return { cover: "Nifty 50, " + { sample: "SAMPLE, made-up prices", live: SET.tag }[mode] + ", " + counted(r.sessions, "session") + " up to the close of " + niceDate(r.date) + (isOld(n) ? ". This is old, not today's market." : "."),
+    facts: [["Close against the 50-day average", value(r.from50), "Close against the average of 50 closes"], ["Close against the 200-day average", value(r.from200), "The zone rule needs this above 0"],
+      ["Slope of the 200-day average", value(r.slope200), "Change of the average itself over " + Market.SLOPE + " sessions"], ["Realised volatility, " + Market.VOL + " sessions", missing(r.vol) ? "Unknown" : num(r.vol, 1) + "%", missing(r.volYear) ? "As a yearly rate" : "As a yearly rate. Over the past year: " + num(r.volYear, 1) + "%"],
+      ["Distance from the 52-week high", value(r.fromHigh), "Close against the highest price of 252 sessions"], vix] };
 }
-function showRotation(rows, kind) {
-  const relative = Boolean(niftyCloses()), { table, unknown, date } = Market.sectors(rows), places = g => missing(g.change) ? "Unknown" : g.change > 0 ? "▲ " + g.change : g.change < 0 ? "▼ " + -g.change : "same";
-  $("rotationNote").textContent = kind + ", close of " + niceDate(date) + ". " + (relative ? "Middle value of each sector's stocks: return minus Nifty's, in points." : "This data has no Nifty series, so these are plain returns in %, not strength against Nifty.") + " Rank by 3 months; the change is against " + Market.BACK + " sessions earlier. " + Object.keys(DATA.sectors).length + " shares have a sector here, typed by hand.";
+const rotationText = ({ date }) => pricesKind() + ", close of " + niceDate(date) + ". " + (niftyCloses() ? "Middle value of each sector's stocks: return minus Nifty's, in points." : "This data has no Nifty series, so these are plain returns in %, not strength against Nifty.") + " Rank by 3 months; the change is against " + Market.BACK + " sessions earlier. " + Object.keys(DATA.sectors).length + " shares have a sector here, typed by hand.";
+function rotationNodes({ table, unknown }) {
+  const relative = Boolean(niftyCloses()), places = g => missing(g.change) ? "Unknown" : g.change > 0 ? "▲ " + g.change : g.change < 0 ? "▼ " + -g.change : "same";
   const cell = v => el("span", { className: tone(v) }, missing(v) ? "Unknown" : signed(v, relative ? "" : "%")), t = makeTable(["Sector", "Stocks", "Rank", "Change", "1 month", "3 months", "6 months"], table.map(g => [g.sector, g.count + (g.few ? " (few)" : ""), g.rank ? String(g.rank) : "Unknown", places(g), ...g.now.map(cell)]));
   t.classList.add("grid-table");
-  $("rotationBox").replaceChildren(...(table.length ? [el("div", { className: "scroll" }, t)] : [el("p", {}, "No sector is known for these stocks.")]),
+  return [...(table.length ? [el("div", { className: "scroll" }, t)] : [el("p", {}, "No sector is known for these stocks.")]),
     ...(unknown.length ? [el("p", { className: "small" }, el("strong", {}, "Sector not known: "), counted(unknown.length, "stock") + ", in no row above (" + unknown.slice(0, 12).join(", ") + (unknown.length > 12 ? " and " + (unknown.length - 12) + " more" : "") + ").")] : []),
-    el("p", { className: "muted small" }, "This describes the past. A sector that led for 3 months can fall next, and a sector with 1 or 2 stocks is only those stocks."));
+    el("p", { className: "muted small" }, "This describes the past. A sector that led for 3 months can fall next, and a sector with 1 or 2 stocks is only those stocks.")];
 }
 function showFunnel(rows, listedCount, who) {
   const f = Market.funnel(rows, { market: isLive() || mode === "sample" ? SET.regime : null, relative: Boolean(niftyCloses()) }), b = brakesNow(), week = Brakes.LIMITS.week;
@@ -10166,6 +10286,108 @@ $("poolRule").replaceChildren(...(() => { const p = Pooled.RULE.limits, T = Pool
   ["Stop", "The closer of " + p.stopAtrUnderStructure + " ATR under the structure and " + p.stopAtrUnderEntry + " ATR under the entry; over " + p.maxStopPct + "% no trade"], ["Target-reference", "Nearest selling zone, resistance or 52-week high, else 2x the risk (no prior resistance); at least " + p.minRewardRisk + "x the risk"],
   ["Entry and exit", "Next day's open inside the entry area. Out at the stop, the target or the close of session " + p.holdSessions + ". One trade at a time per stock"], ["Costs", num(p.slippagePctPerSide) + "% slippage per side and estimated delivery charges. Test size: " + rupees(T.capital, 0) + " with " + T.riskPct + "% risk"],
   ["Compared with", "Up to " + T.draws + " random liquid EQ shares per trade (seed " + T.seed + "), bought at the same next open with stop, target and entry area at the same distance in %"]].map(([k, v]) => el("li", {}, el("strong", {}, k + ": "), v)); })());
+
+// The Morning page (Home > Morning): facts the page already has, side by side, each with its own day, plus index options OI in Live
+// mode. The calculations are in ui_market.js, ui_study.js and ui_morning.js. No score, no advice, and nothing here changes a zone.
+for (const b of $("homeTabs").children) b.addEventListener("click", () => go(b.dataset.home));
+const dataKind = () => pricesKind() + (isLive() ? ", completed days" : "");
+
+function showMorning() { // only while it can be seen: it reads every stock
+  if (view !== "morning") return;
+  const { rows, who } = loadedRows(), r = niftyReading(), sectors = Market.sectors(rows), known = rows.filter(x => x.sector !== Market.UNKNOWN).length;
+  for (const tag of document.querySelectorAll("[data-kind]")) tag.textContent = { sample: "SAMPLE", real: "OLD DATA", live: "LIVE MODE, LAST CLOSE" }[mode];
+  $("mRegimeNote").textContent = r.cover;
+  $("mRegime").replaceChildren(el("dl", { className: "stats" }, ...r.facts.filter(f => f[1] !== "Unknown").map(([label, value, how]) => stat(label, value, how))),
+    el("p", { className: "small muted" }, "Not known here: " + r.facts.filter(f => f[1] === "Unknown").map(f => f[0]).join(", ") + "."));
+  $("mSectorNote").textContent = rows.length ? known + " of " + counted(rows.length, "loaded stock") + " (" + who + ") have a sector. " + rotationText(sectors) : "No stock is loaded yet.";
+  $("mSectors").replaceChildren(...(rows.length ? rotationNodes(sectors) : []));
+  const b = Market.breadth(rows);
+  $("mBreadthNote").replaceChildren(...breadthCover(rows, b, who));
+  $("mBreadth").replaceChildren(...(b ? breadthNodes(b) : []));
+  showLeaders();
+  showMorningNow();
+  showOi();
+}
+// What time it is for the reader. In Live mode it follows the clock (every second), so it writes only what changed.
+let morningFor = "";
+function morningNow() {
+  if (!isLive()) return [el("strong", {}, mode === "sample" ? "SAMPLE data. " : "OLD data. "), "Everything here is up to the close of " + niceDate(mode === "sample" ? SET.dates[SET.dates.length - 1] : SET.stocks[0].facts.date) + (mode === "sample" ? " and made up." : ".") + " Nothing on this page is today's market."];
+  const m = Morning.moment(Date.now(), CAL), time = clock(Date.now()).slice(0, 5) + " IST", until = "The daily facts below end with the close named in each box";
+  const words = { pre: ["Before the open, " + time + ". ", until + ". They are from an earlier session, not from today. There is no pre-open price here."], open: ["Market open, " + time + ". ", until + " and do not move during the day. Today counts from 16:00."],
+    after: ["Market closed, " + time + ". ", until + ". Today's candle is added after 16:00."], closed: ["No trading today, " + time + ". ", until + "."] }[m.state];
+  return [el("strong", {}, words[0]), words[1] + (m.known ? "" : " The holiday list in this page has ended, so today may be a holiday.")];
+}
+function showMorningNow() {
+  if (view !== "morning") return;
+  const parts = morningNow(), quote = quoteOf(SET.nifty), key = mode + parts.map(p => p.textContent || p).join("") + (quote ? quote.price + quoteWords(quote) : "");
+  if (key === morningFor) return;
+  morningFor = key;
+  $("mNow").replaceChildren(...parts);
+  $("mQuote").hidden = !quote;
+  if (quote) $("mQuote").replaceChildren(el("strong", {}, "Nifty 50: " + num(quote.price)), " (" + quoteWords(quote) + "). The facts below use the last close, not this price.");
+}
+function showLeaders() {
+  const relative = Boolean(niftyCloses()), stocks = tradable(), index = niftyCloses();
+  const r = Morning.leaders(stocks.map(s => { const x = Study.screenRow({ stock: s, answer: answerOf(s) }), dates = s.dates || SET.dates; return { stock: s, symbol: s.symbol, date: dates[dates.length - 1], ahead: Market.strength(s.daily.c, dates, index, 63), high: x.high, volume: x.volume, doubt: s.notes.length > 0 }; }));
+  $("mLeadersNote").textContent = !r.date ? "No stock is loaded yet." : dataKind() + ", close of " + niceDate(r.date) + ". " + r.ahead + " of " + counted(r.known, "stock") + (relative ? " did better than Nifty over 3 months" : " rose over 3 months") + (r.total > r.known ? "; " + (r.total - r.known) + " could not be measured for that day" : "") + "."
+    + (relative ? "" : " This data has no Nifty series, so this is the plain return, not strength against Nifty.") + (r.ahead > r.rows.length ? " The " + r.rows.length + " largest are shown." : "");
+  const known = (v, text) => missing(v) ? "Unknown" : text(v), t = makeTable(["Stock", "Zone", relative ? "3 months, minus Nifty" : "3 months", "From 52-week high", "Volume that day"], r.rows.map(x => { const a = answerOf(x.stock), old = isOld(x.stock);
+    return [el("span", {}, opener(x.stock), ...(x.doubt ? [" ", el("span", { className: "small muted" }, "(prices in doubt)")] : [])), a.zone === "nodata" && a.chartZone ? el("span", {}, "Then: ", pill(a.chartZone, old)) : pill(a.zone), el("span", { className: tone(x.ahead) }, signed(x.ahead, relative ? " points" : "%")), known(x.high, v => signed(v)), known(x.volume, v => num(v, 1) + "x normal")]; }));
+  t.classList.add("grid-table");
+  $("mLeaders").replaceChildren(...(r.rows.length ? [el("div", { className: "scroll" }, t)] : r.date ? [el("p", {}, "None now.")] : []),
+    el("p", { className: "muted small" }, "In the order of one past measurement. It is not a rating and not a list of what to take. The zone is the page's own label, unchanged; a share can be far up and still be on WAIT or AVOID."));
+}
+
+// ---------- options open interest: Live mode with Upstox only ----------
+const oiKept = new Map(); // "nifty" -> { client, day, at, asked, data, error, busy, retryAt }. In memory only
+const oiNow = id => { const e = oiKept.get(id); return e && e.client === client ? e : null; };
+const oiPossible = () => isLive() && Boolean(client) && Boolean(client.marketOi);
+async function fillOi() {
+  if (view !== "morning" || !oiPossible() || document.hidden) return;
+  await Promise.all(Morning.INDICES.map(async index => {
+    const now = Date.now(), m = Morning.moment(now, CAL), have = oiNow(index.id), mine = client;
+    if (have && (have.busy || now < have.retryAt || (!have.error && have.day === m.day && now - have.asked < Morning.pace(m.state)))) return;
+    const e = { client: mine, day: m.day, asked: now, at: 0, data: null, error: null, busy: true, retryAt: 0 }, same = have && have.data && have.day === m.day;
+    if (same) Object.assign(e, { data: have.data, at: have.at }); // the older reading of the same day stays until there is a newer one
+    oiKept.set(index.id, e);
+    showOi();
+    try { e.data = await mine.marketOi(index, m.day); e.at = Date.now(); }
+    catch (error) {
+      e.error = error instanceof Live.LiveError ? error : new Live.LiveError("format", "Unexpected error");
+      e.retryAt = Math.max(mine.pausedUntil, Date.now() + (["offline", "server", "rate", "helper"].includes(e.error.kind) ? 60000 : 600000));
+    }
+    e.busy = false;
+    if (oiKept.get(index.id) === e) showOi();
+  }));
+}
+function retryOi() { for (const e of oiKept.values()) { e.retryAt = 0; e.asked = 0; } fillOi(); }
+const oiReason = error => error.kind === "empty" ? ["Upstox gave no open interest for this index, expiry and day", "It may not be published yet. With the local helper, make sure it is the newest version."]
+  : error.kind === "format" ? ["Could not read the OI reply", "It was not in the expected form, so nothing from it is shown."] : Live.explain(error);
+function showOi() {
+  if (view !== "morning") return;
+  const box = $("mOi");
+  $("oiAgain").hidden = !oiPossible();
+  if (!oiPossible()) return box.replaceChildren(el("div", { className: "note" }, el("strong", {}, "Not available here. "), isLive() ? "Angel One is in use, and this page reads open interest from Upstox only." : "Open interest needs Live mode with your own Upstox token. The open data set (" + SET.tag + ") has none, and no numbers are made up."),
+    ...(isLive() || connected() ? [] : [button("Open Settings", () => go("settings"), "btn small-btn")]));
+  box.replaceChildren(...Morning.INDICES.map(oiBlock));
+}
+function oiBlock(index) {
+  const e = oiNow(index.id), m = Morning.moment(Date.now(), CAL), title = el("h3", {}, index.name + (index.expiry === "current_week" ? ", this week's expiry" : ", this month's expiry")), part = (...nodes) => el("section", { id: "oi-" + index.id }, title, ...nodes);
+  const why = e && e.error ? (() => { const [head, text] = oiReason(e.error); return el("p", { className: "note warn" }, el("strong", {}, head + ". "), text); })() : null;
+  if (!e || !e.data) return part(why || el("p", { className: "muted" }, "Loading open interest."));
+  const s = Morning.summary(e.data), price = index.id === "nifty" ? (quoteOf(SET.nifty) || {}).price ?? SET.regime.close : null;
+  if (!Morning.fits(s, price)) return part(el("p", { className: "note warn" }, el("strong", {}, "Not shown. "), "The strikes in the reply do not reach around Nifty's price, so they may belong to something else."));
+  const strike = v => num(v, Number.isInteger(v) ? 0 : 2), over = s.expiry && s.expiry < m.today;
+  const when = (e.day === m.today ? "Asked for today, " : "Asked for the last session, ") + niceDate(e.day) + (e.day === m.today ? "" : ", not today") + ", at " + clock(e.at) + ". The reply has no time of its own. Expiry: " + (s.expiry ? niceDate(s.expiry) : "not stated by Upstox") + ".";
+  const place = side => side.map((x, i) => [String(i + 1), strike(x.strike), compact(x.oi), num(x.share, 1) + "%"]), table = (name, side) => { const t = makeTable(["", "Strike", "OI", "Share"], place(side)); t.classList.add("grid-table"); return el("div", {}, el("p", { className: "small" }, el("strong", {}, name)), side.length ? el("div", { className: "scroll" }, t) : el("p", { className: "muted" }, "None.")); };
+  return part(el("p", { className: "small muted" }, when), ...(over ? [warnNote("This expiry is already over.")] : []), ...(why ? [why, el("p", { className: "small" }, "The older reading of the same day stays below.")] : []),
+    el("dl", { className: "stats" }, stat("Put-call ratio (PCR)", missing(s.pcr) ? "Unknown" : num(s.pcr), "Put OI / call OI, computed here"), stat("Max pain", !s.pain ? "Unknown" : strike(s.pain.low) + (s.pain.high > s.pain.low ? " to " + strike(s.pain.high) : ""), "Computed here from OI, estimate"),
+      stat("All call OI", compact(s.calls), counted(s.strikes, "strike")), stat("All put OI", compact(s.puts), strike(s.low) + " to " + strike(s.high))),
+    ...(s.agree === false ? [warnNote("Upstox's own totals differ from the sum of these strikes, so some strikes may be missing. PCR and max pain are then only for the strikes received.")] : []),
+    ...(s.left ? [warnNote(counted(s.left, "strike") + " without a readable value left out.")] : []),
+    el("div", { className: "oi-pair" }, table("Most call OI", s.topCalls), table("Most put OI", s.topPuts)));
+}
+$("oiAgain").addEventListener("click", retryOi);
 
 // Angel One login, on the Settings page. Everything typed here and the session it gives stay in the
 // memory of this tab. This file must never call save(), localStorage, sessionStorage or cookies.
@@ -10897,7 +11119,7 @@ function rebuildLive(symbol) {
   else if (stock) keepAlertForm(showAnswer);
   // Lists are left alone while something in them is being typed.
   const typing = document.activeElement && document.activeElement.closest("#watch, #planForm");
-  showLiveBar(); showFreshness(); showCopyNote(); showRegime(); showHome(); showTrades(); showSide(); showScan(); showMarket(); showRuleTest(); showRisk();
+  showLiveBar(); showFreshness(); showCopyNote(); showRegime(); showHome(); showTrades(); showSide(); showScan(); showMarket(); showMorning(); showRuleTest(); showRisk();
   if (!typing) { showWatch(); showSearchList(); }
   checkAlerts();
 }
@@ -11021,6 +11243,7 @@ async function pollOnce() {
     fillLive(); // new day, failed stocks and new watchlist entries
     fillMinutes();
     fillCompany();
+    fillOi();
   } catch (e) {
     if (mine !== session || turn !== pollTurn) return;
     LIVE.error = e instanceof Live.LiveError ? e : new Live.LiveError("format", "Unexpected error");
@@ -11035,6 +11258,7 @@ async function pollOnce() {
 }
 let heldBefore = ""; // stocks whose buy zone the live price has taken away
 function showQuotes() {
+  showMorningNow();
   for (const node of document.querySelectorAll("[data-price]")) {
     const q = LIVE.quotes[node.dataset.price];
     if (q) { node.textContent = rupees(q.price); showTick(node, node.dataset.price, q); }
@@ -11305,7 +11529,7 @@ document.addEventListener("visibilitychange", () => {
   startBars();
   poll();
 });
-setInterval(() => { if (isLive() && !document.hidden) { showLiveBar(); fillBars(); if (stock) $("priceDate").textContent = quoteOf(stock.symbol) ? quoteWords(quoteOf(stock.symbol)) : $("priceDate").textContent; } }, 1000);
+setInterval(() => { if (isLive() && !document.hidden) { showLiveBar(); fillBars(); showMorningNow(); if (stock) $("priceDate").textContent = quoteOf(stock.symbol) ? quoteWords(quoteOf(stock.symbol)) : $("priceDate").textContent; } }, 1000);
 {
   client = link ? newClient(link) : null;
   const { live, ...embedded } = DATA.sets, sets = connected() ? { ...embedded, live: { stocks: LIVE.catalog } } : embedded;
