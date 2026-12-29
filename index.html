@@ -113,7 +113,7 @@ code { font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
 .skip { position: fixed; z-index: 40; left: 8px; top: -60px; background: var(--ink); color: var(--surface); padding: 8px 12px; border-radius: var(--r); }
 #themeSwitch { flex: none; margin-left: calc(-1 * var(--s2)); }
 ::placeholder { color: var(--empty); opacity: 1; } /* the browser's own grey is too weak in dark, and a little on a grey box in light */
-:root[data-theme=dark] #themeSwitch .icon:first-child, :root:not([data-theme=dark]) #themeSwitch .icon:last-child { display: none; } /* shows what a press gives */
+:root[data-theme=dark] .theme-switch .icon:first-child, :root:not([data-theme=dark]) .theme-switch .icon:last-child { display: none; } /* shows what a press gives */
 .skip:focus { top: 8px; }
 
 /* ---------- buttons ---------- */
@@ -281,22 +281,34 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .tools { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s2) 0; }
 .tools .btn, .tools .group button { font-size: var(--t-sm); }
 .type-pick select { width: auto; min-height: var(--control); padding: 0 8px; font-size: var(--t-sm); }
-#legendOpen { display: none; }
+#legendOpen, .chart-card:not(.full) #chartTheme { display: none; }
 .ha-note { position: absolute; left: 6px; top: 4px; margin: 0; padding: 0 6px; border-radius: var(--r); background: var(--wait-wash); color: var(--wait); font-size: var(--t-xs); font-weight: 600; line-height: 18px; white-space: nowrap; pointer-events: none; }
+/* What is drawn and its values, in one slim row where there is room. */
+.chart-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
 .readout { min-height: 20px; font-size: var(--t-sm); line-height: 20px; }
 .readout div { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .readout span { color: var(--muted); } .readout strong { color: var(--ink); font-weight: 500; } .readout strong.gain { color: var(--buy); } .readout strong.loss { color: var(--avoid); }
 .swatch { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
-.chart-legend { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin: 2px -6px 0; font-size: var(--t-sm); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin: 0 -6px; font-size: var(--t-sm); }
 .legend-item { display: inline-flex; align-items: center; max-width: 100%; }
 .legend-item strong { font-weight: 500; } .legend-item strong:not(:empty) { margin-left: 2px; }
-.eye { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; min-height: 36px; padding: 0 6px; border: 0; border-radius: var(--r); background: none; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.eye { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; min-height: 30px; padding: 0 6px; border: 0; border-radius: var(--r); background: none; color: var(--ink); cursor: pointer; white-space: nowrap; }
 @media (hover: hover) { .eye:hover { background: var(--none-wash); } }
 .eye:focus-visible { outline-offset: -2px; }
 .eye .swatch { margin: 0; height: 3px; } .eye-icon { display: inline-flex; color: var(--muted); }
 .eye[aria-pressed=true] .icon:last-child, .eye[aria-pressed=false] .icon:first-child { display: none; }
 .legend-item.off .eye { color: var(--dim); } .legend-item.off .eye > span:last-child { text-decoration: line-through; } .legend-item.off .swatch { opacity: .35; }
-.chart-box { --base: clamp(360px, calc(100vh - 330px), 620px); position: relative; height: calc(var(--chart-h, var(--base)) + var(--panes, 0) * 84px); margin: var(--s1) calc(-1 * var(--s4)) 0 calc(-1 * var(--s4)); border-top: 1px solid var(--line); overflow: hidden; }
+.chart-box { --base: clamp(390px, calc(100vh - 310px), 680px); position: relative; height: calc(var(--chart-h, var(--base)) + var(--panes, 0) * 84px); overflow: hidden; }
+/* Drawing tools in a strip at the left. It takes its place from the width, never from the height, and never makes the chart taller. */
+.chart-main { --rail: 37px; position: relative; margin: var(--s1) calc(-1 * var(--s4)) 0; border-top: 1px solid var(--line); }
+.chart-main.two { --rail: 69px; }
+.advanced .chart-box { margin-left: var(--rail); }
+.draw-rail { position: absolute; inset: 0 auto 0 0; width: var(--rail); overflow: hidden auto; scrollbar-width: none; padding: 2px; border-right: 1px solid var(--line); background: var(--surface); }
+.draw-rail::-webkit-scrollbar { display: none; }
+.draw-rail .group { display: grid; grid-template-columns: 1fr; border: 0; border-radius: 0; background: none; }
+.two .draw-rail .group { grid-template-columns: 1fr 1fr; }
+.draw-rail .group + .group { margin-top: 2px; padding-top: 2px; border-top: 1px solid var(--line); }
+.draw-rail .group button { min-width: 0; min-height: 28px; padding: 0; border: 0; border-radius: var(--r); }
 .chart-box canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 #chartTop { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #chartTop.dragging { cursor: grabbing; }
@@ -307,7 +319,6 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 #chartTop.over { cursor: pointer; }
 .price-axis { position: absolute; top: 0; right: 0; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .auto-scale { position: absolute; right: 0; bottom: 0; padding: 0; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-wash); color: var(--accent); font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
-#drawTools { flex-wrap: wrap; }
 /* Hint and row never move the chart: the next click must land where it was aimed. */
 .draw-hint { position: absolute; left: 8px; right: 70px; bottom: 32px; margin: 0; padding: 4px 8px; width: fit-content; border: 1px solid var(--line); border-radius: var(--r); background: var(--hint); font-size: var(--t-sm); pointer-events: none; }
 .draw-box { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-top: var(--s2); }
@@ -326,9 +337,15 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .chart-card.closed .chart-head { padding-bottom: 10px; }
 .chart-card.full { position: fixed; inset: 0; z-index: 30; border: 0; border-radius: 0; display: flex; flex-direction: column; background: var(--surface); padding-bottom: env(safe-area-inset-bottom); }
 .chart-card.full .chart-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
-.chart-card.full .chart-box { flex: 1; height: auto; min-height: 0; }
+.chart-card.full .chart-main { flex: 1; min-height: 0; display: flex; }
+.chart-card.full .chart-box { flex: 1; height: auto; min-width: 0; min-height: 0; }
 .chart-card.full .grip, .chart-card.full .chart-foot, .chart-card.full #sizes, .chart-card.full #chartFold { display: none; }
 .chart-card.full #chartTop { touch-action: none; }
+@media (min-width: 600px) { /* no title: its row goes to the chart, its buttons stand beside the tools */
+  .chart-card.full .chart-head { position: absolute; z-index: 2; top: env(safe-area-inset-top); right: env(safe-area-inset-right); gap: 4px; padding: 8px var(--s2); }
+  .chart-card.full .chart-head h2 { display: none; }
+  .chart-card.full .tool-rows { margin-right: calc(2 * var(--control) + 12px); }
+}
 body.locked { overflow: hidden; }
 .only-narrow { display: none; }
 
@@ -515,9 +532,14 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   .strip { font-size: var(--t-xs); padding: 4px var(--s2); }
   .btn:not(.square):not(.small-btn) { min-height: 44px; }
   .chart-head { padding: 8px var(--s2) 0 var(--s3); } .chart-body { padding: 0 var(--s3) var(--s2); }
-  .chart-box { margin: var(--s1) calc(-1 * var(--s3)) 0; --base: 360px; height: calc(var(--base) + var(--panes, 0) * 84px); }
+  .chart-main { --rail: 0px; display: flex; flex-direction: column; margin: var(--s1) calc(-1 * var(--s3)) 0; }
+  .chart-box { flex: none; --base: 360px; height: calc(var(--base) + var(--panes, 0) * 84px); }
   .chart-box[data-size=S] { --base: 260px; } .chart-box[data-size=L] { --base: min(520px, 72vh); }
   .grip { display: none; }
+  .chart-info { display: block; }
+  .chart-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s3)); padding: 0 6px; } .chart-legend::-webkit-scrollbar { display: none; } .legend-item { flex: none; max-width: none; }
+  .draw-rail { position: static; order: 2; flex: none; display: flex; width: auto; overflow: auto hidden; padding: 2px var(--s2); border: 0; border-top: 1px solid var(--line); }
+  .draw-rail .group { display: flex; flex: none; } .draw-rail .group + .group { margin: 0 0 0 4px; padding: 0 0 0 4px; border-top: 0; border-left: 1px solid var(--line); }
   .only-narrow { display: inline-flex; }
   .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s3)); padding: var(--s2) var(--s3); }
   .tools::-webkit-scrollbar { display: none; } .tools > * { flex: none; }
@@ -533,27 +555,27 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 /* Fingers: 44 px or more, on every narrow page and on any touch screen, such as a phone held sideways. */
 @media (max-width: 599px), (pointer: coarse) {
   :root { --control: 44px; }
-  .group button { min-height: 44px; min-width: 44px; } .eye { min-height: 44px; min-width: 44px; }
+  .group button { min-height: 44px; min-width: 44px; } .draw-rail .group button { min-height: 44px; min-width: 44px; } .eye { min-height: 44px; min-width: 44px; }
+  .chart-main { --rail: 49px; }
   .tick { min-height: 44px; } .tick input { width: 20px !important; height: 20px; }
   .link { min-height: 44px; } p .link, .note .link { min-height: 0; padding: 12px 0; margin: -12px 0; } /* inside a sentence the lines stay together */ .item { align-items: center; padding: 4px 0; } .row .top { min-height: 44px; } .top-setup { padding-top: 4px; }
   .more > summary, .groups > details > summary { min-height: 44px; }
   .sync { position: relative; min-height: 32px; } .sync::after { content: ""; position: absolute; inset: -6px 0; } /* 44 px to touch, less to see */
   .grid-table th button { min-height: 44px; min-width: 44px; } .auto-scale::after { content: ""; position: absolute; inset: -12px -4px; }
 }
+@media (max-width: 599px) { .chart-main { --rail: 0px; } }
 /* Full screen on a low screen, such as a phone held sideways: one tool row that scrolls, no title, the legend behind a button. */
 @media (max-height: 499px) {
-  .chart-card.full .chart-head { position: absolute; z-index: 2; top: env(safe-area-inset-top); right: env(safe-area-inset-right); padding: 4px; background: var(--surface); }
-  .chart-card.full .chart-head h2 { display: none; }
+  .chart-card.full .chart-head { padding: 4px; }
   .chart-card.full .chart-body { padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
-  .chart-card.full .tool-rows { display: flex; gap: var(--s2); margin-right: 48px; padding: 4px 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
+  .chart-card.full .tool-rows { display: flex; gap: var(--s2); padding: 4px 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
   .chart-card.full .tool-rows::-webkit-scrollbar { display: none; }
   .chart-card.full .tools { flex: none; flex-wrap: nowrap; margin: 0; padding: 0; overflow: visible; } .chart-card.full .tools > * { flex: none; }
-  .chart-card.full #drawTools { flex-wrap: nowrap; }
   .chart-card.full #legendOpen { display: inline-flex; }
   .chart-card.full .chart-legend, .chart-card.full .readout { padding: 0 8px; margin: 0; flex: none; }
   .chart-card.full:not(.legend-open) .chart-legend { display: none; }
   .chart-card.full .readout div { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
-  .chart-card.full .chart-box { margin: 0; }
+  .chart-card.full .chart-main { margin: 0; }
   .chart-card.full .studies { max-height: 45vh; overflow: auto; }
 }
 /* Less motion: nothing moves or flashes. Opening and changing the page is a short fade, all at once. */
@@ -634,7 +656,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <button type="button" data-view="events"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg><span>Events</span></button>
       <button type="button" data-view="settings"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></button>
     </nav>
-    <button type="button" class="btn square" id="themeSwitch"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+    <button type="button" class="btn square theme-switch" id="themeSwitch"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
   </div>
   <div class="strip" role="note">
     <strong id="sourceLabel"></strong>
@@ -795,6 +817,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <div class="chart-head">
         <h2 id="chartTitle">Chart with zones</h2>
         <button type="button" class="btn quiet square" id="chartFold" aria-controls="chartBody"></button>
+        <button type="button" class="btn quiet square theme-switch" id="chartTheme"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
         <button type="button" class="btn quiet square" id="chartFull"></button>
       </div>
       <div class="chart-body" id="chartBody">
@@ -815,23 +838,26 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
             <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
             <button type="button" id="zoomReset" aria-label="Reset the view" title="Reset the view"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
           </div>
-          <div class="group" id="layers" role="group" aria-label="Show on the chart">
-            <button type="button" data-layer="zones">Zones</button>
-            <button type="button" data-layer="plan" title="Entry area, stop loss and first target. Hiding them does not change them.">Plan levels</button>
-            <button type="button" data-layer="volume">Volume</button>
-            <button type="button" class="adv" data-layer="s20"><i class="swatch" style="--c:var(--sma20)"></i>SMA 20</button>
-            <button type="button" class="adv" data-layer="s50"><i class="swatch" style="--c:var(--sma50)"></i>SMA 50</button>
-            <button type="button" class="adv" data-layer="s200"><i class="swatch" style="--c:var(--sma200)"></i>SMA 200</button>
-          </div>
           <div class="group only-narrow" id="sizes" role="group" aria-label="Chart height">
             <button type="button" data-size="S" aria-label="Small chart">S</button>
             <button type="button" data-size="M" aria-label="Medium chart">M</button>
             <button type="button" data-size="L" aria-label="Large chart">L</button>
           </div>
+          <button type="button" class="btn adv" id="studyOpen" aria-expanded="false" aria-controls="studyBox">Indicators</button>
           <button type="button" class="btn" id="legendOpen" aria-expanded="false" aria-controls="chartLegend">Legend</button>
         </div>
-        <div class="tools adv" role="toolbar" aria-label="Indicators and drawing">
-          <button type="button" class="btn" id="studyOpen" aria-expanded="false" aria-controls="studyBox">Indicators</button>
+        </div>
+        <div class="studies adv" id="studyBox" hidden>
+          <div><label for="layoutPick">Layout</label><div class="set"><select id="layoutPick"></select><button type="button" class="btn small-btn" id="layoutDelete">Delete layout</button></div></div>
+          <div><label for="layoutName">Save as layout</label><div class="set"><input id="layoutName" autocomplete="off" maxlength="30" placeholder="Name"><button type="button" class="btn small-btn" id="layoutSave">Save</button></div></div>
+        </div>
+        <div class="chart-info">
+        <p class="readout" id="simpleRead"></p>
+        <div class="readout adv" id="readout"></div>
+        <div class="chart-legend" id="chartLegend" role="group" aria-label="Indicators: show or hide on the chart"></div>
+        </div>
+        <div class="chart-main" id="chartMain">
+        <div class="draw-rail adv" id="drawRail" role="toolbar" aria-orientation="vertical" aria-label="Drawing">
           <div class="group" id="drawTools" role="group" aria-label="Drawing tools">
             <button type="button" data-tool="trend" aria-label="Trend line" title="Trend line"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg></button>
             <button type="button" data-tool="ray" aria-label="Ray" title="Ray"><svg class="icon" aria-hidden="true"><use href="#i-ray"/></svg></button>
@@ -856,14 +882,6 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
             <button type="button" id="drawClear" aria-label="Clear all drawings of this stock" title="Clear all drawings of this stock"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
           </div>
         </div>
-        </div>
-        <div class="studies adv" id="studyBox" hidden>
-          <div><label for="layoutPick">Layout</label><div class="set"><select id="layoutPick"></select><button type="button" class="btn small-btn" id="layoutDelete">Delete layout</button></div></div>
-          <div><label for="layoutName">Save as layout</label><div class="set"><input id="layoutName" autocomplete="off" maxlength="30" placeholder="Name"><button type="button" class="btn small-btn" id="layoutSave">Save</button></div></div>
-        </div>
-        <p class="readout" id="simpleRead"></p>
-        <div class="readout adv" id="readout"></div>
-        <div class="chart-legend" id="chartLegend" role="group" aria-label="Indicators: show or hide on the chart"></div>
         <div class="chart-box" id="chartBox">
           <canvas id="chart" aria-hidden="true"></canvas>
           <canvas id="chartTop" tabindex="0" role="img" aria-describedby="chartHelp"></canvas>
@@ -872,6 +890,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           <button type="button" class="auto-scale" id="chartAuto" aria-label="Auto: fit the price scale to the candles again" title="Fit the price scale to the candles again" hidden>Auto</button>
           <div class="tip" id="chartTip" aria-hidden="true" hidden></div>
           <p class="draw-hint adv" id="drawHint" role="status" hidden></p>
+        </div>
         </div>
         <div class="grip" id="chartGrip" role="separator" aria-orientation="horizontal" aria-label="Chart height. Drag, or use the up and down arrows." tabindex="0"></div>
         <div class="draw-box adv" id="drawBox" hidden>
@@ -4179,7 +4198,7 @@ if (typeof module !== "undefined") module.exports = Draw;
 // covers i to i + 1, so its middle is i + 0.5.
 "use strict";
 const ChartMath = (() => {
-  const MIN_SPAN = 8, RIGHT_ROOM = 0.3, GAP = 0.04, GLIDE = 325;
+  const MIN_SPAN = 8, RIGHT_ROOM = 0.15, GAP = 0.05, GLIDE = 325;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const maxSpan = total => Math.max(MIN_SPAN, total * (1 + GAP));
   // Keeps the width allowed and the position between the oldest candle and some empty room
@@ -4194,11 +4213,18 @@ const ChartMath = (() => {
     const shown = Math.min(count, total), to = total + Math.max(shown, MIN_SPAN) * GAP;
     return clampRange({ from: total - shown, to }, total);
   }
+  // Zooming never makes the empty part at the right a bigger share of the width than it was, or than it is after a reset.
+  // Without this, zooming out around a candle in the middle pulls in empty room from the right.
+  function keepRoom(before, after, total) {
+    const share = Math.max(GAP / (1 + GAP), (before.to - total) / (before.to - before.from));
+    const extra = Math.max(0, after.to - total - share * (after.to - after.from));
+    return clampRange({ from: after.from - extra, to: after.to - extra }, total);
+  }
   // Changes the width by `factor`; candle position `anchor` keeps its place on the screen.
   function zoomAt(range, factor, anchor, total) {
     const span = range.to - range.from, next = clamp(span * factor, MIN_SPAN, maxSpan(total));
     const from = anchor - (anchor - range.from) * next / span;
-    return clampRange({ from, to: from + next }, total);
+    return keepRoom(range, { from, to: from + next }, total);
   }
   const panBy = (range, candles, total) => clampRange({ from: range.from + candles, to: range.to + candles }, total);
   // Two fingers at x = a, b in `start`, now at a2, b2: the candle in the middle stays in the middle.
@@ -4206,7 +4232,7 @@ const ChartMath = (() => {
     const span = start.to - start.from, anchor = start.from + (a + b) / 2 / width * span;
     const next = clamp(span * Math.abs(a - b) / Math.max(1, Math.abs(a2 - b2)), MIN_SPAN, maxSpan(total));
     const from = anchor - (a2 + b2) / 2 / width * next;
-    return clampRange({ from, to: from + next }, total);
+    return keepRoom(start, { from, to: from + next }, total);
   }
   // First and last candle to draw, both included. last < first means none.
   const visible = (range, total) => ({ first: Math.max(0, Math.floor(range.from)), last: Math.min(total - 1, Math.ceil(range.to) - 1) });
@@ -4706,7 +4732,7 @@ function ChartView(options) {
       if (y(m.low * 100) <= L.priceBottom) ctx.fillRect(left, y1 + height - 1, L.plotW - left, 1);
     }
   }
-  const bodyWidth = () => Math.max(1, Math.min(18, Math.floor(L.step * 0.72)));
+  const bodyWidth = () => Math.max(1, Math.min(18, Math.floor(L.step * 0.75))); // 3 px from a step of 4: hollow candles need that
   function drawVolume(s, first, last, x) {
     const body = bodyWidth(), spikes = [];
     let most = 1;
@@ -5020,16 +5046,20 @@ function ChartView(options) {
   overlay.addEventListener("contextmenu", e => { if (busy() || pointers.size) e.preventDefault(); });
   // Not passive on purpose: the page must not scroll once the chart owns the gesture.
   overlay.addEventListener("touchmove", e => { if ((tool || busy()) && e.cancelable) e.preventDefault(); }, { passive: false });
+  // One notch of a mouse wheel (100 px, or 3 lines) changes the width by about a quarter; a trackpad sends many small steps.
+  // Beside the chart (tool strip, rows above it in full screen) there is no candle under the pointer: then it zooms like the buttons.
   function wheel(e) {
     if (!L) return;
     e.preventDefault();
     motion = null;
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * unit, dy = e.deltaY * unit;
     if (e.shiftKey || Math.abs(dx) > Math.abs(dy)) return setRange(M.panBy(range, (dx || dy) / L.step, total()));
-    const factor = Math.exp(M.clamp(dy * (e.ctrlKey ? 0.012 : 0.0016), -0.35, 0.35));
-    setRange(M.zoomAt(range, factor, M.positionAt(M.clamp(place(e).x, 0, L.plotW), range, L.plotW), total()));
+    const factor = Math.exp(e.ctrlKey ? M.clamp(dy * 0.012, -0.35, 0.35) : M.clamp(dy * 0.0025, -0.7, 0.7)); // Ctrl: also a pinch on a trackpad
+    const anchor = box.contains(e.target) ? M.positionAt(M.clamp(place(e).x, 0, L.plotW), range, L.plotW) : anchorNow();
+    setRange(M.zoomAt(range, factor, anchor, total()));
   }
-  for (const target of [overlay, axis]) target.addEventListener("wheel", wheel, { passive: false });
+  const box = overlay.parentElement; // with everything that lies over the chart, such as the Auto button
+  box.addEventListener("wheel", wheel, { passive: false });
 
   // ---------- price axis ----------
   // The strip is its own element: what starts on it never reaches the chart, and the page does not scroll there.
@@ -5087,7 +5117,7 @@ function ChartView(options) {
   // ---------- public ----------
   const anchorNow = () => range.to >= total() ? total() : (range.from + range.to) / 2;
   return {
-    stats, resize, drawNow, request,
+    stats, resize, drawNow, request, wheel,
     get range() { return range; }, get layout() { return L; }, get cursor() { return cursor && cursor.i; }, get context() { return ctx; }, get tool() { return tool; }, setTool, get picked() { return picked; }, select,
     autoScale, stretch, get shown() { return data && data.shown; }, get scale() { return scale; }, get manual() { return Boolean(manual); },
     set(next) { // same id = same stock and period, so the view stays where it is
@@ -6626,7 +6656,7 @@ $("chartType").addEventListener("change", e => {
   showChartHelp(); drawChart(); showReadout(priceChart.cursor);
 });
 function showChartHelp() {
-  $("chartHelp").textContent = "Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. "
+  $("chartHelp").textContent = "Drag to move, scroll or pinch to zoom, Shift and scroll to move, double-click or double-tap to reset. "
     + "Drag the prices on the right up to make candles taller, down to make them flatter; double-click or double-tap them, or press Auto, to fit again. Tap or hover to read a candle. "
     + TYPE_HELP[chartType()] + " A dot over a volume bar marks 2x normal volume or more. Zones are estimated from daily candles."
     + " The eye beside a name above the chart hides or shows it."
@@ -6677,16 +6707,12 @@ function chooseMode(name) { // by the user
 }
 for (const group of ["chartModes", "levels"]) for (const b of $(group).children) b.addEventListener("click", () => chooseMode(b.dataset.chart));
 for (const b of $("frames").children) b.addEventListener("click", () => { setFrame(b.dataset.frame); showLayoutName(); });
-for (const b of $("layers").children) b.addEventListener("click", () => {
-  switchLayer(b.dataset.layer);
-});
-function switchLayer(key) { // from the buttons over the chart or from the legend
+function switchLayer(key) { // from its eye in the legend
   look[key] = !look[key];
-  showLayers(); saveLook(); showLayoutName();
+  showLegend(); saveLook(); showLayoutName();
   readoutFor = "";
   drawChart(); showReadout(priceChart.cursor);
 }
-function showLayers() { press($("layers"), b => look[b.dataset.layer]); showLegend(); }
 $("zoomIn").addEventListener("click", () => priceChart.zoom(1 / 1.5));
 $("zoomOut").addEventListener("click", () => priceChart.zoom(1.5));
 $("zoomReset").addEventListener("click", resetView);
@@ -6754,7 +6780,21 @@ $("legendOpen").addEventListener("click", () => foldLegend($("chartCard").classL
 $("chartFull").addEventListener("click", () => setFull(!isFull()));
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) setFull(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && isFull()) setFull(false); });
-new ResizeObserver(() => priceChart.resize()).observe($("chartBox"));
+// The drawing tools stand in a strip at the left of the chart, in two columns if the chart is too low for one. On a phone they
+// are one row under it. With a finger the strip stays narrow and scrolls instead.
+const COARSE = window.matchMedia("(pointer: coarse)"), PHONE = window.matchMedia("(max-width: 599px)");
+function fitRail() {
+  const rail = $("drawRail"), tools = rail.querySelectorAll("button"), need = tools.length * tools[0].offsetHeight + 14; // 14: lines between the groups
+  $("chartMain").classList.toggle("two", !COARSE.matches && !PHONE.matches && $("chartBox").offsetHeight < need);
+  rail.setAttribute("aria-orientation", PHONE.matches ? "horizontal" : "vertical");
+}
+new ResizeObserver(() => { fitRail(); priceChart.resize(); }).observe($("chartBox"));
+// The wheel also zooms over the tool strip and, in full screen, over the rows above the chart: nothing else can scroll there.
+$("chartCard").addEventListener("wheel", e => {
+  if (e.defaultPrevented || !stock) return;
+  const rail = $("drawRail"), own = rail.contains(e.target) ? rail.scrollHeight > rail.clientHeight || rail.scrollWidth > rail.clientWidth : !isFull() || e.target.closest(".studies, .draw-box, select");
+  if (!own) priceChart.wheel(e);
+}, { passive: false });
 
 function makeTable(headings, rows) {
   return el("table", {}, el("thead", {}, el("tr", {}, ...headings.map(h => el("th", { scope: "col" }, h)))),
@@ -7733,7 +7773,7 @@ function advancedTip(i) {
 }
 
 // ---------- legend: every indicator in use, each with an eye ----------
-// The eye changes the same switch as the buttons over the chart and the Indicators panel; it has no state of its own.
+// The eye is the only switch of zones, plan levels, volume and SMAs, and the same one as in the Indicators panel for the rest; it has no state of its own.
 // Zones, volume and the SMAs are always named here. Another indicator is named while it is on or hidden by its eye;
 // switching it off in the panel, or choosing a layout without it, takes it out.
 const priceText = v => missing(v) ? "no data" : num(v / 100);
@@ -7829,7 +7869,7 @@ function applyLayout(name) {
   look.type = l.type; guestType = null;
   showType();
   look.studies = { ...l.studies }; look.hidden = { ...l.hidden };
-  showLayers(); saveLook();
+  showLegend(); saveLook();
   if (stock && frame !== l.frame) setFrame(l.frame); else frame = l.frame;
   if (l.theme) pickTheme(l.theme);
   redrawStudies();
@@ -8364,13 +8404,13 @@ function applyTheme() {
 }
 function showThemePick() {
   const now = themeNow(), other = now === "dark" ? "light" : "dark", text = "Switch to the " + other + " theme";
-  $("themeSwitch").setAttribute("aria-label", text); $("themeSwitch").title = text;
+  for (const id of ["themeSwitch", "chartTheme"]) { $(id).setAttribute("aria-label", text); $(id).title = text; }
   press($("themes"), b => b.dataset.themePick === themePick);
   $("themeNote").textContent = (themePick === "auto" ? "Follows your system, which asks for " + now + " now." : THEME_NAMES[themePick] + " is always used, whatever the system asks for.") + " The button at the top right switches too.";
   showLayoutName();
 }
 function pickTheme(name) { themePick = name; save(themeKey, name); applyTheme(); }
-$("themeSwitch").addEventListener("click", () => pickTheme(themeNow() === "dark" ? "light" : "dark"));
+for (const id of ["themeSwitch", "chartTheme"]) $(id).addEventListener("click", () => pickTheme(themeNow() === "dark" ? "light" : "dark")); // the second one is for full screen
 for (const b of $("themes").children) b.addEventListener("click", () => pickTheme(b.dataset.themePick));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); // matters for Auto only
 applyTheme(); // the head script knows less about profiles than ui_profile.js; normally nothing changes here
@@ -9755,7 +9795,7 @@ function takeOver(key) { // several at once, before the user can do anything els
 function showNew(keys) {
   const has = name => keys.has(name) || keys.has(name + "." + mode), typing = document.activeElement && document.activeElement.closest("#watch, #planForm, #trades");
   readoutFor = "";
-  if (has("chart")) { guestType = null; readLook(readJson(chartKey)); showLayers(); setChartMode(look.advanced ? "advanced" : "simple"); redrawStudies(); }
+  if (has("chart")) { guestType = null; readLook(readJson(chartKey)); showLegend(); setChartMode(look.advanced ? "advanced" : "simple"); redrawStudies(); }
   if (has("money")) { readMoney(); if (stock) keepAlertForm(showAnswer); }
   if (has("screen")) { screenState = readScreen(); fillFilters(); showScan(); }
   if (has("theme")) { themePick = readTheme(); applyTheme(); }
@@ -10522,7 +10562,7 @@ setInterval(() => { if (isLive() && !document.hidden) { showLiveBar(); if (stock
   frame = start.frame;
   if (start.advanced || frame === "weekly") look.advanced = true;
   $("pDate").value = Logic.nextSession(Logic.todayIst(Date.now()), CAL) || "";
-  showLayers(); showHeight(); showFold();
+  showLegend(); showHeight(); showFold();
   setIcon($("chartFull"), "expand", "Full screen");
   setChartMode(look.advanced ? "advanced" : "simple");
   view = start.view; // so that setMode() does not fill pages that are not shown
