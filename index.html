@@ -311,7 +311,7 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 @media (hover: hover) { .eye:hover { background: var(--none-wash); } }
 .eye:focus-visible { outline-offset: -2px; }
 .eye .swatch { margin: 0; height: 3px; } .eye-icon { display: inline-flex; color: var(--muted); }
-.eye[aria-pressed=true] .icon:last-child, .eye[aria-pressed=false] .icon:first-child { display: none; }
+:is(.eye, #coinStudies .btn)[aria-pressed=true] .icon:last-child, :is(.eye, #coinStudies .btn)[aria-pressed=false] .icon:first-child { display: none; }
 .legend-item.off .eye { color: var(--dim); } .legend-item.off .eye > span:last-child { text-decoration: line-through; } .legend-item.off .swatch { opacity: .35; }
 .chart-box { --base: clamp(390px, calc(100vh - 310px), 680px); position: relative; height: calc(var(--chart-h, var(--base)) + var(--panes, 0) * 84px); overflow: hidden; }
 /* Drawing tools in a strip at the left. It takes its place from the width, never from the height, and never makes the chart taller. */
@@ -375,6 +375,7 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
 #coinMain { margin-left: 0; margin-right: 0; border-top: 0; } #coinBox { margin-left: 0; }
 #coinStudies, #coinTools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: var(--s2); }
 #coinStudies .swatch { margin: 0; height: 3px; } #coinStudies .btn, #coinTools .btn { font-size: var(--t-sm); padding: 0 9px; }
+#coinTakerNote { padding-bottom: var(--s2); }
 #coinRead div { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .coin-law { margin: 0; } .coin-law > summary { font-weight: 600; font-size: var(--t-lg); padding: 0; } .coin-law[open] > summary { margin-bottom: var(--s2); } .coin-law .scroll { margin: var(--s2) 0; } .coin-law h3 { margin-top: var(--s4); }
 @media (max-width: 599px), (pointer: coarse) { .coin-law > summary { min-height: 44px; padding: 10px 0; } .coin-law { margin: calc(-1 * var(--s2)) 0; } }
@@ -836,6 +837,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           </div>
         </div>
         <div id="coinStudies" role="group" aria-label="Indicators: show or hide"></div>
+        <p class="small muted" id="coinTakerNote" hidden></p>
         <div id="coinTools" role="group" aria-label="Drawing tools"></div>
         <div class="readout" id="coinRead"></div>
         <div class="chart-main" id="coinMain"><div class="chart-box" id="coinBox">
@@ -853,6 +855,14 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           <p class="small muted" id="coinSpan"></p>
           <div id="coinWarn"></div>
           <p class="small muted">Indicators are facts from past prices, not a forecast. They count completed candles only; the shaded candle is still forming.</p>
+          <details class="more" id="coinTakerHelp"><summary>What taker delta and CVD mean</summary>
+            <ul class="list">
+              <li><strong>Taker:</strong> every trade has two sides. The taker accepted a price that was already waiting, so the taker was the one in a hurry.</li>
+              <li><strong>Taker buy share:</strong> the part of the volume in which the side receiving the coins was the taker. 50% is balanced. Weekly candles are mostly close to it, 15-minute candles swing more.</li>
+              <li><strong>Taker delta:</strong> taker buy volume minus the rest of the volume, in coins. Above zero, takers took more coins than they gave. Below zero, they gave more than they took. A red bar does not mean that the price will fall.</li>
+              <li><strong>CVD:</strong> the running total of taker delta. It starts at 0 at the first candle on the screen, so its level means nothing, only its change does.</li></ul>
+            <p class="note"><strong>A real example:</strong> BTC/USDT on Binance, week of 21 to 27 Dec 2026. The price went up 6.1%, and still the taker delta was −1,020 BTC, with a taker buy share of 49.68%. Price and delta went different ways. That is a description of one week. It does not say what comes next, and no rule in this app uses it.</p>
+            <p class="small muted">One exchange and one pair only: not the whole market. Volume is what Binance reports. This is not the same as the delta on the stock pages, which is an estimate from the shape of the candles, so do not compare the two.</p></details>
           <p class="small muted" id="coinHelp">Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. Drag the prices on the right to make candles taller or flatter. Tap or hover to read a candle. Keys: arrows move, Shift and arrows move the crosshair, plus and minus zoom, 0 resets.</p>
         </div>
       </div>
@@ -7069,6 +7079,7 @@ if (typeof module !== "undefined") module.exports = Sync;
 // of the terms (CRYPTO-GATE0-29dec.md); tests/test_coin.py fails on any other host or path.
 // The two exchanges are never mixed: a series belongs to one exchange, one pair and one timeframe.
 // Candle: { t, o, h, l, c, v }, t = start in ms UTC, prices in the pair's own quote currency, v in coins.
+// Binance candles also have b = taker buy volume in coins, as reported, or null if the reply had no usable value. Kraken candles have no b.
 "use strict";
 const Coin = (() => {
   const StudyRef = typeof Study !== "undefined" ? Study : require("./ui_study.js"), DrawRef = typeof Draw !== "undefined" ? Draw : require("./ui_draw.js");
@@ -7129,11 +7140,12 @@ const Coin = (() => {
 
   // ---------- reading candles ----------
   const number = v => typeof v === "number" ? v : typeof v === "string" && /^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN;
-  // One row [t in ms, o, h, l, c, v] -> candle, or null if anything about it is wrong. Never repaired.
+  // One row [t in ms, o, h, l, c, v, and from Binance b] -> candle, or null if anything about it is wrong. Never repaired.
+  // A b that is missing, negative, no number or above the volume does not cost the candle: b is then null, never 0 and never a guess.
   function candle([t, ...rest], source, frame) {
-    const [o, h, l, c, v] = rest.map(number), prices = [o, h, l, c];
+    const [o, h, l, c, v, b] = rest.map(number), prices = [o, h, l, c];
     if (!Number.isSafeInteger(t) || startOf(t, source, frame) !== t || !prices.every(p => Number.isFinite(p) && p >= 0.01 && p < 1e12) || !Number.isFinite(v) || v < 0) return null;
-    return h >= Math.max(o, c) && l <= Math.min(o, c) ? { t, o, h, l, c, v } : null;
+    return h >= Math.max(o, c) && l <= Math.min(o, c) ? { t, o, h, l, c, v, ...(source === "binance" ? { b: b >= 0 && b <= v ? b : null } : {}) } : null;
   }
   // -> { candles, dropped }. A reply that runs backwards is refused as a whole; damaged and repeated rows are left out and counted.
   function readRows(rows, source, frame, now) {
@@ -7154,7 +7166,7 @@ const Coin = (() => {
   }
   function readKlines(body, frame, now) {
     if (!Array.isArray(body)) throw fail(body && typeof body === "object" && "code" in body ? "refused" : "shape");
-    return readRows(body.map(r => Array.isArray(r) && r.length >= 6 ? r.slice(0, 6) : null), "binance", frame, now);
+    return readRows(body.map(r => Array.isArray(r) && r.length >= 6 ? [...r.slice(0, 6), r[9]] : null), "binance", frame, now);
   }
   // Kraken puts the data under a name of its own (XXBTZUSD, XETHZUSD), so the one key that is not "last" is taken.
   function krakenResult(body) {
@@ -7208,12 +7220,17 @@ const Coin = (() => {
       let i = out.length - 1;
       while (i > 0 && out[i].t > c.t) i--;
       if (out[i].t !== c.t || (out[i] === newest && c.v < newest.v)) continue; // a hole stays a hole until the history is loaded again
-      if (["o", "h", "l", "c", "v"].some(k => out[i][k] !== c[k])) { out[i] = c; changed = true; }
+      if (["o", "h", "l", "c", "v", "b"].some(k => out[i][k] !== c[k])) { out[i] = c; changed = true; }
     }
     return { candles: changed ? out : candles, changed, gap };
   }
   // For the chart: hundredths, as everywhere in ChartView.
-  const columns = candles => { const part = k => candles.map(c => Math.round(c[k] * 100)); return { o: part("o"), h: part("h"), l: part("l"), c: part("c"), v: candles.map(c => c.v) }; };
+  const columns = candles => { const part = k => candles.map(c => Math.round(c[k] * 100)); return { o: part("o"), h: part("h"), l: part("l"), c: part("c"), v: candles.map(c => c.v), b: candles.map(c => c.b === undefined ? null : c.b) }; };
+  // Taker delta, reported and not estimated (so not Flow of ui_flow.js): taker buys minus the rest = 2 * b - v, in coins. null = no value.
+  const takerDelta = (v, b) => b === null || b === undefined ? null : 2 * b - v;
+  const takerShare = (v, b) => b === null || b === undefined || !(v > 0) ? null : b / v * 100;
+  // Running total of delta. A candle without a value has none here either, and the next one goes on from the total before it: a hole, no jump.
+  function cvd(deltas) { let total = 0; return deltas.map(d => d === null ? null : total += d); }
   // VWAP that starts again at 00:00 UTC. The first loaded day counts only if it is there from its start.
   function dayVwap(cols, times) {
     const from = times.findIndex(t => t % DAY === 0), values = StudyRef.sessionVwap(cols, times.map(t => new Date(t).toISOString()));
@@ -7311,7 +7328,7 @@ const Coin = (() => {
     if (source === "binance") {
       const k = m.e === "kline" && m.k;
       if (!k || k.s !== INFO.binance.codes[coin] || k.i !== FRAMES[frame].binance) return [];
-      const c = candle([k.t, k.o, k.h, k.l, k.c, k.v], source, frame);
+      const c = candle([k.t, k.o, k.h, k.l, k.c, k.v, k.V], source, frame);
       return c ? [c] : [];
     }
     if (m.channel !== "ohlc" || !Array.isArray(m.data)) return [];
@@ -7358,7 +7375,7 @@ const Coin = (() => {
   }
 
   // ---------- what this device keeps. Stored text is untrusted ----------
-  const STUDIES = ["volume", "sma20", "sma50", "sma200", "ema9", "ema21", "bb", "vwap", "rsi", "macd"];
+  const STUDIES = ["volume", "taker", "cvd", "sma20", "sma50", "sma200", "ema9", "ema21", "bb", "vwap", "rsi", "macd"];
   function cleanView(raw) {
     const r = raw && typeof raw === "object" ? raw : {}, s = r.studies && typeof r.studies === "object" ? r.studies : {};
     return { source: SOURCES.includes(r.source) ? r.source : "binance", coin: COINS.includes(r.coin) ? r.coin : "BTC", frame: typeof r.frame === "string" && Object.hasOwn(FRAMES, r.frame) ? r.frame : "1D",
@@ -7380,7 +7397,7 @@ const Coin = (() => {
   const CHECKED = "2026-12-29", textIsOld = now => now - Date.parse(CHECKED + "T00:00:00+05:30") > 180 * DAY;
 
   return { DAY, COINS, SOURCES, TYPES, FRAMES, INFO, PLACES, STUDIES, CoinError, allowed, pairOf, title, candlesUrl, tickerUrl, streamUrl, subscription, startOf, utcDay, istText, keyOf, weekWords, behind, lastFullDay, readCandles, readTicker,
-    gaps, merge, columns, dayVwap, usualRange, state, wait, pauseFor, createClient, readMessage, createStream, cleanView, agreed, cleanPauses, drawKey, cleanDrawings, CHECKED, textIsOld };
+    gaps, merge, columns, takerDelta, takerShare, cvd, dayVwap, usualRange, state, wait, pauseFor, createClient, readMessage, createStream, cleanView, agreed, cleanPauses, drawKey, cleanDrawings, CHECKED, textIsOld };
 })();
 if (typeof module !== "undefined") module.exports = Coin;
 
@@ -11201,11 +11218,12 @@ for (const b of $("coinAsk").querySelectorAll("[data-agree]")) b.addEventListene
 $("coinNo").addEventListener("click", () => go("home"));
 $("coinForget").addEventListener("click", () => { stopCoin(); coinYes = false; COIN = null; dropCoin("consent"); showCoin(); window.scrollTo(0, 0); toast("Loading stopped", ["No exchange is contacted until you agree again."]); });
 
-const COIN_STUDIES = [["volume", "Volume"], ["sma20", "SMA 20", "sma20"], ["sma50", "SMA 50", "sma50"], ["sma200", "SMA 200", "sma200"], ["ema9", "EMA 9", "ema9"], ["ema21", "EMA 21", "ema21"],
+const COIN_STUDIES = [["volume", "Volume"], ["taker", "Taker delta"], ["cvd", "CVD"], ["sma20", "SMA 20", "sma20"], ["sma50", "SMA 50", "sma50"], ["sma200", "SMA 200", "sma200"], ["ema9", "EMA 9", "ema9"], ["ema21", "EMA 21", "ema21"],
   ["bb", "Bollinger 20, 2"], ["vwap", "VWAP (UTC day)", "vwap"], ["rsi", "RSI 14"], ["macd", "MACD"]];
 $("coinStudies").replaceChildren(...COIN_STUDIES.map(([id, name, color]) => {
   const b = button(name, () => { coinLook.studies[id] = !coinLook.studies[id]; keepCoin("view", coinLook); showCoin(); }, "btn");
   if (color) { const s = el("i", { className: "swatch" }); s.style.setProperty("--c", "var(--" + color + ")"); b.prepend(s); }
+  b.prepend(el("span", { className: "eye-icon" }, icon("eye-on"), icon("eye"))); // as in the legend of the stock chart
   b.dataset.coinStudy = id;
   return b;
 }));
@@ -11236,8 +11254,15 @@ function showCoin() {
   press($("coinFrames"), b => b.dataset.frame === coinLook.frame);
   $("coinType").value = coinLook.type;
   $("coinHa").hidden = coinLook.type !== "ha";
-  const noVwap = Coin.FRAMES[coinLook.frame].ms >= Coin.DAY;
-  for (const b of $("coinStudies").children) { const id = b.dataset.coinStudy; b.disabled = id === "vwap" && noVwap; b.setAttribute("aria-pressed", String(coinLook.studies[id] && !b.disabled)); }
+  const noVwap = Coin.FRAMES[coinLook.frame].ms >= Coin.DAY, noTaker = coinLook.source !== "binance";
+  for (const b of $("coinStudies").children) {
+    const id = b.dataset.coinStudy, taker = id === "taker" || id === "cvd";
+    b.disabled = id === "vwap" && noVwap || taker && noTaker;
+    b.setAttribute("aria-pressed", String(coinHas(id)));
+    if (taker) { b.setAttribute("aria-describedby", "coinTakerNote"); b.title = noTaker ? NO_TAKER : id === "cvd" ? "Running total of taker delta, 0 at the first candle on the screen" : "Taker delta of each completed candle, in coins"; }
+  }
+  $("coinTakerNote").hidden = !noTaker && !coinTaker();
+  sayCoin("coinTakerNote", noTaker ? "Taker delta and CVD are not available here: " + NO_TAKER + "." : TAKER_NOTE);
   $("coinStudies").querySelector("[data-coin-study=vwap]").title = noVwap ? "VWAP starts again every UTC day, so it needs 15m, 1h or 4h candles" : "Average price weighted by volume, from 05:30 IST each day, estimated from candles";
   const name = Coin.title(coinLook.source, coinLook.coin);
   sayCoin("coinPair", name);
@@ -11283,6 +11308,8 @@ function showCoinFacts() {
   if (data.partial) warn.push("Older candles did not all come, so the history is shorter than usual.");
   if (late) warn.push("The newest candle is old: " + counted(late, "candle") + " missing up to now." + (frame === "1D" ? " The newest completed day should be " + niceDate(Coin.lastFullDay(Date.now())) + "." : ""));
   if (coinLook.studies.sma200 && list.length <= 200) warn.push("SMA 200 needs 200 completed candles, so it is not drawn.");
+  const blank = coinTaker() ? coinDeltas().filter(d => d === null).length : 0;
+  if (blank) warn.push("Taker delta: " + counted(blank, "completed candle") + " came without a usable value. No bar is drawn there and CVD leaves " + (blank === 1 ? "it" : "them") + " out; nothing is guessed.");
   $("coinWarn").replaceChildren(...warn.map(warnNote));
 }
 function showCoinEmpty() { // stands in for the chart, never other candles
@@ -11306,14 +11333,20 @@ function coinSeries() {
   if (COIN.made && COIN.made.from === candles && COIN.made.at === last) return COIN.made;
   const { ms } = Coin.FRAMES[coinLook.frame], newest = candles[candles.length - 1], forming = newest.t + ms > last, done = candles.length - (forming ? 1 : 0), same = COIN.made && COIN.made.from === candles;
   const cols = same ? COIN.made.cols : Coin.columns(candles), dates = same ? COIN.made.dates : candles.map(c => Coin.keyOf(c.t, coinLook.frame)), end = done ? candles[done - 1] : null;
-  return COIN.made = { from: candles, at: last, cols, dates, forming, done, key: [id, candles[0].t, done, end && end.c, end && end.h, end && end.l, end && end.v].join() };
+  return COIN.made = { from: candles, at: last, cols, dates, forming, done, key: [id, candles[0].t, done, end && end.c, end && end.h, end && end.l, end && end.v, end && end.b].join() };
 }
 function coinStudy(id, make) { // from completed candles only, kept until one of them changes; the candle in progress has no value
   const s = coinSeries();
   if (coinStudied.key !== s.key) { const cut = a => a.slice(0, s.done); coinStudied = { key: s.key, made: {}, cols: Object.fromEntries(Object.entries(s.cols).map(([k, a]) => [k, cut(a)])), times: cut(COIN.candles).map(c => c.t) }; }
   return coinStudied.made[id] = coinStudied.made[id] || make(coinStudied.cols, coinStudied.times);
 }
-const coinHas = id => coinLook.studies[id] && !(id === "vwap" && Coin.FRAMES[coinLook.frame].ms >= Coin.DAY);
+const coinHas = id => coinLook.studies[id] && !(id === "vwap" && Coin.FRAMES[coinLook.frame].ms >= Coin.DAY) && !((id === "taker" || id === "cvd") && coinLook.source !== "binance");
+// Taker delta is what Binance reports with each candle. It is described, never read as a sign of what comes next. Tests allow no other wording for its two sides than the fixed terms.
+const NO_TAKER = "Kraken candles do not carry this", TAKER_NOTE = "Taker delta, reported by Binance for this pair only. Who was in a hurry, not where the price goes.";
+const coinTaker = () => coinHas("taker") || coinHas("cvd");
+const coinDeltas = () => coinStudy("taker", c => c.v.map((v, i) => Coin.takerDelta(v, c.b[i]))), coinCvd = () => coinStudy("cvd", () => Coin.cvd(coinDeltas()));
+const coinAmount = v => missing(v) ? "no value" : coinSigned(v, " " + coinLook.coin), coinShare = (v, b) => { const s = Coin.takerShare(v, b); return s === null ? "no value" : coinNum(s) + "%"; };
+const coinShort = v => { const r = Math.round(v); return Math.abs(v) >= 100 ? (r < 0 ? "−" : "") + coinNum(Math.abs(r), 0) : Math.abs(v) < 0.005 ? "0" : coinSigned(v, "").replace("+", ""); }; // for the scale at the right
 const COIN_LINES = { sma20: c => Calc.sma(c.c, 20), sma50: c => Calc.sma(c.c, 50), sma200: c => Calc.sma(c.c, 200), ema9: c => Study.ema(c.c, 9), ema21: c => Study.ema(c.c, 21), vwap: (c, times) => Coin.dayVwap(c, times) };
 const coinBands = () => coinStudy("bb", c => Study.bollinger(c.c)), coinRsi = () => coinStudy("rsi", c => Study.rsi(c.c)), coinMacd = () => coinStudy("macd", c => Study.macd(c.c));
 const coinValue = v => missing(v) ? "no value" : coinNum(v / 100);
@@ -11325,6 +11358,14 @@ function drawCoin() {
   if (coinHas("rsi")) { const v = coinRsi(); panes.push({ id: "rsi", label: "RSI 14", lines: [{ values: pad(v), color: COLORS.accent }], fixed: [10, 90], guides: [30, 50, 70], format: x => coinNum(x, 0), value: i => missing(v[at(i)]) ? "no value" : coinNum(v[at(i)], 1) }); }
   if (coinHas("macd")) { const m = coinMacd(); panes.push({ id: "macd", label: "MACD 12, 26, 9", bars: pad(m.hist), lines: [{ values: pad(m.line), color: COLORS.accent, width: 1.5 }, { values: pad(m.signal), color: COLORS.vwap, width: 1.5, dash: [4, 3] }], zero: true, format: v => coinNum(v / 100),
     value: i => missing(m.signal[at(i)]) ? "no value" : "MACD " + coinValue(m.line[at(i)]) + "  average " + coinValue(m.signal[at(i)]) }); }
+  const narrow = window.innerWidth < 600, ended = i => s.forming && i >= s.done ? narrow ? ", closed" : ", last completed" : "", paneAmount = v => narrow ? coinShort(v) + " " + coinLook.coin : coinAmount(v); // no bar and no point for the candle in progress, so the number beside the name is an older one
+  if (coinHas("cvd")) {
+    const v = coinCvd(), start = () => { let i = ChartMath.visible(coinChart.range, s.dates.length).first; while (i < v.length && v[i] === null) i++; return i; }; // the candle the chart takes as `base`
+    const pane = { id: "cvd", rebase: true, get label() { const i = start(); return "CVD" + (i < v.length ? " from " + (narrow && s.dates[i].length > 10 ? coinDay(s.dates[i]).replace(/ \d{4},/, ",") : coinDay(s.dates[i])) : ""); }, lines: [{ values: pad(v), color: COLORS.accent }], format: x => missing(pane.base) ? "" : coinShort(x - pane.base),
+      value: i => missing(v[at(i)]) || missing(pane.base) ? "no value" : paneAmount(v[at(i)] - pane.base) + ended(i) };
+    panes.unshift(pane);
+  }
+  if (coinHas("taker")) { const d = coinDeltas(); panes.unshift({ id: "taker", label: "Taker delta", bars: pad(d), zero: true, format: coinShort, value: i => missing(d[at(i)]) ? "no value" : paneAmount(d[at(i)]) + (narrow ? ", " : ", share ") + coinShare(s.cols.v[at(i)], s.cols.b[at(i)]) + ended(i) }); }
   $("coinBox").style.setProperty("--panes", panes.length);
   const drawn = placedCoinDrawings(s.dates), live = coinStateNow() === "LIVE";
   coinChart.set({ id: COIN.id, dates: s.dates, series: s.cols, type: coinLook.type, forming: s.forming, volume: coinLook.studies.volume, close, averages, bands, panes,
@@ -11342,12 +11383,14 @@ function coinCandleName(i) {
 function coinTipContent(i) {
   const { cols } = coinSeries(), row = (label, value, className = "") => el("div", {}, el("span", {}, label), el("b", { className }, value)), change = i ? (cols.c[i] / cols.c[i - 1] - 1) * 100 : null, ha = coinLook.type === "ha" ? coinChart.shown : null;
   return [el("div", {}, el("b", {}, coinCandleName(i))), ...[["Open", "o"], ["High", "h"], ["Low", "l"], ["Close", "c"]].map(([name, k]) => row(name, coinNum(cols[k][i] / 100))), row("Change", change === null ? "no value" : coinSigned(change), change === null ? "" : tone(change)), row("Volume", coinNum(cols.v[i]) + " " + coinLook.coin),
+    ...(coinTaker() ? [row("Taker buy share", coinShare(cols.v[i], cols.b[i])), row("Taker delta", coinAmount(Coin.takerDelta(cols.v[i], cols.b[i])))] : []),
     ...(ha && i < ha.c.length ? HA_NAMES.map(([name, k]) => row("HA " + name, coinNum(ha[k][i] / 100))) : [])];
 }
 function showCoinRead(cursor) {
   if (view !== "crypto" || !COIN || !COIN.candles.length || coinChart.id !== COIN.id) return;
   const s = coinSeries(), { cols } = s, n = s.dates.length, i = cursor === null || cursor >= n ? Math.min(n - 1, Math.max(0, Math.ceil(coinChart.range.to) - 1)) : cursor, at = Math.min(i, s.done - 1), change = i ? (cols.c[i] / cols.c[i - 1] - 1) * 100 : null;
   $("coinRead").replaceChildren(el("div", {}, el("span", {}, coinCandleName(i)), ...[["O", "o"], ["H", "h"], ["L", "l"], ["C", "c"]].map(([name, k]) => pair(name, coinNum(cols[k][i] / 100))), ...(change === null ? [] : [el("strong", { className: tone(change) }, coinSigned(change))]), pair("Vol", coinNum(cols.v[i]) + " " + coinLook.coin)),
+    ...(coinTaker() ? [el("div", { id: "coinTakerRead" }, pair("Taker buy share", coinShare(cols.v[i], cols.b[i])), pair("Taker delta", coinAmount(Coin.takerDelta(cols.v[i], cols.b[i]))), ...(s.forming && i >= s.done ? [el("span", {}, "(still forming)")] : []))] : []),
     el("div", {}, ...COIN_STUDIES.filter(([id]) => COIN_LINES[id] && coinHas(id)).map(([id, name]) => pair(name, coinValue(coinStudy(id, COIN_LINES[id])[at]))),
       ...(coinHas("bb") ? [pair("Bollinger", missing(coinBands().upper[at]) ? "no value" : coinValue(coinBands().lower[at]) + " to " + coinValue(coinBands().upper[at]))] : [])));
 }
