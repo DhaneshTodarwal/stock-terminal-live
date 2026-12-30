@@ -1146,13 +1146,19 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <div id="djToday"></div>
       <details class="more" id="djRules"><summary>The rules, and what was chosen here</summary><div id="djRuleText"></div></details></section>
     <section class="card" aria-labelledby="djStocks"><h2 id="djStocks">DJ Stocks <span class="tag">PAPER</span></h2>
-      <p class="small">Choose a day: which shares were in the list, and what they did after it.</p>
-      <div class="dj-pick"><div class="chips" id="djChips" role="group" aria-label="Quick choice of the day"><button type="button" class="btn" data-back="1">Yesterday</button><button type="button" class="btn" data-back="2">2 days ago</button><button type="button" class="btn" data-back="10">10 days ago</button></div>
+      <p class="small">Choose a day: which shares were in the list, and what they did after it. The quick buttons count <strong>trading days</strong> only, so weekends and holidays are skipped.</p>
+      <div class="dj-pick"><div class="chips" id="djChips" role="group" aria-label="Quick choice of the day"><button type="button" class="btn" data-back="1">Last trading day</button><button type="button" class="btn" data-back="2">2 trading days ago</button><button type="button" class="btn" data-back="10">10 trading days ago</button></div>
         <div><label for="djDate">Day</label><input type="date" id="djDate"></div></div>
       <div id="djDay" aria-live="polite"></div></section>
     <section class="card" aria-labelledby="djRange"><h2 id="djRange">Backtest of a range <span class="tag">PAPER</span></h2>
-      <p class="note"><strong>Edge: NOT PROVEN. Past performance is no guarantee of future results.</strong> The records of the chosen days, counted. Nothing here says what comes next.</p>
+      <p class="note"><strong>Edge: NOT PROVEN. Past performance is no guarantee of future results.</strong> Nothing here says what comes next.</p>
+      <ol class="list small"><li><strong>Step 1:</strong> choose the From and To dates.</li><li><strong>Step 2:</strong> press <strong>Run backtest</strong>.</li><li><strong>Step 3:</strong> read the Result below. It appears here automatically.</li></ol>
+      <div class="chips" id="djMonths" role="group" aria-label="Quick backtest range"><button type="button" class="btn" data-months="1">1 month</button><button type="button" class="btn" data-months="2">2 months</button><button type="button" class="btn" data-months="3">3 months</button><button type="button" class="btn" data-months="5">5 months</button></div>
       <div class="filters"><div><label for="djFrom">From</label><input type="date" id="djFrom"></div><div><label for="djTo">To</label><input type="date" id="djTo"></div></div>
+      <details class="more"><summary>Why 224 shares? Why can months take time?</summary>
+        <p class="small"><strong>224 shares:</strong> these are the NSE shares that have futures (F&amp;O), from Upstox's public list. The video rule only checks F&amp;O shares, because the OI check needs futures/options. It does not check every NSE share.</p>
+        <p class="small"><strong>2–5 months:</strong> yes, choose 1, 2, 3 or 5 months above, then press Run backtest. Upstox gives candles one share at a time, so the app asks for about 224 daily histories, then 5-minute candles only for shares that moved 2% or more. That is why it takes time and shows progress. The app stops near its own request limit instead of troubling Upstox; saved days are not asked for again.</p>
+        <p class="small"><strong>Oracle server plan:</strong> your server already saves OI and candle data. Once it is connected safely, past OI can come from there and months can become faster. It is not connected to this page yet, so today past days honestly say the OI check was skipped.</p></details>
       <div id="djRangeBox" aria-live="polite"></div></section>
   </div>
 
@@ -12784,7 +12790,7 @@ function tickSectors() { if (view === "home" && isLive()) { showSectors(); fillS
 // The rules are in ui_dj.js. Paper only: nothing here can place an order, and no zone, plan or alert of the page reads anything from it.
 // It works in Live mode with Upstox, while the page is open: 9:20 list, 9:25 levels, breaks until 10:30, exits, end of the day. The records
 // (one for each day) are saved with the profile and synced like paper trades. OI snapshots stay in this browser.
-const djKey = "stock-terminal.dj.live", djOiKey = "stock-terminal.djoi", DJ_OI = "current_month", DJ_LANES = 4, DJ_FIRST = "2022-02-01", DJ_RANGE = 20; // Upstox has minutes from January 2022; DJ_RANGE: days, one request for each share
+const djKey = "stock-terminal.dj.live", djOiKey = "stock-terminal.djoi", DJ_OI = "current_month", DJ_LANES = 4, DJ_FIRST = "2022-02-01", DJ_RANGE = 160; // Upstox has minutes from January 2022; DJ_RANGE: calendar days in one run (about 5 months)
 let djShares = DATA.fno.shares, djGap = 150; // ms between the requests of a backtest: under 500 a minute
 let djText, djRev = 0, djList = [], djBusy = "", djJob = null, djWork = null, djPick = "", djSeen = "", djDaily = new Map();
 // djJob: { client, day, tries, retryAt, error, asked, slot, before: Map(symbol -> candles of the days before), oiOff }. djWork: a running or ended backtest { text, stop, busy, error, note }
@@ -12798,6 +12804,8 @@ function djDays() { // read again only when the stored text changed
 const djDay = day => djDays().find(d => d.day === day) || null;
 function djStore(...records) { save(djKey, records.reduce(DJ.put, djDays())); showDj(); showDjJournal(); }
 const djBack = (iso, n) => new Date(Date.parse(iso + "T00:00:00Z") - n * 86400000).toISOString().slice(0, 10);
+const djIsTrading = iso => { const d = new Date(iso + "T00:00:00Z").getUTCDay(); return d > 0 && d < 6 && !CAL.holidays.includes(iso); };
+function djTradingBack(iso, n) { let day = iso; for (let left = n; left > 0;) { day = djBack(day, 1); if (djIsTrading(day)) left--; } return day; } // quick buttons count trading days, never a weekend or holiday
 const djError = e => e instanceof Live.LiveError ? e : new Live.LiveError("format", "Unexpected error");
 // Runs work(item) for all, a few side by side. One share that fails is counted; what would fail for all of them stops everything.
 async function djEach(items, work, { lanes = DJ_LANES, on = () => true } = {}) {
@@ -12968,13 +12976,16 @@ async function djRunRange(from, to) {
       if (!on()) return;
       const rows = await dailyOf(item);
       rows.forEach((c, i) => { const d = days.get(c.date); if (!d || !i) return; d.known++; if (DJ.mayMove(c, rows[i - 1].close)) d.found.push({ symbol: item.symbol, previous: rows[i - 1].close, daily: c }); });
-      if (++n % 10 === 0) say("Daily candles: " + n + " of " + items.length + " shares");
+      if (++n % 10 === 0) say("Daily candles: " + n + " of " + items.length + " shares (" + Math.round(n / items.length * 100) + "%)");
     }, { on });
     if (!on()) return;
-    const names = [...new Set([...days.values()].flatMap(d => d.found.map(s => s.symbol)))], bars = new Map(), first = djBack(wanted[0], 7), end = wanted[wanted.length - 1], nifty = await mine.bars(Live.NIFTY, 5, first, end);
-    if (mine.sent + names.length > 1400) throw new Live.LiveError("budget", "Near the limit");
+    const names = [...new Set([...days.values()].flatMap(d => d.found.map(s => s.symbol)))], bars = new Map(), first = djBack(wanted[0], 7), end = wanted[wanted.length - 1];
+    const chunks = []; for (let a = first; a <= end;) { const b = djBack(a, -30) < end ? djBack(a, -30) : end; chunks.push([a, b]); a = djBack(b, -1); } // at most 31 days a request, so months stay possible
+    const barsOf = async item => { const out = []; for (const [a, b] of chunks) { await slow(); out.push(...await mine.bars(item, 5, a, b)); } return out; };
+    const nifty = await barsOf(Live.NIFTY);
+    if (mine.sent + names.length * chunks.length > 1400) throw new Live.LiveError("budget", "Near the limit");
     n = 0;
-    await djEach(names, async symbol => { await slow(); if (!on()) return; bars.set(symbol, await mine.bars(itemOf(symbol), 5, first, end)); if (++n % 10 === 0) say("5-minute candles: " + n + " of " + names.length + " shares"); }, { on });
+    await djEach(names, async symbol => { if (!on()) return; bars.set(symbol, await barsOf(itemOf(symbol))); if (++n % 5 === 0 || n === names.length) say("5-minute candles: " + n + " of " + names.length + " shares (" + Math.round(n / names.length * 100) + "%)"); }, { on });
     if (!on()) return;
     const made = [], empty = [];
     for (const [day, d] of days) {
@@ -13048,21 +13059,21 @@ function djWorkNodes(from, to) {
   return [w.error ? warnNote(Live.explain(w.error).join(". ") + " Nothing was saved.") : djSmall(w.note)];
 }
 function djRunButton(text, from, to) {
-  if (!djPossible()) return djSmall("Working out a missing day needs Live mode with your own Upstox token. Saved days are shown without it.");
   const b = button(text, () => djRunRange(from, to), "btn primary");
   b.dataset.keep = "run " + from + to;
-  b.disabled = Boolean(djBusy || (djWork && djWork.busy));
-  return b;
+  b.disabled = !djPossible() || Boolean(djBusy || (djWork && djWork.busy));
+  return djPossible() ? b : el("div", {}, b, djSmall("To run it, first open Live mode with your own Upstox token in Settings. Saved results below are shown without it."));
 }
 const djWeekday = iso => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date(iso + "T00:00:00Z").getUTCDay()];
 function djHistory() {
+  if (!djPick) return [];
   const day = djPick, rec = djDay(day), today = todayNow(), head = el("h3", {}, niceDate(day) + ", " + djWeekday(day));
   if (rec) return [head, ...djDayNodes(rec), ...djWorkNodes(day, day)];
   if (day > today) return [head, emptyState("cal", "This day has not come yet.")];
-  if (["Saturday", "Sunday"].includes(djWeekday(day)) || CAL.holidays.includes(day)) return [head, emptyState("cal", "No trading on this day" + (CAL.holidays.includes(day) ? ": it is on the holiday list." : ": it was a weekend."), "Choose another day.")];
+  if (!djIsTrading(day)) { const before = djTradingBack(day, 1), go = button("Show " + niceDate(before) + " instead", () => djChoose(before), "btn primary"); go.dataset.keep = "before " + day; return [head, emptyState("cal", "No trading on this day" + (CAL.holidays.includes(day) ? ": it is on the holiday list." : ": it was a weekend."), "The last trading day before it was " + niceDate(before) + "."), go]; }
   if (day < DJ_FIRST) return [head, emptyState("cal", "Upstox has 5-minute candles from January 2022 on.", "Choose a later day.")];
   if (day === today) return [head, emptyState("cal", "Nothing is saved for today yet.", "Today's list is made above, at 9:20. A missed day can be worked out from candles from tomorrow on.")];
-  return [head, emptyState("cal", "Nothing is saved for this day.", "It can be worked out from Upstox's old candles: about " + djShares.length + " requests and more, one after another. " + DJ.LABELS.noOi + "."), djRunButton("Work out this day", day, day), ...djWorkNodes(day, day)];
+  return [head, emptyState("cal", "Nothing is saved for this day.", "It can be worked out from Upstox's old candles: about " + djShares.length + " requests and more, one after another. " + DJ.LABELS.noOi + "."), djRunButton("Run backtest for this day", day, day), ...djWorkNodes(day, day)];
 }
 function djResultRow({ day, s, r }) {
   return el("li", {}, el("strong", {}, s.symbol + ", " + (s.entry.side > 0 ? "long" : "short")), el("strong", { className: r ? tone(r.points) : "" }, r ? signed(r.points, " points") : "Open"),
@@ -13079,8 +13090,8 @@ function djRangeNodes() {
   const from = $("djFrom").value, to = $("djTo").value, span = from && to ? (Date.parse(to) - Date.parse(from)) / 86400000 + 1 : 0;
   if (!from || !to) return [djSmall("Choose both days.")];
   if (from > to) return [djSmall("The first day must not be after the last one.")];
-  const list = djSaved(from, to), run = from < DJ_FIRST ? djSmall("Upstox has 5-minute candles from January 2022 on.") : span > DJ_RANGE ? djSmall("Missing days can be worked out for at most " + DJ_RANGE + " calendar days at a time. Saved days are shown for any range.") : djRunButton("Work out the missing days", from, to);
-  return [...(list.length ? djSummaryNodes(list) : [emptyState("cal", "Nothing is saved for these days.")]), run, ...djWorkNodes(from, to)];
+  const list = djSaved(from, to), run = from < DJ_FIRST ? djSmall("Upstox has 5-minute candles from January 2022 on.") : span > DJ_RANGE ? djSmall("One run can cover at most " + DJ_RANGE + " calendar days. Choose a shorter range, then press Run backtest. Saved days are shown for any range.") : djRunButton("Run backtest", from, to);
+  return [run, ...djWorkNodes(from, to), el("h3", {}, "Result"), ...(list.length ? djSummaryNodes(list) : [emptyState("cal", "No result yet for these days.", "Press Run backtest above. The result will appear here.")])];
 }
 function djRuleNodes() {
   const li = text => el("li", {}, text);
@@ -13115,23 +13126,24 @@ function showDj() {
   $("djSound").textContent = "Alert sound: " + sound[0] + ". " + (soundNow() === "ready" ? "It plays when a 9:25 level breaks while this page is open." : sound[1]);
   $("djMute").textContent = soundOn ? "Mute" : "Turn sound on";
   $("djMute").disabled = $("djSoundTest").disabled = soundNow() === "unsupported";
-  for (const b of $("djChips").children) b.setAttribute("aria-pressed", String(djBack(p.day, Number(b.dataset.back)) === djPick));
+  for (const b of $("djChips").children) b.setAttribute("aria-pressed", String(djTradingBack(todayNow(), Number(b.dataset.back)) === djPick));
   djPut($("djDay"), djHistory());
   djPut($("djRangeBox"), djRangeNodes());
 }
 function openDj() {
   const today = todayNow();
-  if (!djPick) djChoose(djBack(today, 1));
+  if (!djPick) djChoose(djTradingBack(today, 1));
   for (const id of ["djDate", "djFrom", "djTo"]) Object.assign($(id), { min: DJ_FIRST, max: today });
-  if (!$("djTo").value) { $("djTo").value = today; $("djFrom").value = djBack(today, 13); }
+  if (!$("djTo").value) { $("djTo").value = djTradingBack(today, 1); $("djFrom").value = djTradingBack(today, 10); }
   if (!$("djRuleText").firstChild) $("djRuleText").replaceChildren(...djRuleNodes());
   djSeen = "";
   showDj();
 }
 function djChoose(day) { djPick = day; $("djDate").value = day; showDj(); }
-for (const b of $("djChips").children) b.addEventListener("click", () => djChoose(djBack(todayNow(), Number(b.dataset.back))));
+for (const b of $("djChips").children) b.addEventListener("click", () => djChoose(djTradingBack(todayNow(), Number(b.dataset.back))));
 $("djDate").addEventListener("change", () => { if ($("djDate").value) djChoose($("djDate").value); });
 for (const id of ["djFrom", "djTo"]) $(id).addEventListener("change", () => showDj());
+for (const b of $("djMonths").children) b.addEventListener("click", () => { const to = djTradingBack(todayNow(), 1), d = new Date(to + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() - Number(b.dataset.months)); let from = d.toISOString().slice(0, 10); if (!djIsTrading(from)) from = djBack(djTradingBack(from, 1), -1); while (!djIsTrading(from)) from = djBack(from, -1); $("djTo").value = to; $("djFrom").value = from; showDj(); });
 $("djMute").addEventListener("click", () => { $("soundSwitch").click(); showDj(); }); // the one switch of the Alerts page
 $("djSoundTest").addEventListener("click", () => { $("soundTest").click(); });
 // Risk and paper trades: the same records, beside the journal. They are apart from it on purpose: its exit rules, brakes and statistics are for swing trades.
