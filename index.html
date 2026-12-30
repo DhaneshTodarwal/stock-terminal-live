@@ -493,6 +493,8 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 .item { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 0 var(--s3); align-items: baseline; border-top: 1px solid var(--line); padding: 8px 0; }
 .item > :last-child { font-weight: 600; text-align: right; }
 .item .small { color: var(--muted); }
+.zone-why:not([hidden]) { display: block; font-size: var(--t-xs); } .zone-wait { font-weight: 500; border-style: dashed; } /* Find a stock */
+.zone-key.zone-key { gap: 6px var(--s4); margin: 0 0 var(--s3); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } .zone-key.zone-key li { display: flex; align-items: baseline; gap: 8px; } #zoneMore { padding: var(--s3) 0; }
 #topSetups { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); margin-top: var(--s3); } #topSetups > :not(.top-setup) { grid-column: 1 / -1; }
 .top-setup { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); }
 .top-setup .chips { align-items: center; margin: 0 0 var(--s1); }
@@ -785,6 +787,9 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   --ch-forming: rgba(255,171,102,.12); --ch-shape: rgba(255,171,102,.13); --ch-most: rgba(255,171,102,.26); --ch-outside: rgba(157,182,211,.15); --ch-heat: #7ea9d8;
 }
 
+/* Eight candle sizes do not fit a phone at 44 px each: the row moves sideways instead of shrinking them. */
+@media (max-width: 700px) { :root[data-ui=sky] #coinFrames { min-width: 0; overflow-x: auto; scrollbar-width: none; } :root[data-ui=sky] #coinFrames button { flex: 1 0 46px; } }
+
 /* Shades that Classic writes as fixed greys. */
 :root[data-ui=sky] .mini { box-shadow: 0 4px 10px rgba(10,70,150,.08); }
 :root[data-ui=sky] .tip { box-shadow: 0 4px 14px rgba(10,70,150,.16); }
@@ -813,6 +818,8 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 :root[data-ui=sky] .search .results { color: var(--ink); }
 :root[data-ui=sky] body .bar .strip { min-height: 32px; padding-bottom: 8px; background: none; border: 0; color: var(--sky-ink); font-size: 13px; }
 :root[data-ui=sky] .strip strong, :root[data-ui=sky] .edge { font-weight: 700; }
+/* Prices that are not of today: the words stand out on the sky. */
+:root[data-ui=sky] body:is([data-mode=sample], [data-mode=real]):not([data-view=crypto]) #sourceLabel { padding: 2px 10px; border: 1px solid var(--wait-line); border-radius: 12px; background: var(--wait-wash); color: var(--wait); }
 :root[data-ui=sky] .strip .live { padding: 2px 10px; border-radius: 12px; background: var(--surface); } /* its colours are made for a white ground */
 :root[data-ui=sky] #themeSwitch { width: 44px; min-height: 44px; margin-left: 0; border-color: transparent; border-radius: 22px; background: var(--surface); color: var(--ink); }
 :root[data-ui=sky] #themeSwitch:hover { background: var(--soft); }
@@ -3526,7 +3533,7 @@ const Logic = (() => {
     if (mode === "real") return ["OLD", "Real but old prices" + until + ". This is not today's market."];
     if (!date) return ["LOADING", "No live prices are loaded yet."];
     const scope = " Only your loaded stocks are ranked, not all of NSE.";
-    return fresh ? ["LIVE", "Completed " + name + " days" + until + "." + scope] : ["OLD", name + " prices" + until + " are too old to act on." + scope];
+    return fresh ? ["LAST CLOSE", "Completed " + name + " days" + until + ", not the price of now." + scope] : ["OLD", name + " prices" + until + " are too old to act on." + scope];
   }
 
   return { DAY, isoDay, parseDay, todayIst, freshness, nextSession, exitDate, usable, currentState, search, outsideState, topSetups, nearLists, sellingArea, setupsLabel, banners,
@@ -5060,6 +5067,34 @@ const Sectors = (() => {
   return { DAYS, LIMIT, CAP, FEW, EDGE, LABEL, BATCH, DETAIL_PACE, CLOSED_PACE, mapOf, change, normal, times, place, lastDay, quotePct, table, shown, pace, batches, fromCandles };
 })();
 if (typeof module !== "undefined") module.exports = Sectors;
+
+// The list on "Find a stock": what is asked for next, how fast, and which kept zones may still be shown. Pure. Tested in tests/test_zonelist.py.
+// A zone itself is always the answer of Logic.analyse() on completed daily candles; nothing here makes one.
+"use strict";
+const ZoneList = (() => {
+  const CHUNK = 60, LANES = 3, GAP = 150, SLOW = 1000, ROOM = [700, 1050]; // rows added at a time; requests side by side; ms between two starts (Upstox: 500 a minute for everything)
+  const LETTERS = { w: "wait", a: "avoid" }, KEEP = 4000, FRESH = 90000, RETRY = 900000;
+  // ms until the next request, by the number sent in 30 minutes. null: none for this list now, so that the open share, the alerts and
+  // the watchlist keep room under the app's own limit of 1,500.
+  const pace = sent => sent < ROOM[0] ? GAP : sent < ROOM[1] ? SLOW : null;
+  // Is what is known about a share still the newest there can be? kept: { epoch, date, retryAt }, last: the newest completed session
+  const due = (kept, now, epoch, last) => !kept || (kept.retryAt ? now >= kept.retryAt : kept.epoch !== epoch && kept.date !== last);
+  // Kept on the device so that a reload does not ask for everything again: only WAIT and AVOID of the newest completed session. A paper
+  // buy zone is never kept: it is worked out again, with the price of that moment. key: provider and name of the zone rules.
+  function pack(kept, key, last) {
+    const rows = {};
+    for (const [symbol, k] of [...kept].slice(-KEEP)) { const letter = Object.keys(LETTERS).find(l => LETTERS[l] === k.zone); if (letter && k.date === last && !k.error) rows[symbol] = letter; }
+    return { v: 1, key, date: last, rows };
+  }
+  function unpack(raw, key, last) { // stored text is untrusted
+    if (!raw || raw.v !== 1 || raw.key !== key || raw.date !== last || !raw.rows || typeof raw.rows !== "object" || Array.isArray(raw.rows)) return new Map();
+    return new Map(Object.entries(raw.rows).filter(([symbol, l]) => /^[A-Z0-9&_-]{1,25}$/.test(symbol) && Object.hasOwn(LETTERS, l)).slice(0, KEEP).map(([symbol, l]) => [symbol, { zone: LETTERS[l], date: last, epoch: null, why: "", retryAt: 0 }]));
+  }
+  // A paper buy zone needs a price of now while the market is open. quote: { price, at }
+  const priceOld = (quote, open, now) => open && !(quote && now - quote.at <= FRESH);
+  return { CHUNK, LANES, FRESH, RETRY, pace, due, pack, unpack, priceOld };
+})();
+if (typeof module !== "undefined") module.exports = ZoneList;
 
 // The pooled test: the frozen rule over all stocks that have prices here, against random liquid shares on the same dates.
 // Pure: no DOM, no storage, no clock, and no real chance (every "random" draw comes from a fixed seed). Tested in tests/test_pooled.py.
@@ -7628,7 +7663,7 @@ if (typeof module !== "undefined") module.exports = Feed;
 const Profile = (() => {
   const PREFIX = "stock-terminal.", ROUNDS = 210000, MAX = 8;
   // Shared by all profiles of this browser: connections with their secrets, downloaded lists, and the profiles themselves.
-  const DEVICE = ["upstox", "master", "candles", "ai", "profiles", "cloud"];
+  const DEVICE = ["upstox", "master", "candles", "zones", "ai", "profiles", "cloud"];
   const cleanName = v => typeof v === "string" ? v.replace(/[\s\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, 30).trim() : "";
   const goodPin = p => p && typeof p === "object" && /^[0-9a-f]{32}$/.test(p.salt) && /^[0-9a-f]{64}$/.test(p.hash) && Number.isInteger(p.rounds) && p.rounds >= 1000 && p.rounds <= 5e6;
   // Stored text is untrusted. -> { active, list: [{ id, name, pin }] }; the first profile has the id "main" and always exists.
@@ -9075,16 +9110,7 @@ $("q").addEventListener("keydown", e => {
     choose(hits[Math.max(active, 0)]);
   }
 });
-// The Search page lists everything, so nobody has to know a symbol.
-function showSearchList() { // only while it can be seen, like showHome()
-  if (view !== "search") return;
-  const names = listed().slice(0, 60), more = listed().length - names.length;
-  $("searchHome").replaceChildren(...names.map(n => {
-    const s = loaded(n.symbol);
-    return el("div", { className: "item" }, opener(n), el("span", { className: "small" }, n.name), s ? pill(answerOf(s).zone) : el("span", { className: "small" }, "Open to load"));
-  }), ...(more > 0 ? [el("p", { className: "muted small" }, "And " + num(more, 0) + " more. Type a name above to find them.")] : []),
-  ...(!isLive() && DATA.universe.count ? [el("p", { className: "muted small" }, "The search box also finds " + num(DATA.universe.count, 0) + " NSE shares (list of " + niceDate(DATA.universe.asOf) + "). Prices for the others need a live connection.")] : []));
-}
+// The list on the Search page, with a zone for every share: ui_zonelist.js.
 
 // ---------- chart ----------
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -9665,7 +9691,7 @@ function showSetup() {
   if (now !== s.state && old) reasons.unshift("The data is not fresh, so the earlier state no longer applies. "
     + "State on the " + date + " data: " + s.state + ".");
   else if (old) reasons.unshift("The data ends on " + date + ". It is not live.");
-  box.replaceChildren(stateTag(now), el("p", { className: "muted" }, date + " data (" + { real: "old, not live", sample: "SAMPLE", live: client && client.name + ", completed day" }[mode] + "). " + s.edge + "."),
+  box.replaceChildren(stateTag(now), el("p", { className: "muted" }, date + " data (" + { real: "old, not live", sample: "SAMPLE", live: client && client.name + ", completed day" }[mode] + ")."),
     list(reasons), ...(s.cautions.length ? [el("p", {}, el("strong", {}, "Cautions")), list(s.cautions)] : []),
     el("p", { className: "note" }, s.rule_note));
   box.firstChild.classList.add("big");
@@ -9732,10 +9758,13 @@ function showTopSetups() {
     el("div", { className: "chips" }, opener(s), ...(old ? [el("span", { className: "small" }, "Then:")] : []), pill(zone, old), ...eventTags(s.symbol), el("span", { className: "muted small" }, niceDate(date) + " close")),
     el("p", { className: "small" }, reason),
     el("dl", {}, ...[["Entry area", range(p.low, p.high)], ["Stop loss", rupees(p.stop)], ["First target (reference)", rupees(p.target) + (p.measured ? ", " + Logic.NO_RESISTANCE : "")]]
-      .map(([label, value]) => el("div", {}, el("dt", {}, label), el("dd", {}, value)))))),
+      .map(([label, value]) => el("div", {}, el("dt", {}, label), el("dd", {}, value)))), ...nowLine(s))),
   ...(found.length ? [] : [emptyState("pause", all.length ? "No stock has an entry plan now. Waiting is part of the plan." : "Nothing to rank yet.")]),
   el("p", { className: "muted small" }, "Order: buy zone first, then most checks passed, then nearest to the entry area. Not a prediction and not advice."));
 }
+// Live: the list is about the last close, so the price of now stands beside it, with a warning if it has left the plan. showQuotes() keeps it current.
+const liveWarning = s => { const q = quoteOf(s.symbol), a = q && !isOld(s) ? dayAnswer(s) : null, note = a && a.plan ? Live.priceNote(a.plan, q.price) : null; return note && note.bad ? note.text : ""; };
+const nowLine = s => { const text = liveWarning(s); return !quoteOf(s.symbol) ? [] : [el("p", { className: "small" }, "Price now: ", el("strong", {}, priceCell(s))), ...(text ? [warnNote(text)] : [])]; };
 // Two lists of distances on the levels of the zone answers. Facts only: nothing here is a signal, a score or a promise.
 const farWords = gap => gap === 0 ? "Inside the area" : (Math.abs(gap) < 0.05 ? "Under 0.1" : num(Math.abs(gap), 1)) + "% " + (gap > 0 ? "above" : "below") + " the area";
 function showNear() {
@@ -9750,10 +9779,10 @@ function showNear() {
   const fact = (label, value, wide = false) => el("div", { className: wide ? "wide" : "" }, el("dt", {}, label), el("dd", {}, value));
   const line = (r, name) => {
     const p = r.plan, word = Logic.ZONES[r.zone].label.split(/ \(| — /)[0];
-    const row = el("li", {}, el("div", { className: "near-top" }, opener(r.stock), ...(r.old ? [el("span", { className: "small" }, "Then:")] : []), pill(r.zone, r.old), ...eventTags(r.stock.symbol), el("span", { className: "small" }, farWords(r.gap))),
+    const row = el("li", {}, el("div", { className: "near-top" }, opener(r.stock), ...(r.old ? [el("span", { className: "small" }, "Then:")] : []), pill(r.zone, r.old), ...eventTags(r.stock.symbol), el("span", { className: "small" }, isLive() ? "At the close: " + farWords(r.gap).replace(/^[IU]/, c => c.toLowerCase()) : farWords(r.gap))),
       el("dl", {}, fact("Close, " + niceDate(r.date), rupees(r.close)), ...(name ? [fact(name[0].toUpperCase() + name.slice(1), r.area.low === r.area.high ? rupees(r.area.low) : range(r.area.low, r.area.high))] : []),
         ...(p ? [fact("Entry area", range(p.low, p.high)), fact("Stop loss", rupees(p.stop)), fact("First target (reference)", rupees(p.target) + (p.measured ? ", " + Logic.NO_RESISTANCE : ""), p.measured)] : [fact("Entry area, stop, target", "None, no paper plan")])),
-      el("p", { className: "small muted" }, "Why " + word + ": " + r.reason));
+      ...nowLine(r.stock), el("p", { className: "small muted" }, "Why " + word + ": " + r.reason));
     row.addEventListener("click", e => { const b = row.querySelector("button"); if (b && !e.target.closest("button") && !String(getSelection())) b.click(); }); // the name is the button; the row only makes it bigger
     return row;
   };
@@ -9956,7 +9985,7 @@ function showWatch() { // only while it can be seen, like showHome()
       });
       return el("div", { className: "row" },
         el("div", { className: "top" }, opener(s), pill(answerOf(s).zone)),
-        el("dl", {}, ...(isLive() ? [el("dt", {}, "Latest price"), el("dd", {}, priceCell(s))] : []), ...pairs([["Close (" + niceDate(f.date) + ")", rupees(f.close)]]), el("dt", {}, "Distance to trigger"), distance),
+        el("dl", {}, ...(isLive() ? [el("dt", {}, "Latest price"), el("dd", {}, priceCell(s))] : []), ...pairs([["Close (" + niceDate(f.date) + ")", rupees(f.close)]]), el("dt", {}, isLive() ? "From that close to the trigger" : "Distance to trigger"), distance),
         named(button("Add alert", () => { openSymbol(s.symbol); go("detail"); openAlertForm(); }), "Add alert for " + s.symbol),
         el("details", { className: "more", open: sorted }, el("summary", {}, "Trigger and more facts"),
         el("dl", {}, ...pairs([["Volume tier", s.tier],
@@ -10015,7 +10044,8 @@ function readMoney() {
 readMoney();
 // The two boxes are in Settings, once for the whole app. Beside a quantity stand their values and the way to them.
 const moneyWords = () => { const [capital, risk] = ["cCapital", "cRisk"].map(readNumber); return "capital " + rupees(capital, capital % 1 ? 2 : 0) + " and risk " + num(risk).replace(/\.?0+$/, "") + "%"; };
-const moneyLine = () => [el("span", {}, "Worked out from your " + moneyWords() + "."), button("Change capital and risk", openMoney, "btn small-btn")];
+const moneyWhose = () => { const m = readJson(moneyKey); return m && m.capital > 0 ? "your " : "the example "; }; // until something was entered, the amounts are not the user's
+const moneyLine = () => [el("span", {}, "Worked out from " + moneyWhose() + moneyWords() + "." + (moneyWhose() === "your " ? "" : " Enter your own.")), button("Change capital and risk", openMoney, "btn small-btn")];
 function openMoney() {
   go("settings");
   $("moneyCard").scrollIntoView({ block: "start" });
@@ -10107,7 +10137,7 @@ function showAnswer() {
     deal.error ? level("", "Quantity", "—", deal.error)
       : level("", "Quantity (paper)", num(deal.quantity, 0) + " shares", lossRange(p, deal.quantity) + " lost if the stop hits. A gap down can cost more."),
     level("", "Risk : Reward", "1 : " + num(p.rr, 1), p.measured ? "Always about 1 : 2 here, because the reference is made from the risk" : "")),
-    el("p", { className: "small muted" }, "Counted from an entry at " + rupees(p.entry) + ". Target basis: " + p.targetBasis + "." + (old ? "" : " Close against the area: " + chaseWords(p.chase) + ".") + (deal.error ? "" : " The higher loss is from an entry at the top of the area, with charges and " + num(Exits.SLIPPAGE) + "% slippage on each side.")), el("p", { className: "small muted", id: "sizeFrom" }, "Quantity from your " + moneyWords() + ". ", button("Change", openMoney, "link")), ...brokerNote(p)]
+    el("p", { className: "small muted" }, "Counted from an entry at " + rupees(p.entry) + ". Target basis: " + p.targetBasis + "." + (old ? "" : " Close against the area: " + chaseWords(p.chase) + ".") + (deal.error ? "" : " The higher loss is from an entry at the top of the area, with charges and " + num(Exits.SLIPPAGE) + "% slippage on each side.")), el("p", { className: "small muted", id: "sizeFrom" }, "Quantity from " + moneyWhose() + moneyWords() + ". " + (moneyWhose() === "your " ? "" : "You have not entered yours yet. "), button("Change", openMoney, "link")), ...brokerNote(p)]
     : [el("p", { className: "note" }, cardsOff ? "Entry area: not shown while your drawdown brake is on." : a.blocks.length ? "Entry area: none. No paper plan is made for this share: see the reason above." : a.zone === "avoid" || a.chartZone === "avoid" ? "Entry area: none. There is no paper buy plan while the chart is in this zone." : "No entry, stop or target can be shown here.")]));
   $("exitCard").hidden = index;
   if (!index) showExit("exitBox", p && !deal.error ? { entry: p.entry, stop: p.stop, qty: deal.quantity, budget: capital * risk / 100 } : null);
@@ -10997,13 +11027,15 @@ function zoneCell(r) { // old prices are never shown as a live zone
   const s = loaded(r.symbol), now = answerOf(s).zone;
   return now === r.zone ? pill(r.zone) : el("span", {}, pill(now), " ", el("span", { className: "muted" }, "read " + Logic.ZONES[r.zone].label.split(/ \(| — /)[0]));
 }
+// Live: the tables are about completed days, so the day is named beside the tag LIVE.
+function closeWords() { const day = isLive() && tradable().map(s => s.facts.date).sort().pop(); return day ? " Values up to the close of " + niceDate(day) + ", not the price of now." : ""; }
 function showScan() {
   if (view !== "scan") return;
   const rows = screenRows(), f = screenState.filter, sectors = [...new Set([...rows.map(r => r.sector), ...(f.sector ? [f.sector] : [])])].sort(), { key, down } = screenState.sort, old = rows.length > 0 && tradable().every(isOld);
   if ([...$("fSector").options].map(o => o.value).join() !== ["", ...sectors].join()) { $("fSector").replaceChildren(el("option", { value: "" }, "Any"), ...sectors.map(s => el("option", { value: s }, s))); fillFilters(); }
   const active = JSON.stringify(f);
   for (const b of $("presets").children) b.setAttribute("aria-pressed", String(JSON.stringify(Study.readFilter(Study.PRESETS[b.dataset.preset][1])) === active));
-  $("scanIntro").textContent = SET.label + ". " + (isLive() ? "Only stocks already loaded are scanned: your watchlist, alerts, trades and skipped signals. Add stocks to the watchlist to widen it." : "All " + rows.length + " stocks of this data set.")
+  $("scanIntro").textContent = SET.label + ". " + (isLive() ? "Only stocks already loaded are scanned: your watchlist, alerts, trades and skipped signals. Add stocks to the watchlist to widen it. " + closeWords().trim() : "All " + rows.length + " stocks of this data set.")
     + (old ? " The prices are old, so every zone is NO DATA now; the older reading is shown beside it for practice." : "");
   const { rows: found, unknown } = Study.screen(rows, f), bad = FIELDS.some(([id]) => $(id).getAttribute("aria-invalid") === "true");
   $("scanCount").replaceChildren(el("strong", {}, counted(found.length, "stock") + " of " + rows.length), (unknown ? ". " + counted(unknown, "stock") + " left out because a value is not known" : "") + "." + (bad ? " One box does not hold a number and is ignored." : ""));
@@ -11025,13 +11057,14 @@ function showScan() {
   const hasRs = rows.some(r => !missing(r.rs)), by = hasRs ? "rs" : "ret3", tag = SET.tag;
   $("strengthTitle").textContent = hasRs ? "Relative strength ranking" : "3-month return ranking";
   $("strengthNote").textContent = tag + ". " + (hasRs ? "RS = the stock's return minus Nifty's over 63 sessions, in points. Rank 1 is furthest ahead." : "This data has no Nifty series, so relative strength cannot be worked out. This is the plain return over 63 sessions.");
+  $("strengthNote").textContent += closeWords();
   const ranked = Study.sortRows(rows.filter(r => !missing(r[by])), by, true);
   $("strength").replaceChildren(ranked.length ? makeTable(["Stock", "Rank", hasRs ? "RS, points" : "3 months", "1 month", hasRs ? "3 months" : "6 months", hasRs ? "6 months" : "RSI"], ranked.map((r, i) =>
     [opener(r), String(i + 1), el("span", { className: tone(r[by]) }, signed(r[by], hasRs ? "" : "%")), signed(r.ret1), signed(hasRs ? r.ret3 : r.ret6), hasRs ? signed(r.ret6) : num(r.rsi, 0)])) : el("p", { className: "muted" }, "Nothing to rank yet."));
   $("strength").firstChild.classList.add("grid-table");
   const table = Study.sectorTable(rows, by);
   $("sectorNote").textContent = tag + ". The middle value of each sector's stocks in this data set, which is only a few companies. Sector names were typed by hand, not taken from the exchange."
-    + (mode === "sample" ? " The prices are made up, so these say nothing about the real sectors." : "");
+    + (mode === "sample" ? " The prices are made up, so these say nothing about the real sectors." : "") + closeWords();
   $("sectors").replaceChildren(table.length ? makeTable(["Sector", "Stocks", hasRs ? "RS, points" : "3 months", "1 month", "Above 50 DMA", "Strongest"], table.map(g =>
     [g.sector, g.count + (g.count < 3 ? " (few)" : ""), el("span", { className: tone(g[by]) }, signed(g[by], hasRs ? "" : "%")), signed(g.ret1), g.above50 === null ? "no data" : num(g.above50, 0) + "%", opener({ symbol: g.best })])) : el("p", { className: "muted" }, "No sector is known for these stocks."));
   $("sectors").firstChild.classList.add("grid-table");
@@ -12330,9 +12363,9 @@ async function startSweep() {
         try {
           const now = Date.now(), candles = await Live.loadCandles(mine.client, item, now, CAL), nifty = loaded(LIVE.nifty);
           if (!on() || !nifty) return;
-          const index = Backtest.fromColumns(nifty.daily, nifty.dates), state = Logic.freshness(candles[candles.length - 1].date, now, CAL);
-          const s = Live.buildStock({ item, candles, index, quote: quotes[item.symbol], freshness: state });
-          mine.rows.push(wideRow(s, state, Logic.analyse({ stock: s, dates: s.dates, fresh: state, market: Live.marketFor(s, nifty), sessions: nifty.dates })));
+          const got = judgeShare(item, candles, quotes[item.symbol], now);
+          keepZone(item.symbol, got, quotes[item.symbol], now); // the list on Find a stock shows it too
+          mine.rows.push(wideRow(got.s, got.state, got.answer));
         } catch (e) { if (problem(e)) return; mine.failed++; }
         showSweep();
       }
@@ -12508,6 +12541,190 @@ $("poolRule").replaceChildren(...(() => { const p = Pooled.RULE.limits, T = Pool
   ["Stop", "The closer of " + p.stopAtrUnderStructure + " ATR under the structure and " + p.stopAtrUnderEntry + " ATR under the entry; over " + p.maxStopPct + "% no trade"], ["Target-reference", "Nearest selling zone, resistance or 52-week high, else 2x the risk (no prior resistance); at least " + p.minRewardRisk + "x the risk"],
   ["Entry and exit", "Next day's open inside the entry area. Out at the stop, the target or the close of session " + p.holdSessions + ". One trade at a time per stock"], ["Costs", num(p.slippagePctPerSide) + "% slippage per side and estimated delivery charges. Test size: " + rupees(T.capital, 0) + " with " + T.riskPct + "% risk"],
   ["Compared with", "Up to " + T.draws + " random liquid EQ shares per trade (seed " + T.seed + "), bought at the same next open with stop, target and entry area at the same distance in %"]].map(([k, v]) => el("li", {}, el("strong", {}, k + ": "), v)); })());
+
+// The list on "Find a stock": every share with its zone, without opening it. The pure part is ui_zones.js.
+// Sample and old data: all shares are there, so all zones are too. Live: the shares of the watchlist, alerts and trades are loaded anyway
+// (ui_connect.js). For the others the daily candles are asked for when their row comes near the screen, a few at a time, through the
+// app's own queue. The candles are thrown away after the answer is made, so 3,000 shares do not fill the memory.
+const zonesKey = "stock-terminal.zones";
+let zoneKept = new Map(), zoneOwner = null, zoneLast = "", zoneStop = null, zoneBusy = false, zoneUnsaved = 0, zoneTurn = 0, zoneAsked = 0;
+// zoneKept: symbol -> { zone, date, epoch, why, retryAt, error, answer, quote }, of the client zoneOwner and the newest session zoneLast
+// zoneStop: { error, retryAt } of a problem that every share would have
+const zoneRows = new Map(), zoneNear = new Set(); // symbol -> { row, cell, why, key }; the symbols near the screen
+let zoneShown = 0, zoneFrom = null, zoneList = [], zoneEye = null, zoneMoreEye = null;
+
+const zoneNewest = now => Live.candleEpoch(now).endsWith("evening") && djIsTrading(Live.today(now)) ? Live.today(now) : Morning.previousSession(Live.today(now), CAL);
+const zoneCacheKey = () => client.source + "|" + Logic.ZONE_RULES;
+function zonesNow() { // the kept zones of this connection; another connection starts empty
+  const last = zoneNewest(Date.now());
+  if (zoneOwner !== client) {
+    zoneOwner = client; zoneStop = null; zoneUnsaved = 0;
+    zoneKept = client && !client.raw ? ZoneList.unpack(readJson(zonesKey), zoneCacheKey(), last) : new Map(); // Angel One leaves nothing behind
+  }
+  zoneLast = last;
+  return zoneKept;
+}
+function saveZones() {
+  if (!zoneUnsaved || !client || client !== zoneOwner || client.raw) return;
+  zoneUnsaved = 0;
+  try { localStorage.setItem(placeOf(zonesKey), JSON.stringify(ZoneList.pack(zoneKept, zoneCacheKey(), zoneLast))); } catch (e) { /* only a convenience */ }
+}
+function forgetZones() { zoneKept = new Map(); zoneOwner = null; zoneUnsaved = 0; forget(zonesKey); }
+// The answer for candles that were just loaded. Also used by the scan of the most traded shares (ui_wide.js).
+function judgeShare(item, candles, quote, now) {
+  const nifty = loaded(LIVE.nifty), index = Backtest.fromColumns(nifty.daily, nifty.dates), state = Logic.freshness(candles[candles.length - 1].date, now, CAL);
+  const s = Live.buildStock({ item, candles, index, quote, freshness: state, warning: client && client.raw ? Angel.rawNote(candles) : null });
+  return { s, state, answer: Logic.analyse({ stock: s, dates: s.dates, fresh: state, market: Live.marketFor(s, nifty), sessions: nifty.dates }) };
+}
+function keepZone(symbol, { answer }, quote, now) {
+  const kept = zonesNow(), epoch = Live.candleEpoch(now), behind = epoch.endsWith("evening") && answer.date < zoneLast; // today's candle is not there yet: asked again later
+  kept.delete(symbol); // the newest is last
+  kept.set(symbol, { zone: answer.zone, date: answer.date, epoch, why: answer.zone === "nodata" ? answer.chartZone ? oldReading(answer) : answer.reason : "", retryAt: behind ? now + ZoneList.RETRY : 0, answer: answer.zone === "buy" ? answer : null, quote: quote || null });
+  if (++zoneUnsaved >= 20) saveZones();
+}
+const listZoneWord = zone => Logic.ZONES[zone].label.split(/ \(| — /)[0];
+const oldReading = a => "Read " + listZoneWord(a.chartZone) + " on " + niceDate(a.date);
+
+// -> { zone: buy | wait | avoid | nodata | null (being checked), why }
+function zoneOfRow(symbol) {
+  const s = loaded(symbol);
+  if (s && !isCopy(s)) { const a = answerOf(s); return { zone: a.zone, why: a.held ? a.reason : a.zone === "nodata" ? a.chartZone ? oldReading(a) : a.reason : "" }; }
+  if (!isLive()) return { zone: "nodata", why: "" };
+  const now = Date.now(), e = LIVE.entries.get(symbol), k = zonesNow().get(symbol), wrong = !k && (e && e.error || zoneStop && zoneStop.error || LIVE.error) || k && k.error;
+  if (wrong) return { zone: "nodata", why: Live.explain(wrong)[0] + "." };
+  if (!client) return { zone: "nodata", why: "Not connected." };
+  const nifty = LIVE.entries.get(LIVE.nifty);
+  if (!k && nifty && nifty.error && !loaded(LIVE.nifty)) return { zone: "nodata", why: "Nifty's own prices could not be loaded, and the rule needs them." };
+  if (!k || k.date !== zoneLast && ZoneList.due(k, now, Live.candleEpoch(now), zoneLast)) return ZoneList.pace(client.sent) === null ? { zone: "nodata", why: "Not checked yet: this app's request limit is near. It goes on by itself." } : { zone: null, why: "" };
+  if (!k.answer) return { zone: k.zone, why: k.why };
+  if (ZoneList.priceOld(k.quote, Live.marketOpen(now, CAL), now)) return { zone: "wait", why: "The rules fit at the last close, but the price of now is not known. Being checked." };
+  const a = k.quote ? Logic.withPrice(k.answer, k.quote.price) : k.answer;
+  return { zone: a.zone, why: a.held ? a.reason : "" };
+}
+function showZone(symbol) {
+  const r = zoneRows.get(symbol);
+  if (!r) return;
+  const { zone, why } = zoneOfRow(symbol), key = zone + "|" + why;
+  if (key === r.key) return;
+  r.key = key;
+  r.cell.replaceChildren(zone ? pill(zone) : el("span", { className: "pill nodata zone-wait" }, "Checking"));
+  r.why.textContent = why;
+  r.why.hidden = !why;
+}
+
+// ---------- the list: 60 rows, and more when its end comes near ----------
+function showSearchList() { // only while it can be seen, like showHome()
+  if (view !== "search") return;
+  if (zoneFrom !== known()) {
+    zoneFrom = known(); zoneList = listed(); zoneShown = 0;
+    for (const eye of [zoneEye, zoneMoreEye]) if (eye) eye.disconnect();
+    zoneRows.clear(); zoneNear.clear();
+    zoneEye = new IntersectionObserver(seen => { for (const x of seen) if (x.isIntersecting) zoneNear.add(x.target.dataset.zoneRow); else zoneNear.delete(x.target.dataset.zoneRow); fillZones(); }, { rootMargin: "800px 0px" });
+    zoneMoreEye = new IntersectionObserver(seen => { if (seen.some(x => x.isIntersecting)) moreRows(); }, { rootMargin: "1200px 0px" });
+    $("searchHome").replaceChildren(el("p", { className: "small", id: "zoneIntro" }), el("ul", { className: "keylist zone-key" }, ...[["buy", "All rules fit. Practise on paper only."], ["wait", "Something is missing. Do not buy now."], ["avoid", "Trend is down or support broke."], ["nodata", "Prices missing or old. Do not decide from it."]].map(([k, t]) => el("li", {}, pill(k), " ", t))),
+      el("div", { id: "zoneRows" }), el("div", { id: "zoneMore" }), ...(!isLive() && DATA.universe.count ? [el("p", { className: "muted small" }, "The search box also finds " + num(DATA.universe.count, 0) + " NSE shares (list of " + niceDate(DATA.universe.asOf) + "). Prices for the others need a live connection.")] : []));
+    moreRows();
+  }
+  for (const symbol of zoneRows.keys()) showZone(symbol);
+  showZoneIntro();
+  fillZones();
+}
+function moreRows() {
+  if (view !== "search" || zoneShown >= zoneList.length) return;
+  const next = zoneList.slice(zoneShown, zoneShown + ZoneList.CHUNK);
+  zoneShown += next.length;
+  $("zoneRows").append(...next.map(n => {
+    const cell = el("span", {}), why = el("span", { className: "zone-why", hidden: true }), row = el("div", { className: "item" }, opener(n), el("span", { className: "small" }, n.name, why), cell);
+    row.dataset.zoneRow = n.symbol;
+    zoneRows.set(n.symbol, { row, cell, why, key: "" });
+    showZone(n.symbol);
+    zoneEye.observe(row);
+    return row;
+  }));
+  const left = zoneList.length - zoneShown, box = $("zoneMore");
+  zoneMoreEye.disconnect(); // observed anew, so that it reports again if the end is still near
+  box.replaceChildren(...(left ? [el("p", { className: "muted small" }, num(left, 0) + " more below. They come as you scroll, or type a name above."), button("Show more", moreRows, "btn small-btn")] : []));
+  if (left) zoneMoreEye.observe(box);
+}
+function showZoneIntro() {
+  const box = $("zoneIntro");
+  if (!box) return;
+  const kind = { sample: "SAMPLE, made-up prices", real: "OLD real prices, not live", live: client ? client.name + ", completed days" : "Not connected" }[mode], nifty = isLive() ? loaded(LIVE.nifty) : null, last = isLive() ? nifty && nifty.facts.date : SET.dates[SET.dates.length - 1];
+  const known = isLive() ? zoneList.filter(n => loaded(n.symbol) || zonesNow().has(n.symbol)).length : zoneList.length;
+  const text = "Zone of each share by the page's own rule, at the " + (last ? niceDate(last) : "last") + " close (" + kind + "). No need to open a share. Paper learning only, not advice."
+    + (isLive() ? " Checked so far: " + num(known, 0) + " of " + num(zoneList.length, 0) + ". The rest are checked by themselves as you scroll. Share list of " + niceDate((readMaster() || {}).date || DATA.universe.asOf) + ", so newer listings can be missing." : "");
+  if (box.textContent !== text) box.textContent = text;
+}
+
+// ---------- live: the candles of the rows near the screen ----------
+const zonesWanted = () => view === "search" && isLive() && Boolean(client) && !document.hidden;
+function zoneQueue(now, busy) { // what is on the screen first, then below it, then above
+  const kept = zonesNow(), epoch = Live.candleEpoch(now), own = new Set(wantedItems().map(i => i.symbol));
+  return zoneList.slice(0, zoneShown).filter(n => zoneNear.has(n.symbol) && !own.has(n.symbol) && !loaded(n.symbol) && !busy.has(n.symbol) && ZoneList.due(kept.get(n.symbol), now, epoch, zoneLast)) // own: fillLive() loads those
+    .map(n => { const { top, bottom } = zoneRows.get(n.symbol).row.getBoundingClientRect(); return { n, far: bottom < 0 ? 1e6 - bottom : Math.max(0, top) }; }).sort((a, b) => a.far - b.far).map(x => x.n);
+}
+async function fillZones() {
+  if (zoneBusy || !zonesWanted() || !loaded(LIVE.nifty) || zoneStop && Date.now() < zoneStop.retryAt || !zoneQueue(Date.now(), new Set()).length) return;
+  zoneBusy = true;
+  const mine = client, turn = ++zoneTurn, busy = new Set(), on = () => client === mine && turn === zoneTurn && zonesWanted() && !(zoneStop && Date.now() < zoneStop.retryAt);
+  let next = 0, asking = null, alone = false;
+  const quotes = new Map(), pause = ms => new Promise(ok => setTimeout(ok, ms));
+  const slot = async () => { const gap = ZoneList.pace(mine.sent), at = performance.now(), from = Math.max(next, at); next = from + (gap || 0); if (from > at) await pause(from - at); };
+  const priceOf = async item => { // one request brings the prices of all rows in the queue. The price also proves which company the candles belong to
+    while (!quotes.has(item.symbol)) {
+      if (!asking) asking = (async () => {
+        const part = [item, ...alone ? [] : zoneQueue(Date.now(), new Set([item.symbol])).filter(n => !quotes.has(n.symbol))].slice(0, 50);
+        let got;
+        try { got = await mine.quotes(part); }
+        catch (e) { if (part.length < 2 || djError(e).kind !== "empty") throw e; alone = true; got = await mine.quotes([item]); part.length = 1; } // one bad share must not stop the prices of the others
+        for (const { symbol } of part) quotes.set(symbol, got.quotes[symbol] || got.problems[symbol] || new Live.LiveError("empty", "No price"));
+      })().finally(() => { asking = null; });
+      await asking;
+    }
+    const q = quotes.get(item.symbol);
+    if (q instanceof Error) throw q;
+    return q;
+  };
+  const worker = async () => {
+    while (on() && ZoneList.pace(mine.sent) !== null) {
+      const item = zoneQueue(Date.now(), busy)[0];
+      if (!item) return;
+      busy.add(item.symbol);
+      try {
+        const quote = await priceOf(item);
+        await slot();
+        if (!on() || !zoneNear.has(item.symbol)) continue; // scrolled past: its turn comes when it is seen again
+        const now = Date.now(), candles = await Live.loadCandles(mine, item, now, CAL);
+        if (client !== mine || !loaded(LIVE.nifty)) return;
+        keepZone(item.symbol, judgeShare(item, candles, quote, now), quote, now);
+        zoneStop = null;
+      } catch (e) {
+        if (client !== mine) return;
+        const error = djError(e), now = Date.now();
+        if (STOPPERS.includes(error.kind) && error.kind !== "denied") { zoneStop = { error, retryAt: Math.max(mine.pausedUntil, now + (error.kind === "token" ? 600000 : 60000)) }; for (const symbol of zoneRows.keys()) showZone(symbol); return; }
+        zonesNow().set(item.symbol, { zone: "nodata", date: "", epoch: null, why: "", error, retryAt: now + (error.kind === "server" ? 60000 : ZoneList.RETRY) });
+      } finally { busy.delete(item.symbol); }
+      showZone(item.symbol);
+      showZoneIntro();
+      await pause(0); // the page stays usable
+    }
+  };
+  try { await Promise.all(Array.from({ length: ZoneList.LANES }, worker)); }
+  finally { zoneBusy = false; saveZones(); for (const symbol of zoneNear) showZone(symbol); }
+}
+// Every second: what became due, and in market hours the prices of the paper buy zones on the screen.
+async function tickZones() {
+  if (!zonesWanted()) return;
+  for (const symbol of zoneNear) showZone(symbol);
+  fillZones();
+  const now = Date.now(), kept = zonesNow(), items = [...zoneNear].filter(s => { const k = kept.get(s); return k && k.answer && !loaded(s); }).map(itemOf).filter(Boolean).slice(0, 50), mine = client;
+  if (!items.length || !Live.marketOpen(now, CAL) || now - zoneAsked < 30000 || ZoneList.pace(mine.sent) === null) return;
+  zoneAsked = now;
+  try { const { quotes } = await mine.quotes(items); if (mine === client) for (const [symbol, q] of Object.entries(quotes)) { const k = zonesNow().get(symbol); if (k) k.quote = q; showZone(symbol); } }
+  catch (e) { /* the row says WAIT once its price is too old */ }
+}
+setInterval(tickZones, 1000);
+window.addEventListener("pagehide", saveZones);
 
 // The Morning page (Home > Morning): facts the page already has, side by side, each with its own day, plus India VIX and index options OI in
 // Live mode. The calculations are in ui_market.js, ui_study.js and ui_morning.js. No score, no advice, and nothing here changes a zone.
@@ -13495,6 +13712,8 @@ function showCoin() {
   press($("coinCoins"), b => b.dataset.coin === coinLook.coin);
   press($("coinSources"), b => b.dataset.source === coinLook.source);
   press($("coinFrames"), b => b.dataset.frame === coinLook.frame);
+  const row = $("coinFrames"), own = row.querySelector("[aria-pressed=true]"); // on a phone New moves the row sideways: the chosen one is in sight
+  if (own && row.scrollWidth > row.clientWidth + 1 && row.dataset.at !== coinLook.frame) { row.dataset.at = coinLook.frame; row.scrollLeft = own.offsetLeft - row.offsetLeft - (row.clientWidth - own.offsetWidth) / 2; }
   for (const b of $("coinFrames").children) { const no = Coin.FRAMES[b.dataset.frame][coinLook.source] === null; b.disabled = no; b.title = no ? coinInfo().name + " makes no " + b.dataset.frame + " candles" : ""; }
   const preset = Coin.presetOf(coinLook.studies);
   press($("coinPresets"), b => b.dataset.preset === preset);
@@ -14800,7 +15019,7 @@ function orgHome() {
   if (!action || !sector || !near) return;
   const dj = el("section", { className: "card org-dj" },
     el("h2", {}, "DJ Stocks aaj ", el("span", { className: "tag" }, "PAPER")),
-    el("p", { className: "small" }, "Morning Momentum Filter ki aaj ki list aur purana result. Paper only."),
+    el("p", { className: "small" }, "Morning Momentum Filter ki aaj ki list aur purana result. List sirf Live mode me banti hai, 9:20 baje. Paper only."),
     button("DJ Stocks aaj dekho", () => go("dj"), "btn primary"));
   dj.dataset.in = "home"; dj.hidden = view !== "home";
   orgAdd(dj, action.parentElement, action);
@@ -15020,8 +15239,10 @@ function wantedItems() {
 }
 function needsLoad(item) {
   const e = LIVE.entries.get(item.symbol);
-  return !e || (e.retryAt ? Date.now() >= e.retryAt : e.epoch !== Live.candleEpoch(Date.now()));
+  return !e || (e.retryAt ? Date.now() >= e.retryAt : e.epoch !== Live.candleEpoch(Date.now()) || lateCandle(e));
 }
+// In the evening the source can be late with today's candle: asked again every 15 minutes until it is there.
+const lateCandle = e => e.epoch.endsWith("evening") && e.candles && e.candles.length > 0 && Date.now() - e.at > 900000 && Live.completed(e.candles, Date.now()).at(-1)?.date < zoneNewest(Date.now());
 const STOPPERS = ["token", "denied", "rate", "blocked", "helper", "offline", "budget"]; // these would fail for every stock
 const LOADERS = 4; // stocks loaded side by side; the client still spaces the requests out
 // One price request for all stocks that still need one. A price proves which company a key belongs to.
@@ -15046,7 +15267,7 @@ async function loadOne(item, mine) { // -> false if loading has to stop for all
   try {
     const { quote, candles } = await Live.loadStock(client, item, nowMs, CAL, quoteFor);
     if (mine !== session) return false;
-    LIVE.entries.set(item.symbol, { item, candles, quote, epoch, retryAt: 0, error: null, record: null });
+    LIVE.entries.set(item.symbol, { item, candles, quote, epoch, at: nowMs, retryAt: 0, error: null, record: null });
     LIVE.error = null;
     if (item.symbol === LIVE.current) setTimeout(keepCopy, 0, item, candles, nowMs);
   } catch (e) {
@@ -15096,7 +15317,7 @@ function keepCopy(item, candles, at) {
   try { localStorage.setItem(copyKey, JSON.stringify({ v: 1, list: copies })); }
   catch (e) { try { localStorage.removeItem(copyKey); } catch (e2) { /* storage is blocked */ } } // it is only a convenience, so it makes room
 }
-function forgetCopies() { copies = null; forget(copyKey); }
+function forgetCopies() { copies = null; forget(copyKey); forgetZones(); }
 function showCopy(symbol) { // -> true if a saved copy is on the page now
   const item = itemOf(symbol), have = item && LIVE.entries.get(symbol), copy = item && !have && client && !client.raw && readCopies().find(c => c.key === item.key);
   if (!copy) return false;
@@ -15332,7 +15553,7 @@ async function pollOnce() {
   if (!stock) showStage();
   if (!asleep() && isLive()) pollTimer = setTimeout(poll, document.hidden ? Math.max(delay, HIDDEN_POLL) : delay);
 }
-let heldBefore = ""; // stocks whose buy zone the live price has taken away
+let heldBefore = ""; // stocks whose buy zone the live price has taken away, and whose plan it has left
 function showQuotes() {
   showMorningNow();
   for (const node of document.querySelectorAll("[data-price]")) {
@@ -15343,7 +15564,7 @@ function showQuotes() {
     if (($("answerTop").dataset.held || "") !== (answerOf(stock).held || "")) keepAlertForm(showAnswer); // the price left the entry area, or came back
     showHead(); showLiveNote(); showIntraday(); drawChart();
   }
-  const held = tradable().filter(s => answerOf(s).held).map(s => s.symbol).join();
+  const held = tradable().map(s => (answerOf(s).held ? s.symbol : "") + liveWarning(s).length).join();
   if (held !== heldBefore) { heldBefore = held; showHome(); showSide(); }
 }
 function liveAlerts() {
@@ -15599,12 +15820,17 @@ document.addEventListener("visibilitychange", () => {
     if (isLive() && client && !asleep()) pollTimer = setTimeout(poll, HIDDEN_POLL);
     return;
   }
-  showLists();
-  if (stock) { keepAlertForm(showAnswer); showHead(); showSetup(); showPlan(); showFacts(); showCompany(); drawChart(); }
-  showLiveBar();
+  showAgain();
   startBars();
   poll();
 });
+function showAgain() {
+  showLists();
+  if (stock) { keepAlertForm(showAnswer); showHead(); showSetup(); showPlan(); showFacts(); showCompany(); drawChart(); }
+  showLiveBar();
+}
+// Sample and old data on a page that is left open: once a session more is missing, the zones of the last look are too old as well.
+setInterval(() => { if (!isLive() && !document.hidden) { const now = Logic.freshness(SET.dates[SET.dates.length - 1], Date.now(), CAL); if (now.state !== fresh.state || now.missed !== fresh.missed) showAgain(); } }, 5000);
 setInterval(() => { if (isLive() && !document.hidden) { showLiveBar(); fillBars(); showMorningNow(); tickSectors(); if (stock) $("priceDate").textContent = quoteOf(stock.symbol) ? quoteWords(quoteOf(stock.symbol)) : $("priceDate").textContent; } }, 1000);
 {
   client = link ? newClient(link) : null;
