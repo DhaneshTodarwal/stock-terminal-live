@@ -918,6 +918,19 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui=sky] :is(.nav button, .more-list button, #skyTabs button):active { transform: none; }
 }
+
+/* ---------- organize (Phase A+B): Home order, More groups, Go deeper, Settings sections ---------- */
+:root[data-ui=sky] .org-more-groups { display: grid; gap: var(--s4); align-items: start; }
+@media (min-width: 1000px) { :root[data-ui=sky] .org-more-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+:root[data-ui=sky] .org-more-search input { width: 100%; min-height: 48px; margin-top: var(--s2); padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 24px; background: var(--sunken); color: var(--ink); font-size: 16px; }
+:root[data-ui=sky] .org-dj { border: 2px solid var(--accent-line); }
+:root[data-ui=sky] :is(.org-dj, .org-tools) .btn { min-height: 48px; padding: 0 22px; font-size: 16px; font-weight: 700; }
+:root[data-ui=sky] .org-fold > summary { min-height: 48px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; cursor: pointer; font-size: 16px; }
+:root[data-ui=sky] .org-fold-body { margin-top: var(--s3); }
+:root[data-ui=sky] .org-set-head { margin: var(--s2) 0 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--sky-ink); }
+:root[data-ui=sky] .org-key-note { border-left: 5px solid var(--avoid); font-weight: 600; }
+:root[data-ui=sky] #actions .btn { min-height: 48px; padding: 0 18px; font-weight: 700; }
+:root[data-ui=sky] #headCard { border: 2px solid var(--accent-line); }
 </style>
 <style>
 /* Plus Jakarta Sans. Copyright 2020 The Plus Jakarta Sans Project Authors (github.com/tokotype/PlusJakartaSans).
@@ -1039,22 +1052,36 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   </div>
 
   <div id="skyPages" hidden></div>
-  <div class="pair even" id="morePage" data-in="more" hidden>
-    <section class="card" aria-labelledby="moreFind"><h2 id="moreFind">Look for shares</h2>
+  <div class="stack" id="morePage" data-in="more" hidden>
+    <section class="card org-more-search"><label for="orgMoreSearch"><strong>Feature dhoondho</strong></label>
+      <input id="orgMoreSearch" type="search" autocomplete="off" placeholder="Jaise: alert, backup, options, DJ">
+      <p class="small muted" id="orgMoreNone" role="status" hidden>Is naam se kuch nahi mila. Doosra shabd try karo.</p></section>
+    <div class="org-more-groups">
+    <section class="card" aria-labelledby="moreOwn"><h2 id="moreOwn">Mera kaam</h2>
+      <ul class="more-list">
+        <li><button type="button" data-more="dj"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-candles"/></svg></i><span><strong>DJ Strategies</strong><small>Morning Momentum Filter and DJ Stocks, paper only</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-more="alerts"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></i><span><strong>Alerts</strong><small>Your price alerts</small></span><b class="count" id="moreAlertCount" hidden></b><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-more="risk"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-risk"/></svg></i><span><strong>Risk aur journal</strong><small>Paper trades, brakes and review</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+      </ul></section>
+    <section class="card" aria-labelledby="moreResearch"><h2 id="moreResearch">Research (advanced)</h2>
       <ul class="more-list">
         <li><button type="button" data-more="search"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></i><span><strong>Find a stock</strong><small>All stocks in this data</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
         <li><button type="button" data-more="scan"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg></i><span><strong>Scanner</strong><small>Screener and relative strength</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
-        <li><button type="button" data-more="market"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg></i><span><strong>Market and breadth</strong><small>Nifty, breadth and sectors</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
-        <li><button type="button" data-more="ruletest"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></i><span><strong>Rule test</strong><small>The frozen rule on past prices</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
-      </ul></section>
-    <section class="card" aria-labelledby="moreOwn"><h2 id="moreOwn">Your own</h2>
-      <ul class="more-list">
-        <li><button type="button" data-more="risk"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-risk"/></svg></i><span><strong>Risk and journal</strong><small>Paper trades, brakes and review</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
-        <li><button type="button" data-more="alerts"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></i><span><strong>Alerts</strong><small>Your price alerts</small></span><b class="count" id="moreAlertCount" hidden></b><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
-        <li><button type="button" data-more="dj"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-candles"/></svg></i><span><strong>DJ Strategies</strong><small>Morning Momentum Filter and DJ Stocks, paper only</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-more="market"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg></i><span><strong>Market ki taakat (Breadth)</strong><small>Nifty, breadth and sectors</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-more="morning"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></i><span><strong>Morning facts (Morning)</strong><small>Subah ke market facts, VIX aur OI</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-more="options"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></i><span><strong>Options seekho (Options basics)</strong><small>Paper learning only, not a recommendation</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-more="ruletest"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></i><span><strong>Meri strategy ka test (Rule test)</strong><small>The frozen rule on past prices</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
         <li><button type="button" data-more="events"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg></i><span><strong>Events</strong><small>Results, ex-dates and expiries</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
-        <li><button type="button" data-more="settings"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></i><span><strong>Settings</strong><small>App look, data, sync and backup</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-org="ask"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></i><span><strong>AI se poochho (Ask AI)</strong><small>Chart ko simple shabdon mein samjho</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
       </ul></section>
+    <section class="card" aria-labelledby="moreAccount"><h2 id="moreAccount">Account</h2>
+      <ul class="more-list">
+        <li><button type="button" data-more="settings"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></i><span><strong>Settings</strong><small>Look, paisa, data connection, safety</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-org="sync"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg></i><span><strong>Sync / Login</strong><small>Cloud sync, apne account se</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-org="backup"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></i><span><strong>Backup</strong><small>Backup file banao ya wapas lao</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button type="button" data-org="help"><i class="more-tile"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></i><span><strong>Help</strong><small>Keyboard shortcuts aur labels ka matlab</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+      </ul></section>
+    </div>
   </div>
 
   <div class="notes">
@@ -13073,7 +13100,7 @@ function djHistory() {
   if (!djIsTrading(day)) { const before = djTradingBack(day, 1), go = button("Show " + niceDate(before) + " instead", () => djChoose(before), "btn primary"); go.dataset.keep = "before " + day; return [head, emptyState("cal", "No trading on this day" + (CAL.holidays.includes(day) ? ": it is on the holiday list." : ": it was a weekend."), "The last trading day before it was " + niceDate(before) + "."), go]; }
   if (day < DJ_FIRST) return [head, emptyState("cal", "Upstox has 5-minute candles from January 2022 on.", "Choose a later day.")];
   if (day === today) return [head, emptyState("cal", "Nothing is saved for today yet.", "Today's list is made above, at 9:20. A missed day can be worked out from candles from tomorrow on.")];
-  return [head, emptyState("cal", "Nothing is saved for this day.", "It can be worked out from Upstox's old candles: about " + djShares.length + " requests and more, one after another. " + DJ.LABELS.noOi + "."), djRunButton("Run backtest for this day", day, day), ...djWorkNodes(day, day)];
+  return [head, emptyState("cal", "Nothing is saved for this day.", "It can be worked out from Upstox's old candles: about " + djShares.length + " requests and more, one after another. " + DJ.LABELS.noOi + "."), djRunButton(uiNow() === "sky" ? "Is din ki list banao" : "Run backtest for this day", day, day), ...djWorkNodes(day, day)];
 }
 function djResultRow({ day, s, r }) {
   return el("li", {}, el("strong", {}, s.symbol + ", " + (s.entry.side > 0 ? "long" : "short")), el("strong", { className: r ? tone(r.points) : "" }, r ? signed(r.points, " points") : "Open"),
@@ -14675,6 +14702,7 @@ function setShell(name) {
   }
   for (const [id, shown] of Object.entries(SHELL_PARTS)) $(id).hidden = !(sky && shown(wide));
   $("nav").hidden = sky && !wide;
+  setOrganize(name); // ui_organize.js: Home / Chart / Settings order in New, exact restore in Old
   if (view === "dj") showNav();
   if (focus && focus !== document.activeElement && focus.isConnected) focus.focus({ preventScroll: true }); // a move takes the focus away
   skyFont(sky);
@@ -14747,6 +14775,114 @@ if (SKY_ENABLED) {
   for (const b of $("skyTabs").children) b.addEventListener("click", () => b.dataset.tab === "chart" ? openLastStock() : go(b.dataset.tab));
   for (const b of document.querySelectorAll("#morePage [data-more]")) b.addEventListener("click", () => go(b.dataset.more));
 } else for (const id of [...Object.keys(SHELL_PARTS), "morePage"]) $(id).remove();
+
+// Organize (New look only): Home order, Chart "Go deeper", Settings sections, beginner names.
+// Nothing is deleted and no data changes: existing elements are moved, a comment keeps each place,
+// and "classic" puts every element and every name back exactly. More page groups live in the template
+// (that page exists only in New). setShell() calls setOrganize() after its own moves.
+const orgMarks = new Map(), orgMade = [], orgNames = new Map();
+let orgOn = false;
+function orgMove(node, into, before = null) {
+  if (!node || !into) return;
+  if (!orgMarks.has(node)) { const mark = document.createComment(" organize place "); node.before(mark); orgMarks.set(node, mark); }
+  into.insertBefore(node, before);
+}
+function orgAdd(node, into, before = null) { orgMade.push(node); into.insertBefore(node, before); return node; }
+function orgName(node, text) { if (node && !orgNames.has(node)) { orgNames.set(node, node.textContent); node.textContent = text; } }
+const orgCard = id => $(id) && $(id).closest("section");
+function orgFold(id, title, hint) {
+  const body = el("div", { className: "stack org-fold-body" });
+  const fold = el("details", { className: "card org-fold", id }, el("summary", {}, el("strong", {}, title), el("span", { className: "small muted" }, " " + hint)), body);
+  if (id === "orgHomeFold") { fold.dataset.in = "home"; fold.hidden = view !== "home"; }
+  return [fold, body];
+}
+function orgHome() {
+  const action = orgCard("actionTitle"), sector = $("sectorCard"), near = $("nearEntryTitle").closest(".pair");
+  if (!action || !sector || !near) return;
+  const dj = el("section", { className: "card org-dj" },
+    el("h2", {}, "DJ Stocks aaj ", el("span", { className: "tag" }, "PAPER")),
+    el("p", { className: "small" }, "Morning Momentum Filter ki aaj ki list aur purana result. Paper only — Edge: NOT PROVEN."),
+    button("DJ Stocks aaj dekho", () => go("dj"), "btn primary"));
+  dj.dataset.in = "home"; dj.hidden = view !== "home";
+  orgAdd(dj, action.parentElement, action);
+  orgMove(near, sector.parentElement, sector); // near entry / selling, then sector
+  const tools = el("section", { className: "card org-tools" },
+    el("h2", {}, "More tools"),
+    el("p", { className: "small muted" }, "Morning facts, Scanner, Market ki taakat, Options seekho, Settings — sab More mein group karke rakha hai."),
+    button("More tools →", () => go("more"), "btn primary"));
+  tools.dataset.in = "home"; tools.hidden = view !== "home";
+  orgAdd(tools, sector.parentElement, sector.nextSibling);
+  const [fold, body] = orgFold("orgHomeFold", "Aur home details", "Top setups, WAIT/AVOID kyun, labels ka matlab — band hai, kholo to dikhega");
+  orgAdd(fold, tools.parentElement, tools.nextSibling);
+  for (const node of [orgCard("topTitle"), orgCard("whyTitle"), $("homeState").closest(".pair")]) orgMove(node, body);
+}
+function orgChart() {
+  const chart = $("chartCard"), stack = chart && chart.parentElement;
+  if (!stack) return;
+  const [fold, body] = orgFold("orgDeeper", "Go deeper — Pro tools", "indicators, order flow (estimated), company, news, test, AI se poochho");
+  orgAdd(fold, stack, chart.nextSibling);
+  const byHead = words => [...stack.querySelectorAll(":scope > section")].find(s => words.some(w => (s.querySelector("h2") || {}).textContent?.startsWith(w)));
+  for (const node of [$("intradayCard"), $("framesCard"), $("flowCard"), $("exitCard"), $("companyCard"), $("fundCard"), $("testCard"), $("askCard"),
+    byHead(["How this swing"]), byHead(["Buyers or sellers"]), byHead(["Go deeper"])]) orgMove(node, body);
+  orgName($("askCard").querySelector("h2"), "AI se poochho (Ask AI) about this chart");
+}
+function orgSettings() {
+  const pairs = document.querySelectorAll('main > .pair[data-in="settings"]');
+  const head = (text, before, note) => {
+    if (!before) return;
+    const h = el("h2", { className: "org-set-head" }, text); h.dataset.in = "settings"; h.hidden = view !== "settings";
+    orgAdd(h, before.parentElement, before);
+    if (note) { const p = el("p", { className: "note warn org-key-note" }, note); p.dataset.in = "settings"; p.hidden = view !== "settings"; orgAdd(p, before.parentElement, before); }
+  };
+  head("1 · Look", $("lookCard"));
+  head("2 · Paisa", $("moneyCard"));
+  head("3 · Data connection", pairs[0], "Key / token kabhi kisi ke saath share mat karo. Yeh sirf is device par rehta hai.");
+  head("4 · Safety, sync aur backup", pairs[1]);
+}
+function orgLabels() {
+  for (const id of ["levels", "chartModes"]) orgName($(id).querySelector('[data-chart="advanced"]'), "Pro");
+  orgName($("homeTabs").querySelector('[data-home="morning"]'), "Morning facts");
+  orgName($("homeTabs").querySelector('[data-home="options"]'), "Options seekho");
+  orgName($("wideTabs").querySelector('[data-wide="market"]'), "Market ki taakat (Breadth)");
+  orgName($("wideTabs").querySelector('[data-wide="ruletest"]'), "Meri strategy ka test (Rule test)");
+  orgName($("coinOldView"), "Purana look wapas lao");
+}
+function setOrganize(name) {
+  if (name === "sky") {
+    if (orgOn) return;
+    orgOn = true; // first, so a fault half way is still undone by the way back to Old
+    orgHome(); orgChart(); orgSettings(); orgLabels();
+  } else {
+    for (const [node, mark] of orgMarks) mark.replaceWith(node);
+    orgMarks.clear();
+    for (const node of orgMade) node.remove();
+    orgMade.length = 0;
+    for (const [node, text] of orgNames) node.textContent = text;
+    orgNames.clear();
+    orgOn = false;
+  }
+}
+// More page: feature search and the items that are not a page of their own.
+if ($("morePage")) {
+  const search = $("orgMoreSearch");
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase(); let shown = 0;
+    for (const group of document.querySelectorAll("#morePage .org-more-groups > section")) {
+      let any = false;
+      for (const li of group.querySelectorAll("li")) { li.hidden = Boolean(q) && !li.textContent.toLowerCase().includes(q); any = any || !li.hidden; }
+      group.hidden = !any; shown += any ? 1 : 0;
+    }
+    $("orgMoreNone").hidden = shown > 0;
+  });
+  const jump = (page, id) => { go(page); setTimeout(() => { const n = $(id); if (n) { if (id === "askCard" && $("orgDeeper")) $("orgDeeper").open = true; n.scrollIntoView({ block: "start" }); } }, 60); };
+  for (const b of document.querySelectorAll("#morePage [data-org]")) b.addEventListener("click", () => {
+    if (b.dataset.org === "help") return openHelp();
+    if (b.dataset.org === "sync") return jump("settings", "cloudCard");
+    if (b.dataset.org === "backup") return jump("settings", "backupCard");
+    if (stock) jump("detail", "askCard");
+    else { openLastStock(); if (view === "detail") jump("detail", "askCard"); } // AI se poochho: the card on a share's page
+  });
+}
 
 // The two looks: "sky" (New, colours in ui_sky.css) and "classic" (Old). One attribute, <html data-ui>, decides; the head
 // script sets it before the first paint (SKY_ENABLED, DEFAULT_UI, uiOf, showUi, UI_RESCUED). Light and dark is a separate choice.
