@@ -437,7 +437,7 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
 @media (max-width: 599px) {
   body[data-view=crypto] .page-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .coin-row { gap: 2px var(--s3); } #coinPrice { font-size: 24px; line-height: 30px; } #coinLeft { margin-left: 0; } #coinWhen { order: 1; }
-  #coinChart .chart-head { flex-wrap: nowrap; padding: 6px var(--s2) 4px; } #coinChart .chart-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #coinChart .chart-head > .group { flex: 1; } #coinFrames button { flex: 1; padding: 0 4px; }
+  #coinChart .chart-head { flex-wrap: nowrap; padding: 6px var(--s2) 4px; } #coinChart .chart-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #coinChart .chart-head > .group { flex: 1; } #coinFrames button { flex: 1; min-width: 0; padding: 0 2px; }
   #coinChart .chart-body { display: flex; flex-direction: column; } #coinChart .chart-body > :is(.tools, #coinPresetRow, #coinTakerNote) { order: 1; } #coinChart .chart-foot { order: 2; } #coinChart.full .chart-body > .chart-main { order: 0; }
   #coinBox { --base: clamp(396px, 52vh, 540px); } #coinRead div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; } #coinRead div::-webkit-scrollbar { display: none; }
   .coin-tabs { margin: 0 calc(-1 * var(--s3)) var(--s3); } .coin-tabs button { min-height: 44px; }
@@ -8016,13 +8016,16 @@ const Coin = (() => {
   // phase: ms after 1 Jan 1970 (a Thursday, 00:00 UTC) at which a candle may start. Binance weeks start on Monday, Kraken weeks on Thursday (seen in real replies, 29 Dec 2026), Delta weeks on Monday (30 Dec 2026).
   // pages: requests of 1,000 candles to Binance or Delta for the history. show: candles on the screen at first.
   const FRAMES = {
+    "1m": { ms: MINUTE, binance: "1m", kraken: 1, delta: "1m", pages: 2, words: "1 minute" },
+    "3m": { ms: 3 * MINUTE, binance: "3m", kraken: null, delta: "3m", pages: 3, words: "3 minutes" }, // Kraken makes no 3-minute candles
+    "5m": { ms: 5 * MINUTE, binance: "5m", kraken: 5, delta: "5m", pages: 4, words: "5 minutes" },
     "15m": { ms: 15 * MINUTE, binance: "15m", kraken: 15, delta: "15m", pages: 6, words: "15 minutes" },
     "1h": { ms: HOUR, binance: "1h", kraken: 60, delta: "1h", pages: 5, words: "1 hour" },
     "4h": { ms: 4 * HOUR, binance: "4h", kraken: 240, delta: "4h", pages: 5, words: "4 hours" },
     "1D": { ms: DAY, binance: "1d", kraken: 1440, delta: "1d", pages: 6, words: "1 day" },
     "1W": { ms: WEEK, binance: "1w", kraken: 10080, delta: "1w", pages: 6, words: "1 week" } };
   // Smaller candles, only to build a sharper volume by price. They are never a choice for the chart. WINDOW: completed chart candles it covers.
-  const PARTS = { "1m": { ms: MINUTE, binance: "1m", delta: "1m" }, "5m": { ms: 5 * MINUTE, binance: "5m", delta: "5m" } }, BUILT_FROM = { "15m": "1m", "1h": "5m", "4h": "15m", "1D": "1h", "1W": "1D" }, WINDOW = 150;
+  const PARTS = { "1m": { ms: MINUTE, binance: "1m", delta: "1m" }, "5m": { ms: 5 * MINUTE, binance: "5m", delta: "5m" } }, BUILT_FROM = { "3m": "1m", "5m": "1m", "15m": "1m", "1h": "5m", "4h": "15m", "1D": "1h", "1W": "1D" }, WINDOW = 150;
   const sizeOf = frame => FRAMES[frame] || PARTS[frame];
   const INFO = {
     binance: { name: "Binance", quote: "USDT", rest: "https://data-api.binance.vision", stream: "wss://data-stream.binance.vision", candles: "/api/v3/klines", ticker: "/api/v3/ticker/24hr", clock: "/api/v3/time", silent: 10000, weekPhase: 4 * DAY, page: 1000,
@@ -8418,7 +8421,8 @@ const Coin = (() => {
     const read = shown => Object.fromEntries(COINS.map(c => [c, cleanStudies(Object.hasOwn(kept, c) ? kept[c] : r.studies, shown)])), older = r.v !== 2 && Boolean(r.sets || r.studies);
     const sets = older ? Object.fromEntries(COINS.map(c => [c, cleanStudies(null)])) : read(SHOWN), old = !older && r.was && typeof r.was === "object" ? r.was : null;
     const was = older ? read(SHOWN_BEFORE) : old && Object.fromEntries(COINS.map(c => [c, cleanStudies(old[c], SHOWN_BEFORE)]));
-    return { v: 2, was, source: SOURCES.includes(r.source) ? r.source : "binance", coin, frame: typeof r.frame === "string" && Object.hasOwn(FRAMES, r.frame) ? r.frame : "1D", type: StudyRef.chartType(r.type), magnet: r.magnet === true, tab: TABS.includes(r.tab) ? r.tab : "levels", sets, studies: sets[coin] };
+    const source = SOURCES.includes(r.source) ? r.source : "binance", wanted = typeof r.frame === "string" && Object.hasOwn(FRAMES, r.frame) ? r.frame : "1D";
+    return { v: 2, was, source, coin, frame: FRAMES[wanted][source] === null ? "5m" : wanted, type: StudyRef.chartType(r.type), magnet: r.magnet === true, tab: TABS.includes(r.tab) ? r.tab : "levels", sets, studies: sets[coin] }; // Kraken has no 3m: the nearest it makes
   }
   const agreed = raw => Boolean(raw) && typeof raw === "object" && raw.ok === true;
   const cleanPauses = (raw, now) => Object.fromEntries(SOURCES.flatMap(k => raw && Number.isSafeInteger(raw[k]) && raw[k] > now && raw[k] <= now + MAX_PAUSE ? [[k, raw[k]]] : []));
@@ -13294,7 +13298,7 @@ async function loadCoin(job) {
 // Smaller candles for a sharper volume by price: only when it is looked at, and again after each completed candle. If they do not come, the coarse way stays and they are asked for again after a minute.
 async function loadCoinParts(job) {
   const { source, coin, frame } = coinLook, { data } = job;
-  if (job !== coinJob || source === "kraken" || job.parts || !data.whole || !(coinHas("heat") || coinLook.tab === "levels")) return;
+  if (job !== coinJob || source === "kraken" || job.parts || !data.whole || !Coin.BUILT_FROM[frame] || !(coinHas("heat") || coinLook.tab === "levels")) return; // 1m has no smaller candle
   const { done } = coinSeries(), end = done ? data.candles[done - 1].t + Coin.FRAMES[frame].ms : 0, from = done ? data.candles[Math.max(0, done - Coin.WINDOW)].t : 0, key = from + "|" + end;
   if (!done || (data.parts && data.parts.key === key && (data.parts.cols || Math.abs(Date.now() - data.parts.at) < 60000))) return;
   job.parts = true;
@@ -13453,6 +13457,7 @@ function showCoin() {
   press($("coinCoins"), b => b.dataset.coin === coinLook.coin);
   press($("coinSources"), b => b.dataset.source === coinLook.source);
   press($("coinFrames"), b => b.dataset.frame === coinLook.frame);
+  for (const b of $("coinFrames").children) { const no = Coin.FRAMES[b.dataset.frame][coinLook.source] === null; b.disabled = no; b.title = no ? coinInfo().name + " makes no " + b.dataset.frame + " candles" : ""; }
   const preset = Coin.presetOf(coinLook.studies);
   press($("coinPresets"), b => b.dataset.preset === preset);
   sayCoin("coinOwn", preset ? "" : "Own");
@@ -13467,7 +13472,7 @@ function showCoin() {
   }
   $("coinTakerNote").hidden = !noTaker && !coinTaker();
   sayCoin("coinTakerNote", noTaker ? "Taker delta, CVD and the candle split are not available here: " + noTakerWords() + "." : TAKER_NOTE);
-  $("coinStudies").querySelector("[data-coin-study=vwap]").title = noVwap ? "VWAP starts again every UTC day, so it needs 15m, 1h or 4h candles" : "Average price weighted by volume, from 05:30 IST each day, estimated from candles";
+  $("coinStudies").querySelector("[data-coin-study=vwap]").title = noVwap ? "VWAP starts again every UTC day, so it needs candles inside a day" : "Average price weighted by volume, from 05:30 IST each day, estimated from candles";
   const name = Coin.title(coinLook.source, coinLook.coin);
   sayCoin("coinPair", name);
   $("coinPerp").hidden = $("coinContract").hidden = coinLook.source !== "delta";
