@@ -16,7 +16,7 @@ const AI_HOSTS = (() => {
   } catch (e) { /* no custom address */ }
   let cloud = "https://meemvzxnizolbiudtkth.supabase.co"; // the user's own project for sync; used only after signing in
   try { const u = new URL(JSON.parse(localStorage.getItem("stock-terminal.cloud")).url); if (u.protocol === "https:" && /^[a-z0-9]{16,30}\.supabase\.co$/.test(u.host)) cloud = u.origin; } catch (e) { /* the default */ }
-  const hosts = "https://api.upstox.com wss://*.upstox.com https://apiconnect.angelone.in wss://smartapisocket.angelone.in http://127.0.0.1:8787 https://data-api.binance.vision wss://data-stream.binance.vision https://api.kraken.com wss://ws.kraken.com https://api.india.delta.exchange wss://public-socket.india.delta.exchange https://www.coindesk.com https://cointelegraph.com https://generativelanguage.googleapis.com https://api.openai.com https://openrouter.ai https://api.groq.com " + cloud + own;
+  const hosts = "https://api.upstox.com wss://*.upstox.com https://apiconnect.angelone.in wss://smartapisocket.angelone.in http://127.0.0.1:8787 https://data-api.binance.vision wss://data-stream.binance.vision https://api.kraken.com wss://ws.kraken.com https://api.india.delta.exchange wss://public-socket.india.delta.exchange https://www.coindesk.com https://cointelegraph.com https://biquote.io https://generativelanguage.googleapis.com https://api.openai.com https://openrouter.ai https://api.groq.com " + cloud + own;
   document.head.append(Object.assign(document.createElement("meta"), { httpEquiv: "Content-Security-Policy", content: "connect-src " + hosts }));
   return hosts;
 })();
@@ -69,7 +69,7 @@ showTheme(themeOf(savedHere("theme")));
   --on-fill: #ffffff; --accent-press: #123680; --accent-line: #a9c0ee; --tag-line: #bccdf0; --pick: #dfe7f8; --pill: #dde7fb;
   --press: #e3e6eb; --line-hover: #aab1bd; --field-hover: #9aa2af; --wait-ink: #5d3f04; --dim: #6b7587; --empty: #6e6e6e; --bone: #e6e9ee;
   --toast: #171b24; --toast-ink: #ffffff; --tip: rgba(255,255,255,.97); --hint: rgba(255,255,255,.95); --flash-up: #bfe6d1; --flash-down: #f6cbc9;
-  --ch-line: #3b4656; --ch-area: rgba(59,70,86,.12); --ch-grid: #eef0f3; --ch-axis: #d5d9e0; --ch-volume: #cfd5de; --ch-spike: #5b6678; --ch-cross: #8a93a1;
+  --ch-line: #3b4656; --ch-area: rgba(59,70,86,.12); --ch-grid: #eef0f3; --ch-axis: #d5d9e0; --ch-volume: #cfd5de; --ch-spike: #e8590c; --ch-cross: #8a93a1;
   --ch-label: rgba(255,255,255,.9); --ch-forming: rgba(31,85,196,.09); --ch-demand: rgba(15,122,77,.13); --ch-supply: rgba(192,50,47,.11); --ch-buy: rgba(15,122,77,.16); --ch-wait: rgba(214,158,20,.16);
   --ch-gain: rgba(15,122,77,.13); --ch-risk: rgba(192,50,47,.12); --ch-shape: rgba(31,85,196,.09); --ch-band: #7b8494; --ch-bb: rgba(90,99,114,.07); --ch-atr: rgba(31,85,196,.05);
   --ch-value: #6b7587; --ch-poc: #3f4959; --ch-most: rgba(70,80,98,.42); --ch-inside: rgba(90,99,114,.24); --ch-outside: rgba(90,99,114,.12); --ch-heat: #c2571a;
@@ -83,7 +83,7 @@ showTheme(themeOf(savedHere("theme")));
 }
 :root[data-theme=dark] {
   color-scheme: dark; --ledger: #0f141c;
-  --page: #13161b; --surface: #1c2027; --sunken: #171a20; --line: #2e343e; --line-strong: #4a5260;
+  --page: #0b0f16; --surface: #151c28; --sunken: #101623; --line: #2e343e; --line-strong: #4a5260;
   --ink: #e6e9ef; --muted: #a5aebc;
   --accent: #86adff; --accent-dark: #a9c5ff; --accent-wash: #222e47;
   --buy: #4fc78e; --buy-wash: #18302a; --buy-line: #2f5f4b;
@@ -91,13 +91,13 @@ showTheme(themeOf(savedHere("theme")));
   --avoid: #f58b87; --avoid-wash: #3b2325; --avoid-line: #74403f;
   --none: #a9b1be; --none-wash: #2a2f39; --none-line: #434b58;
   --up: #45bd86; --down: #f07b76; --sma20: #5aa9ff; --sma50: #dba72a; --sma200: #ec79b6;
-  --rise: #55d598; --fall: #d64d48; /* the same rule as in light: 3 to 1 on the chart, and far apart in lightness */
+  --rise: #2ee6a8; --fall: #ff5c6c; /* the same rule as in light: 3 to 1 on the chart, and far apart in lightness */
   --ema9: #3fd0a0; --ema21: #b49bff; --vwap: #ff9d5c;
   --shadow: 0 1px 2px rgba(0,0,0,.25), 0 1px 6px rgba(0,0,0,.15); --shadow-up: 0 2px 4px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3); --shadow-pop: 0 8px 28px rgba(0,0,0,.55);
   --on-fill: #12151a; --accent-press: #c3d6ff; --accent-line: #48639c; --tag-line: #3d5281; --pick: #2c3b5b; --pill: #2a3858;
   --press: #353b47; --line-hover: #657084; --field-hover: #707b8f; --wait-ink: #f0d08c; --dim: #949eae; --empty: #949eae; --bone: #2b313b;
   --toast: #333a47; --toast-ink: #f1f3f7; --tip: rgba(36,41,50,.97); --hint: rgba(36,41,50,.95); --flash-up: #23664a; --flash-down: #7a3735;
-  --ch-line: #c3cbd8; --ch-area: rgba(195,203,216,.12); --ch-grid: #282d36; --ch-axis: #414956; --ch-volume: #4a5363; --ch-spike: #a9b3c3; --ch-cross: #8b95a5;
+  --ch-line: #c3cbd8; --ch-area: rgba(195,203,216,.12); --ch-grid: #1e2a3d; --ch-axis: #414956; --ch-volume: #4a5363; --ch-spike: #ffb020; --ch-cross: #8b95a5;
   --ch-label: rgba(28,32,39,.88); --ch-forming: rgba(134,173,255,.13); --ch-demand: rgba(79,199,142,.16); --ch-supply: rgba(245,139,135,.15); --ch-buy: rgba(79,199,142,.2); --ch-wait: rgba(227,176,79,.18);
   --ch-gain: rgba(79,199,142,.17); --ch-risk: rgba(245,139,135,.16); --ch-shape: rgba(134,173,255,.14); --ch-band: #8f99a9; --ch-bb: rgba(165,174,188,.09); --ch-atr: rgba(134,173,255,.08);
   --ch-value: #949eae; --ch-poc: #cdd4df; --ch-most: rgba(165,174,188,.46); --ch-inside: rgba(165,174,188,.27); --ch-outside: rgba(165,174,188,.14); --ch-heat: #ff9d5c;
@@ -486,8 +486,8 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 .check .icon { width: 16px; height: 16px; } .check .ok { color: var(--buy); } .check .warn { color: var(--avoid); } .check .unknown { color: var(--none); }
 .state { display: inline-block; border: 1px solid var(--line-strong); border-radius: var(--r); padding: 0 8px; font-weight: 600; background: var(--sunken); white-space: nowrap; }
 .big { font-size: 18px; line-height: 32px; margin-bottom: var(--s2); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0; }
-.chips .btn { white-space: normal; text-align: left; padding: 6px 10px; font-size: var(--t-sm); }
+.chips { display: flex; max-width: 100%; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0; }
+#fxCard { overflow: hidden; } #fxBox { max-width: 100%; } .chips .btn { white-space: normal; text-align: left; padding: 6px 10px; font-size: var(--t-sm); }
 .groups > details { border-top: 1px solid var(--line); }
 .groups > details > summary { padding: 10px 0; color: var(--ink); }
 .item { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 0 var(--s3); align-items: baseline; border-top: 1px solid var(--line); padding: 8px 0; }
@@ -740,7 +740,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   --on-fill: #ffffff; --accent-press: #053a9e; --accent-line: #a3c7fb; --tag-line: #b8d3f8; --pick: #d8ebff; --pill: #dcecff;
   --press: #dce9f7; --line-hover: #93abc7; --field-hover: #839dbb; --wait-ink: #533700; --dim: #587090; --empty: #5c6f88; --bone: #e0ebf7;
   --toast: #04234a; --toast-ink: #ffffff; --tip: rgba(255,255,255,.98); --hint: rgba(255,255,255,.96); --flash-up: #b9efd6; --flash-down: #ffc9d2;
-  --ch-line: #0a5cf0; --ch-area: rgba(10,92,240,.14); --ch-grid: #f1f6fc; --ch-axis: #d5e2f0; --ch-volume: #c9e0f8; --ch-spike: #6d95c4; --ch-cross: #7d95b2;
+  --ch-line: #0a5cf0; --ch-area: rgba(10,92,240,.14); --ch-grid: #f1f6fc; --ch-axis: #d5e2f0; --ch-volume: #c9e0f8; --ch-spike: #e8590c; --ch-cross: #7d95b2;
   --ch-label: rgba(255,255,255,.92); --ch-forming: rgba(10,92,240,.08); --ch-demand: rgba(0,122,77,.12); --ch-supply: rgba(192,31,63,.10); --ch-buy: rgba(0,122,77,.15); --ch-wait: rgba(255,201,61,.30);
   --ch-gain: rgba(0,122,77,.12); --ch-risk: rgba(192,31,63,.11); --ch-shape: rgba(10,92,240,.09); --ch-band: #7a92af; --ch-bb: rgba(76,101,133,.07); --ch-atr: rgba(10,92,240,.05);
   --ch-value: #587090; --ch-poc: #34506f; --ch-most: rgba(52,90,140,.40); --ch-inside: rgba(76,101,133,.22); --ch-outside: rgba(76,101,133,.12); --ch-heat: #c2571a;
@@ -764,7 +764,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   --on-fill: #03182f; --accent-press: #c9e6ff; --accent-line: #3a6ea6; --tag-line: #33608f; --pick: #1b426c; --pill: #16365e;
   --press: #204470; --line-hover: #5d82ae; --field-hover: #6b8fb9; --wait-ink: #ffe5a3; --dim: #93acca; --empty: #93acca; --bone: #16304f;
   --toast: #eff7ff; --toast-ink: #04234a; --tip: rgba(18,45,80,.98); --hint: rgba(18,45,80,.96); --flash-up: #17664d; --flash-down: #7a3048;
-  --ch-line: #7cc6ff; --ch-area: rgba(124,198,255,.16); --ch-grid: #12294a; --ch-axis: #2a4a72; --ch-volume: #1f4470; --ch-spike: #6f9ccc; --ch-cross: #7f9cbd;
+  --ch-line: #7cc6ff; --ch-area: rgba(124,198,255,.16); --ch-grid: #12294a; --ch-axis: #2a4a72; --ch-volume: #1f4470; --ch-spike: #ffb020; --ch-cross: #7f9cbd;
   --ch-label: rgba(13,35,64,.90); --ch-forming: rgba(88,180,255,.13); --ch-demand: rgba(75,224,164,.15); --ch-supply: rgba(255,138,158,.14); --ch-buy: rgba(75,224,164,.18); --ch-wait: rgba(255,201,61,.18);
   --ch-gain: rgba(75,224,164,.16); --ch-risk: rgba(255,138,158,.15); --ch-shape: rgba(88,180,255,.14); --ch-band: #86a3c5; --ch-bb: rgba(157,182,211,.09); --ch-atr: rgba(88,180,255,.08);
   --ch-value: #93acca; --ch-poc: #cfe0f2; --ch-most: rgba(157,182,211,.44); --ch-inside: rgba(157,182,211,.26); --ch-outside: rgba(157,182,211,.14); --ch-heat: #ff9d5c;
@@ -1333,6 +1333,23 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <div id="coinNewsList" role="status"></div>
       <p class="small">Read at the source: <a href="https://www.coindesk.com/" target="_blank" rel="noopener noreferrer">CoinDesk</a> &middot; <a href="https://cointelegraph.com/" target="_blank" rel="noopener noreferrer">Cointelegraph</a></p></section>
     </div></div>
+    <section class="card chart-card" id="fxCard" aria-labelledby="fxTitle">
+      <h2>Gold, Silver &amp; Forex</h2>
+      <p class="small muted">Real spot prices, free source, no key. Gold and silver are per troy ounce in USD. Forex market closes on weekends; then the last price is shown and says so.</p>
+      <div class="chips" id="fxSymbols" role="group" aria-label="Gold silver forex symbol"></div>
+      <div class="coin-row"><h3 id="fxTitle"></h3><p class="price" id="fxPrice"></p><span class="live" id="fxState" role="status"></span></div>
+      <div class="chips" id="fxFrames" role="group" aria-label="Gold forex timeframe"></div>
+      <div class="chips"><button type="button" class="btn small-btn" id="fxPatternBtn" aria-pressed="true">Patterns on/off</button></div>
+      <div class="notice red" id="fxError" role="alert" hidden></div>
+      <div class="chart-main" id="fxChartWrap" hidden><div class="chart-box" id="fxBox">
+        <canvas id="fxCanvas" aria-hidden="true"></canvas>
+        <canvas id="fxTop" tabindex="0" role="img" aria-label="Gold silver forex chart"></canvas>
+        <div class="price-axis" id="fxAxis" aria-hidden="true"></div>
+        <button type="button" class="auto-scale" id="fxAuto" hidden>Auto</button>
+        <div class="tip" id="fxTip" aria-hidden="true" hidden></div>
+      </div></div>
+      <p class="small muted" id="fxNote"></p>
+    </section>
     <section class="card"><details class="more coin-law" id="coinIndia"><summary>Crypto in India: tax and rules</summary>
       <p><strong>Information, not tax or legal advice.</strong> <span id="coinChecked"></span></p>
       <p class="note warn" id="coinOld" hidden><strong>This text is old.</strong> It was checked more than 180 days ago. Check it again before you rely on it.</p>
@@ -6148,6 +6165,7 @@ function ChartView(options) {
       const half = ctx.measureText("Breakout").width / 2 + 4, tx = M.clamp(px, half, L.plotW - half);
       ctx.lineWidth = 3; ctx.strokeStyle = C.surface; ctx.strokeText("Breakout", tx, tipY + 16); ctx.fillText("Breakout", tx, tipY + 16);
     }
+    drawPatterns(first, last, x, y);
     if (data.trades) drawTrades(s, first, last, x, y);
     for (const d of data.drawings || []) if (!d.tagged && !(moving() && d.id === grab.id)) drawShape(ctx, d);
     ctx.restore();
@@ -6400,23 +6418,64 @@ function ChartView(options) {
     }
   }
   const bodyWidth = () => Math.max(1, Math.min(18, Math.floor(L.step * 0.75))); // 3 px from a step of 4: hollow candles need that
+  // Volume ratio against the median of the 20 candles before it (never itself): the spike number the user reads.
+  const volRatio = (s, i) => {
+    const past = [];
+    for (let j = Math.max(0, i - 20); j < i; j++) if (s.v[j] > 0) past.push(s.v[j]);
+    if (past.length < 5 || !(s.v[i] > 0)) return 0;
+    past.sort((a, b) => a - b);
+    const med = past[Math.floor(past.length / 2)];
+    return med > 0 ? s.v[i] / med : 0;
+  };
   function drawVolume(s, first, last, x) {
     const body = bodyWidth(), spikes = [];
     let most = 1;
     for (let i = first; i <= last; i++) if (s.v[i] > most) most = s.v[i];
+    const ratio = i => data.spikes && data.spikes[i] ? Math.max(2, volRatio(s, i)) : volRatio(s, i);
     for (const spike of [false, true]) {
       ctx.fillStyle = spike ? C.chart.spike : C.chart.volume;
       ctx.beginPath();
       for (let i = first; i <= last; i++) {
-        if (Boolean(data.spikes && data.spikes[i]) !== spike) continue;
+        if ((ratio(i) >= 1.8) !== spike) continue;
         const height = s.v[i] / most * L.volumeHeight, px = x(i);
         ctx.rect(px - body / 2, L.mainBase - height, body, height);
-        if (spike && L.step >= 3) spikes.push([px, L.mainBase - height - 5]);
+        if (spike && L.step >= 3) spikes.push([px, L.mainBase - height, ratio(i)]);
       }
       ctx.fill();
     }
-    ctx.fillStyle = C.chart.spike;
-    for (const [px, py] of spikes) { ctx.beginPath(); ctx.arc(px, Math.max(L.priceBottom + 4, py), 2.5, 0, 7); ctx.fill(); }
+    // Big volume must be seen at once: a triangle over the bar, and its number (2.3x) when candles are wide enough.
+    ctx.fillStyle = C.chart.spike; ctx.font = "700 10px" + FONT; ctx.textAlign = "center";
+    let labelEnd = -Infinity;
+    for (const [px, top, r] of spikes) {
+      const py = Math.max(L.priceBottom + 10, top - 4);
+      ctx.beginPath(); ctx.moveTo(px, py - 5); ctx.lineTo(px - 4, py + 2); ctx.lineTo(px + 4, py + 2); ctx.closePath(); ctx.fill();
+      if (L.step >= 13 && px - 16 > labelEnd) {
+        const text = (r >= 10 ? Math.round(r) : r.toFixed(1)) + "x vol";
+        ctx.lineWidth = 3; ctx.strokeStyle = C.surface; ctx.strokeText(text, px, py - 11); ctx.fillText(text, px, py - 11);
+        labelEnd = px + 16;
+      }
+    }
+  }
+  // Chart patterns (data.patterns from ui_patterns.js): outline lines + name. A shape in the past, never a forecast.
+  function drawPatterns(first, last, x, y) {
+    if (!data.patterns || !data.patterns.length) return;
+    ctx.font = "700 11px" + FONT; ctx.textAlign = "left";
+    for (const p of data.patterns) {
+      if (p.to < first || p.from > last) continue;
+      ctx.strokeStyle = p.color || C.accent; ctx.fillStyle = p.color || C.accent; ctx.lineWidth = 1.6;
+      ctx.setLineDash(p.status === "confirmed" ? [] : [5, 4]);
+      for (const line of p.lines || []) {
+        ctx.beginPath();
+        line.forEach((pt, k) => { const px = x(pt.i), py = y(pt.price * 100); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for (const pt of p.points || []) { ctx.beginPath(); ctx.arc(x(pt.i), y(pt.price * 100), 3, 0, 7); ctx.fill(); }
+      const label = p.name + (p.status === "confirmed" ? "" : " (forming)") + (p.prob ? " · hist. " + p.prob.successPct + "%" : "");
+      const lx = M.clamp(x(p.from), 4, Math.max(4, L.plotW - ctx.measureText(label).width - 10));
+      const ly = M.clamp(Math.min(...(p.points || [{ price: 0 }]).map(pt => y(pt.price * 100))) - 12, L.top + 8, L.priceBottom - 8);
+      ctx.lineWidth = 3; ctx.strokeStyle = C.surface; ctx.strokeText(label, lx, ly); ctx.fillText(label, lx, ly);
+    }
   }
   function drawPrices(s, first, last, x, y) {
     const { type } = data;
@@ -8067,6 +8126,827 @@ const Sync = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Sync;
 
+// Chart and candlestick patterns, pure: swing pivots over the last ~160 candles, conservative rules, at most the best 2.
+// No DOM, no storage, no clock, no network: tests/test_patterns.py runs all of it on synthetic candles.
+// Input: candles [{ o, h, l, c, v }] (open/high/low/close/volume also read) or columns { o: [], h: [], l: [], c: [], v: [] }.
+// Prices may be in any unit (chart columns in hundredths stay hundredths); every price that comes out is in the input unit.
+// `i`, `from` and `to` are indexes into the input series, so the page can draw points/lines exactly where they were found.
+//
+// Honesty rules, on purpose:
+// - `score` only ranks patterns against each other (fit, touches, size vs ATR, recency, confirmation, volume). It is NOT a probability.
+// - `prob` is never invented. It is either a published figure with its exact basis, sample and source, or null with `probReason`.
+//   Chart-pattern figures are Thomas N. Bulkowski's bull-market "perfect trades" (ThePatternSite.com / Encyclopedia of Chart
+//   Patterns): failure = price did not move at least 5% in the breakout direction after breaking out, on daily/weekly US stocks,
+//   with no costs or slippage. successPct = 100 - that failure rate, conditional on a confirmed breakout in `direction`.
+//   That is not a win rate, not intraday evidence, and not a forecast for this chart. Candlestick figures are a published
+//   20-year daily test named in `basis`, random-day baseline included; they show little or no edge, which is the point of showing them.
+// - A wick through a line is not confirmation. Confirmation is a close beyond the line by a buffer. Patterns that broke out and
+//   then closed back inside are dropped, not shown as confirmed. False patterns are common; every note says so.
+"use strict";
+const Patterns = (() => {
+  const WINDOW = 160, MAX_PATTERNS = 2, WIDTH = 3; // swing pivot: extreme of WIDTH candles on each side
+  const known = v => typeof v === "number" && Number.isFinite(v);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const median = list => { const s = [...list].sort((a, b) => a - b), m = s.length >> 1; return !s.length ? null : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const round2 = v => known(v) ? Math.round(v * 100) / 100 : null;
+
+  // ---------- published statistics (exact figures only; anything not verified here stays prob: null) ----------
+  const BULK_SOURCE = "Thomas N. Bulkowski, ThePatternSite.com / Encyclopedia of Chart Patterns, bull-market results";
+  // fail: % that did not move at least 5% in the breakout direction. up: % that broke upward in that sample, where published.
+  const BULK = {
+    "ascending-triangle": { up: { fail: 17, sample: "more than 1,400 perfect trades" }, down: { fail: 38, sample: "more than 1,400 perfect trades" }, brokeUp: 63 },
+    "descending-triangle": { up: { fail: 22, sample: "more than 1,300 perfect trades" }, down: { fail: 23, sample: "more than 1,300 perfect trades" }, brokeUp: 53 },
+    "symmetrical-triangle": { up: { fail: 25, sample: "more than 3,000 perfect trades" }, down: { fail: 37, sample: "more than 3,000 perfect trades" }, brokeUp: 60 },
+    "rising-wedge": { up: { fail: 19, sample: "more than 1,400 perfect trades" }, down: { fail: 51, sample: "more than 1,400 perfect trades" }, brokeUp: 40 },
+    "falling-wedge": { up: { fail: 26, sample: "more than 800 perfect trades" }, down: { fail: 29, sample: "more than 800 perfect trades" }, brokeUp: 68 },
+    "head-and-shoulders": { down: { fail: 19, sample: "more than 2,800 perfect trades" } },
+    "inverse-head-and-shoulders": { up: { fail: 11, sample: "3,197 perfect trades" } },
+    // Double top/bottom figures are Bulkowski's Adam-and-Adam (two sharp) variant; this detector also accepts rounder turns.
+    "double-top": { down: { fail: 25, sample: "1,114 perfect trades (Adam-and-Adam variant)" } },
+    "double-bottom": { up: { fail: 16, sample: "1,154 perfect trades (Adam-and-Adam variant)" } },
+    "triple-top": { down: { fail: 25, sample: "1,964 perfect trades" } },
+    "triple-bottom": { up: { fail: 13, sample: "more than 2,500 perfect trades" } },
+    "bull-flag": { up: { fail: 44, sample: "hundreds of perfect trades (exact count not stated on the summary consulted)" }, brokeUp: 60 },
+    "bear-flag": { down: { fail: 45, sample: "hundreds of perfect trades (exact count not stated on the summary consulted)" }, brokeUp: 60 },
+    "bull-pennant": { up: { fail: 54, sample: "more than 1,600 perfect trades" }, brokeUp: 57 },
+    "bear-pennant": { down: { fail: 54, sample: "more than 1,600 perfect trades" }, brokeUp: 57 },
+    "cup-and-handle": { up: { fail: 5, sample: "913 perfect trades" } },
+    "rounding-bottom": { up: { fail: 4, sample: "990 perfect trades" } },
+    "rectangle-from-below": { up: { fail: 15, sample: "more than 1,000 perfect trades" }, down: { fail: 34, sample: "more than 1,000 perfect trades" }, brokeUp: 63 },
+    "rectangle-from-above": { up: { fail: 15, sample: "more than 900 perfect trades" }, down: { fail: 24, sample: "more than 900 perfect trades" }, brokeUp: 59 },
+  };
+  // Candlesticks: ChartWis 20-year daily test, S&P 500 + Dow stocks 2006-2026; "worked" = price in the textbook direction
+  // 10 trading days later. The random-day baseline in the same test is in `basis`: most of these showed no edge over random.
+  const CANDLE_SOURCE = "ChartWis, 20-year daily candlestick test (S&P 500 + Dow stocks, 2006-2026)";
+  const CANDLE_STATS = {
+    "bullish-engulfing": { worked: 54.4, sample: "2,184 signals", random: 56.5 },
+    "bearish-engulfing": { worked: 43.4, sample: "3,317 signals", random: 44.1 },
+    "hammer": { worked: 54.2, sample: "1,497 signals", random: 56.5 },
+    "shooting-star": { worked: 43.1, sample: "1,753 signals", random: 44.1 },
+    "morning-star": { worked: 52.1, sample: "451 signals", random: 56.5 },
+    "evening-star": { worked: 46.9, sample: "535 signals", random: 44.1 },
+  };
+  function probFor(kind, direction, status, entry) {
+    const candle = CANDLE_STATS[kind];
+    if (candle) return { prob: { successPct: candle.worked, failPct: round2(100 - candle.worked), sample: candle.sample, source: CANDLE_SOURCE,
+      basis: `In that daily test price was in the textbook direction 10 trading days later ${candle.worked}% of the time, vs ${candle.random}% for a random day in the same trend. That is little or no edge on its own; it is not a win rate for any trade with a stop and target.` }, probReason: null };
+    const key = kind === "rectangle-range" ? (entry === "from-above" ? "rectangle-from-above" : "rectangle-from-below") : kind;
+    const table = BULK[key];
+    if (!table) return { prob: null, probReason: "No honest probability: no published figure with an exact basis and sample was verified for this pattern, and this series alone is far too short to count past occurrences reliably. Any % here would be invented." };
+    if (!direction || !table[direction]) return { prob: null, probReason: "No honest single probability yet: this pattern can break either way and the published failure rates differ by breakout direction. It can be stated once a breakout direction is confirmed by a close." };
+    const s = table[direction];
+    return { prob: { successPct: 100 - s.fail, failPct: s.fail, sample: s.sample, source: BULK_SOURCE,
+      basis: `${status === "forming" ? "If it confirms with" : "Conditional on"} an ${direction === "up" ? "upward" : "downward"} breakout close: ${s.fail}% of Bulkowski's bull-market perfect trades failed to move at least 5% in the breakout direction, so successPct = 100 - ${s.fail}.${table.brokeUp ? ` In that sample the pattern broke upward ${table.brokeUp}% of the time.` : ""} Daily/weekly US stocks, perfect entry/exit, no costs or slippage; not a win rate, not intraday evidence, not a forecast for this chart.` }, probReason: null };
+  }
+
+  // ---------- timeframe reliability: a qualitative label, never a number ----------
+  function frameMinutes(frame) {
+    if (known(frame) && frame > 0) return frame;
+    if (typeof frame !== "string") return null;
+    const m = /^(\d+(?:\.\d+)?)\s*(m|min|h|d|w|mo)?$/i.exec(frame.trim());
+    if (!m) return null;
+    const n = Number(m[1]), unit = (m[2] || "m").toLowerCase();
+    return n * (unit === "h" ? 60 : unit === "d" ? 1440 : unit === "w" ? 10080 : unit === "mo" ? 43200 : 1);
+  }
+  function reliability(frame) {
+    const mins = frameMinutes(frame), label = typeof frame === "string" && frame ? frame : known(frame) ? frame + "m" : null;
+    if (mins === null) return { frame: label, level: "unknown", note: "Timeframe not given, so no reliability label. Larger timeframes are generally less noisy than smaller ones; that is a qualitative label, not a measured probability." };
+    if (mins < 30) return { frame: label, level: "low", note: "Small intraday timeframe: patterns are noisier here and false patterns are more common. The published statistics in prob are from daily/weekly charts and may not transfer to this timeframe." };
+    if (mins < 1440) return { frame: label, level: "medium", note: "Intraday timeframe: less noisy than minute charts, still noisier than daily. The published statistics in prob are from daily/weekly charts and may not transfer exactly." };
+    return { frame: label, level: "higher", note: "Daily or larger timeframe: generally less noisy than intraday, and closest to the daily/weekly charts behind the published statistics in prob. Still no guarantee; false patterns happen here too." };
+  }
+
+  // ---------- input ----------
+  function readSeries(series) {
+    let rows = [];
+    if (Array.isArray(series)) rows = series.map((c, i) => c && typeof c === "object" ? { i, o: c.o ?? c.open, h: c.h ?? c.high, l: c.l ?? c.low, c: c.c ?? c.close, v: c.v ?? c.volume } : null);
+    else if (series && typeof series === "object") {
+      const col = (...names) => names.map(n => series[n]).find(Array.isArray) || [];
+      const o = col("o", "open"), h = col("h", "high"), l = col("l", "low"), c = col("c", "close"), v = col("v", "volume");
+      const n = Math.min(o.length, h.length, l.length, c.length);
+      rows = Array.from({ length: n }, (_, i) => ({ i, o: o[i], h: h[i], l: l[i], c: c[i], v: v[i] }));
+    }
+    return rows.filter(r => r && [r.o, r.h, r.l, r.c].every(known) && r.h >= Math.max(r.o, r.c) && r.l <= Math.min(r.o, r.c) && r.h > 0 && r.l > 0)
+      .map(r => ({ ...r, v: known(r.v) && r.v >= 0 ? r.v : null }));
+  }
+  // Swing pivots on cleaned candles; `pos` is the position in that array, `i` the index in the caller's series.
+  function swingPivots(bars, width = WIDTH) {
+    const out = [];
+    for (let p = width; p < bars.length - width; p++) {
+      const b = bars[p];
+      let high = true, low = true;
+      for (let k = p - width; k <= p + width; k++) {
+        if (k === p) continue;
+        if (k < p ? bars[k].h >= b.h : bars[k].h > b.h) high = false; // ties: earliest wins
+        if (k < p ? bars[k].l <= b.l : bars[k].l < b.l) low = false;
+      }
+      if (high) out.push({ kind: "high", pos: p, i: bars[p].i, price: b.h });
+      if (low) out.push({ kind: "low", pos: p, i: bars[p].i, price: b.l });
+    }
+    const alt = [];
+    for (const p of out.sort((a, b) => a.pos - b.pos)) {
+      const last = alt[alt.length - 1];
+      if (last && last.kind === p.kind) { if (p.kind === "high" ? p.price > last.price : p.price < last.price) alt[alt.length - 1] = p; }
+      else alt.push(p);
+    }
+    return alt;
+  }
+  function pivots(series, width = WIDTH) { return swingPivots(readSeries(series).slice(-WINDOW), width).map(({ kind, i, price }) => ({ kind, i, price })); }
+
+  // ---------- shared geometry ----------
+  const fitLine = pts => { // least squares price = a*pos + b
+    const n = pts.length, mx = pts.reduce((s, p) => s + p.pos, 0) / n, my = pts.reduce((s, p) => s + p.price, 0) / n;
+    const den = pts.reduce((s, p) => s + (p.pos - mx) ** 2, 0);
+    const a = den ? pts.reduce((s, p) => s + (p.pos - mx) * (p.price - my), 0) / den : 0;
+    return { a, b: my - a * mx };
+  };
+  const lineAt = (line, pos) => line.a * pos + line.b;
+  const pt = (bars, pos, price) => ({ i: bars[clamp(Math.round(pos), 0, bars.length - 1)].i, price: round2(price) });
+
+  function detect(series, frame = null, opts = {}) {
+    const all = readSeries(series);
+    const window = clamp(Math.round(opts.window) || WINDOW, 30, WINDOW);
+    const bars = all.slice(-window), n = bars.length;
+    if (n < 12) return []; // candlesticks need less history; chart patterns have their own span rules below
+    const trs = bars.map((b, p) => p ? Math.max(b.h - b.l, Math.abs(b.h - bars[p - 1].c), Math.abs(b.l - bars[p - 1].c)) : b.h - b.l);
+    const atr = median(trs.slice(-60));
+    if (!(atr > 0)) return [];
+    const lastClose = bars[n - 1].c, buf = 0.25 * atr, piv = swingPivots(bars);
+    const rel = reliability(frame);
+    const candidates = [];
+
+    const volumeInfo = breakoutPos => {
+      const vols = bars.map(b => b.v);
+      if (!vols.some(v => v > 0)) return { confirmed: null, ratio: null, basis: "No usable volume in this series, so volume confirmation cannot be checked." };
+      const at = breakoutPos === null ? n - 1 : breakoutPos;
+      const before = vols.slice(Math.max(0, at - 20), at).filter(v => v > 0), usual = median(before);
+      if (!usual || !(vols[at] >= 0)) return { confirmed: null, ratio: null, basis: "Not enough volume history before this candle to compare against." };
+      const ratio = round2(vols[at] / usual);
+      if (breakoutPos === null) return { confirmed: null, ratio, basis: `No breakout candle yet. Latest volume is ${ratio}x the median of the 20 candles before it; volume confirmation is judged on the breakout candle.` };
+      return { confirmed: ratio >= 1.3, ratio, basis: `Breakout candle volume is ${ratio}x the median of the 20 candles before it; 1.3x or more counts as volume confirmation here. That threshold is a convention, not a measured edge.` };
+    };
+    // First close beyond `levelAt(pos)` by the buffer after `afterPos`, recent enough, and not closed back inside afterwards.
+    function breakout(afterPos, levelAt, direction) {
+      for (let p = afterPos + 1; p < n; p++) {
+        const level = levelAt(p), beyond = direction === "up" ? bars[p].c > level + buf : bars[p].c < level - buf;
+        if (!beyond) continue;
+        if (p < n - 15) return { stale: true };
+        for (let q = p + 1; q < n; q++) if (direction === "up" ? bars[q].c < levelAt(q) - buf : bars[q].c > levelAt(q) + buf) return { busted: true };
+        return { pos: p, level };
+      }
+      return null;
+    }
+    function add(c) {
+      const { prob, probReason } = probFor(c.kind, c.direction, c.status, c.entry);
+      const vol = volumeInfo(c.breakoutPos ?? null);
+      candidates.push({
+        name: c.name, kind: c.kind, family: c.family, bias: c.bias, direction: c.direction,
+        from: bars[c.fromPos].i, to: bars[c.toPos].i, status: c.status,
+        points: c.points || [], lines: (c.lines || []).filter(l => Array.isArray(l) && l.length > 1),
+        trigger: c.trigger === null || c.trigger === undefined ? null : round2(c.trigger),
+        triggers: c.triggers ? { up: round2(c.triggers.up), down: round2(c.triggers.down) } : null,
+        invalidation: c.invalidation === null || c.invalidation === undefined ? null : round2(c.invalidation),
+        invalidationNote: c.invalidationNote,
+        measuredMove: c.measuredMove ? { height: round2(c.measuredMove.height), target: c.measuredMove.target === null ? null : round2(c.measuredMove.target),
+          basis: "Pattern height projected from the trigger level. A measuring reference only, not a forecast; many patterns never reach it." } : null,
+        volume: vol, volumeConfirmed: vol.confirmed,
+        prob, probReason, reliability: rel,
+        score: Math.round(clamp(c.score + (c.status === "confirmed" ? 6 : 0) + (vol.confirmed ? 4 : 0), 1, 99)),
+        scoreBasis: "Internal ranking only (fit, touches, size vs ATR, recency, confirmation, volume). Not a probability.",
+        note: c.note + " False patterns are common: a wick through a line is not confirmation, only a close beyond it is, and even confirmed patterns fail often. This is pattern recognition, not a signal or advice.",
+        _fromPos: c.fromPos, _toPos: c.toPos,
+      });
+    }
+    const scoreFor = (base, touches, height, fitErr, toPos) =>
+      base + Math.min(12, touches * 2) + clamp(height / atr, 0, 8) - clamp(fitErr / atr * 6, 0, 10) - clamp((n - 1 - toPos) * 0.4, 0, 8);
+
+    // ---------- triangles, wedges, rectangle/range, channels: two fitted boundary lines ----------
+    (function boundaries() {
+      for (const count of [6, 5, 4]) {
+        if (piv.length < count) continue;
+        const use = piv.slice(-count), highs = use.filter(p => p.kind === "high"), lows = use.filter(p => p.kind === "low");
+        if (highs.length < 2 || lows.length < 2) continue;
+        const fromPos = use[0].pos, lastPivot = use[use.length - 1].pos, span = lastPivot - fromPos;
+        if (span < 14 || lastPivot < n - 22) continue;
+        const upper = fitLine(highs), lower = fitLine(lows);
+        const fitErr = Math.max(...use.map(p => Math.abs(p.price - lineAt(p.kind === "high" ? upper : lower, p.pos))));
+        if (fitErr > 0.8 * atr) continue;
+        const gapStart = lineAt(upper, fromPos) - lineAt(lower, fromPos), gapEnd = lineAt(upper, lastPivot) - lineAt(lower, lastPivot);
+        if (gapStart < 2.2 * atr || gapEnd < 0.4 * atr) continue;
+        // Price must actually have lived inside the lines, not just touched them at the pivots.
+        let inside = 0, seen = 0;
+        for (let p = fromPos; p <= Math.min(lastPivot + WIDTH, n - 1); p++) { seen++; if (bars[p].c <= lineAt(upper, p) + 0.8 * atr && bars[p].c >= lineAt(lower, p) - 0.8 * atr) inside++; }
+        if (seen && inside / seen < 0.85) continue;
+        const dU = (lineAt(upper, lastPivot) - lineAt(upper, fromPos)) / gapStart, dL = (lineAt(lower, lastPivot) - lineAt(lower, fromPos)) / gapStart;
+        const flat = d => Math.abs(d) <= 0.18, converging = gapEnd <= 0.72 * gapStart, parallel = Math.abs(gapEnd / gapStart - 1) <= 0.25;
+        let kind = null, name = null, bias = "neutral", expected = null, base = 58;
+        if (flat(dU) && dL > 0.18 && converging) { kind = "ascending-triangle"; name = "Ascending triangle"; bias = "bullish"; expected = "up"; base = 64; }
+        else if (dU < -0.18 && flat(dL) && converging) { kind = "descending-triangle"; name = "Descending triangle"; bias = "bearish"; expected = "down"; base = 64; }
+        else if (dU < -0.18 && dL > 0.18 && converging) { kind = "symmetrical-triangle"; name = "Symmetrical triangle"; base = 62; }
+        else if (dU > 0.18 && dL > 0.18 && converging && dU < dL) { kind = "rising-wedge"; name = "Rising wedge"; bias = "bearish"; expected = "down"; base = 62; }
+        else if (dU < -0.18 && dL < -0.18 && converging && dL > dU) { kind = "falling-wedge"; name = "Falling wedge"; bias = "bullish"; expected = "up"; base = 62; }
+        else if (flat(dU) && flat(dL) && parallel && count >= 5) { kind = "rectangle-range"; name = "Rectangle (consolidation range)"; base = 60; }
+        else if (dU > 0.18 && dL > 0.18 && parallel) { kind = "ascending-channel"; name = "Ascending channel"; bias = "bullish"; base = 54; }
+        else if (dU < -0.18 && dL < -0.18 && parallel) { kind = "descending-channel"; name = "Descending channel"; bias = "bearish"; base = 54; }
+        if (!kind) continue;
+        if (converging && upper.a !== lower.a) { const apex = (lower.b - upper.b) / (upper.a - lower.a); if (apex < lastPivot || apex > lastPivot + span * 2.5) continue; }
+        const upBreak = breakout(lastPivot, p => lineAt(upper, p), "up"), downBreak = breakout(lastPivot, p => lineAt(lower, p), "down");
+        if ((upBreak && upBreak.busted) || (downBreak && downBreak.busted)) continue;
+        const broke = upBreak && upBreak.pos !== undefined ? { ...upBreak, direction: "up" } : downBreak && downBreak.pos !== undefined ? { ...downBreak, direction: "down" } : null;
+        if ((upBreak && upBreak.stale) || (downBreak && downBreak.stale)) continue;
+        const toPos = broke ? broke.pos : n - 1;
+        if (!broke && (lastClose > lineAt(upper, n - 1) + 0.8 * atr || lastClose < lineAt(lower, n - 1) - 0.8 * atr)) continue;
+        const direction = broke ? broke.direction : expected;
+        const triggerUp = lineAt(upper, toPos), triggerDown = lineAt(lower, toPos);
+        const before = bars[Math.max(0, fromPos - 8)].c, mid = (lineAt(upper, fromPos) + lineAt(lower, fromPos)) / 2;
+        add({ name, kind, family: kind.includes("triangle") ? "triangle" : kind.includes("wedge") ? "wedge" : kind.includes("channel") ? "channel" : "range",
+          bias: broke ? (broke.direction === "up" ? "bullish" : "bearish") : bias, direction, entry: before < mid ? "from-below" : "from-above",
+          fromPos, toPos, status: broke ? "confirmed" : "forming", breakoutPos: broke ? broke.pos : null,
+          points: use.map(p => ({ i: p.i, price: round2(p.price), role: p.kind })),
+          lines: [[pt(bars, fromPos, lineAt(upper, fromPos)), pt(bars, toPos, triggerUp)], [pt(bars, fromPos, lineAt(lower, fromPos)), pt(bars, toPos, triggerDown)]],
+          trigger: direction === "up" ? triggerUp : direction === "down" ? triggerDown : null, triggers: { up: triggerUp, down: triggerDown },
+          invalidation: broke ? broke.level : direction === "up" ? triggerDown : direction === "down" ? triggerUp : null,
+          invalidationNote: broke ? "A close back across the broken line invalidates this breakout." : direction ? "A close beyond the opposite line invalidates the expected direction." : "No single invalidation while it can break either way; a close beyond either line is the decision point.",
+          measuredMove: { height: gapStart, target: direction ? (direction === "up" ? triggerUp + gapStart : triggerDown - gapStart) : null },
+          score: scoreFor(base, count, gapStart, fitErr, toPos),
+          note: `${name}: ${highs.length} swing highs and ${lows.length} swing lows between two fitted lines over ${span} candles.${broke ? ` Confirmed by a close ${broke.direction === "up" ? "above the upper" : "below the lower"} line${expected && broke.direction !== expected ? ", opposite to the textbook direction for this shape" : ""}.` : " Still forming inside the lines; nothing is confirmed until a close beyond one of them."}` });
+        break; // widest clean boundary pattern only; narrower re-reads of the same pivots would duplicate it
+      }
+    })();
+
+    // ---------- head & shoulders, double/triple top & bottom: pivot sequences ----------
+    (function reversals() {
+      const seqs = [];
+      for (let s = 0; s + 2 < piv.length; s++) seqs.push(piv.slice(s, s + 3));
+      for (let s = 0; s + 4 < piv.length; s++) seqs.push(piv.slice(s, s + 5));
+      for (const use of seqs) {
+        const fromPos = use[0].pos, lastPivot = use[use.length - 1].pos, span = lastPivot - fromPos;
+        const later = piv.filter(p => p.pos > lastPivot);
+        if (span < 12 || lastPivot < n - 30) continue;
+        const top = use[0].kind === "high";
+        if (!use.every((p, k) => p.kind === (k % 2 === 0 ? use[0].kind : top ? "low" : "high"))) continue;
+        const extremes = use.filter((_, k) => k % 2 === 0), middles = use.filter((_, k) => k % 2 === 1);
+        const neck = fitLine(middles.length > 1 ? middles : [middles[0], { pos: lastPivot, price: middles[0].price }]);
+        const neckAt = p => middles.length > 1 ? lineAt(neck, p) : middles[0].price;
+        const height = top ? Math.max(...extremes.map(p => p.price)) - Math.min(...middles.map(p => p.price))
+                           : Math.max(...middles.map(p => p.price)) - Math.min(...extremes.map(p => p.price));
+        if (height < 2.2 * atr) continue;
+        const prior = bars[Math.max(0, fromPos - 12)].c;
+        if (top ? prior > extremes[0].price - atr : prior < extremes[0].price + atr) continue; // needs a trend to reverse
+        // It must enter from the trend side of the neckline; entering from inside the range is a rectangle/range read instead.
+        if (top ? prior > neckAt(fromPos) + 0.25 * height : prior < neckAt(fromPos) - 0.25 * height) continue;
+        const spread = Math.max(...extremes.map(p => p.price)) - Math.min(...extremes.map(p => p.price));
+        const middleSpread = Math.max(...middles.map(p => p.price)) - Math.min(...middles.map(p => p.price));
+        // A later pivot that travelled most of the way to the neckline means this is a bigger structure (range/triangle), not this reversal.
+        if (later.length && (top ? Math.min(...later.map(p => p.price)) < neckAt(later[later.length - 1].pos) + 0.55 * height
+                                  : Math.max(...later.map(p => p.price)) > neckAt(later[later.length - 1].pos) - 0.55 * height)) continue;
+        let kind = null, name = null, base = 60, fitErr = spread / 2;
+        if (use.length === 5) {
+          const head = extremes[1], shoulderGap = Math.abs(extremes[0].price - extremes[2].price);
+          const prominence = top ? head.price - Math.max(extremes[0].price, extremes[2].price) : Math.min(extremes[0].price, extremes[2].price) - head.price;
+          if (prominence >= Math.max(atr, 0.22 * height) && shoulderGap <= Math.max(1.6 * atr, 0.45 * height)) {
+            kind = top ? "head-and-shoulders" : "inverse-head-and-shoulders"; name = top ? "Head and shoulders" : "Inverse head and shoulders"; base = 70; fitErr = shoulderGap / 2;
+          } else if (spread <= Math.max(0.8 * atr, 0.3 * height) && middleSpread <= Math.max(atr, 0.3 * height)) {
+            kind = top ? "triple-top" : "triple-bottom"; name = top ? "Triple top" : "Triple bottom"; base = 68;
+          }
+        } else if (spread <= Math.max(0.8 * atr, 0.3 * height) && extremes[1].pos - extremes[0].pos >= 8) {
+          kind = top ? "double-top" : "double-bottom"; name = top ? "Double top" : "Double bottom"; base = 64;
+        }
+        if (!kind) continue;
+        const direction = top ? "down" : "up";
+        const broke = breakout(lastPivot, neckAt, direction);
+        if (broke && (broke.busted || broke.stale)) continue;
+        // Forming only while price is still on the pattern side of the neckline and has not made a new extreme.
+        if (!broke && (top ? lastClose < neckAt(n - 1) - buf || lastClose > Math.max(...extremes.map(p => p.price)) + buf
+                           : lastClose > neckAt(n - 1) + buf || lastClose < Math.min(...extremes.map(p => p.price)) - buf)) continue;
+        const toPos = broke ? broke.pos : n - 1, trigger = neckAt(toPos);
+        add({ name, kind, family: "reversal", bias: top ? "bearish" : "bullish", direction,
+          fromPos, toPos, status: broke ? "confirmed" : "forming", breakoutPos: broke ? broke.pos : null,
+          points: use.map(p => ({ i: p.i, price: round2(p.price), role: p.kind })),
+          lines: [[pt(bars, fromPos, neckAt(fromPos)), pt(bars, toPos, trigger)],
+                  ...use.slice(0, -1).map((p, k) => [{ i: p.i, price: round2(p.price) }, { i: use[k + 1].i, price: round2(use[k + 1].price) }])],
+          trigger, triggers: top ? { up: Math.max(...extremes.map(p => p.price)), down: trigger } : { up: trigger, down: Math.min(...extremes.map(p => p.price)) },
+          invalidation: top ? Math.max(extremes[0].price, extremes[extremes.length - 1].price) : Math.min(extremes[0].price, extremes[extremes.length - 1].price),
+          invalidationNote: `A close ${top ? "above the last peak" : "below the last trough"} invalidates this pattern.`,
+          measuredMove: { height, target: top ? trigger - height : trigger + height },
+          score: scoreFor(base, use.length, height, fitErr, toPos),
+          note: `${name}: ${extremes.length} ${top ? "peaks" : "troughs"} with a neckline through the ${top ? "troughs" : "peaks"} between them.${broke ? ` Confirmed by a close ${top ? "below" : "above"} the neckline.` : ` Still forming; it is not confirmed until a close ${top ? "below" : "above"} the neckline, and many such shapes never confirm.`}` });
+      }
+    })();
+
+    // ---------- flags & pennants: a pole, then a short shallow pause ----------
+    (function flags() {
+      for (const up of [true, false]) {
+        let best = null;
+        for (let e = n - 5; e >= Math.max(8, n - 36); e--) { // e = end of the pole
+          const poleWindow = bars.slice(Math.max(0, e - 15), e + 1);
+          const poleStartPos = Math.max(0, e - 15) + poleWindow.findIndex(b => (up ? b.l : b.h) === (up ? Math.min(...poleWindow.map(x => x.l)) : Math.max(...poleWindow.map(x => x.h))));
+          const poleTop = up ? bars[e].h : bars[e].l, poleBase = up ? bars[poleStartPos].l : bars[poleStartPos].h;
+          const pole = Math.abs(poleTop - poleBase);
+          if (pole < Math.max(6 * atr, 0.03 * lastClose) || e - poleStartPos < 3 || e - poleStartPos > 15) continue;
+          // The pole must start from a base, not from inside an existing trend/channel that already reached near its end.
+          const beforePole = bars.slice(Math.max(0, poleStartPos - 15), poleStartPos);
+          // The pole end must be a real extreme, not a minor swing inside a larger pause.
+          const runUp = bars.slice(Math.max(0, e - 20), e);
+          if (up ? Math.max(...runUp.map(b => b.h)) > poleTop + buf : Math.min(...runUp.map(b => b.l)) < poleTop - buf) continue;
+          if (beforePole.length >= 5 && (up ? Math.max(...beforePole.map(b => b.h)) > poleBase + 0.35 * pole
+                                            : Math.min(...beforePole.map(b => b.l)) < poleBase - 0.35 * pole)) continue;
+          // The pole must be the dominant move: price before it was not already beyond its end.
+          const tryCons = (consEnd, breakoutPos) => {
+            const cons = bars.slice(e + 1, consEnd + 1), len = cons.length;
+            if (len < 4 || len > 20) return;
+            const consHigh = Math.max(...cons.map(b => b.h)), consLow = Math.min(...cons.map(b => b.l));
+            if (consHigh - consLow > 0.45 * pole) return;
+            if (up ? consLow < poleTop - 0.5 * pole : consHigh > poleTop + 0.5 * pole) return; // gave back more than half the pole
+            if (up ? consHigh > poleTop + buf : consLow < poleTop - buf) return; // pause already exceeded the pole: that was continuation, not a pause
+            const half = Math.max(2, Math.floor(len / 2));
+            const rangeOf = part => Math.max(...part.map(b => b.h)) - Math.min(...part.map(b => b.l));
+            const pennant = rangeOf(cons.slice(-half)) <= 0.62 * rangeOf(cons.slice(0, half)) && len >= 5;
+            const trigger = up ? consHigh : consLow;
+            const cand = { e, poleStartPos, pole, poleTop, consHigh, consLow, pennant, breakoutPos, trigger, len };
+            if (!best || (breakoutPos !== null && best.breakoutPos === null) || ((breakoutPos !== null) === (best.breakoutPos !== null) && cand.pole > best.pole)) best = cand;
+          };
+          // Confirmed: a recent close out of the pause in the pole direction, not closed back in.
+          for (let b = Math.max(e + 5, n - 6); b < n; b++) {
+            const cons = bars.slice(e + 1, b);
+            if (cons.length < 4) continue;
+            const bound = up ? Math.max(...cons.map(x => x.h)) : Math.min(...cons.map(x => x.l));
+            if (up ? bars[b].c > Math.max(bound, poleTop) + buf : bars[b].c < Math.min(bound, poleTop) - buf) { // conservative: back beyond the pole extreme, not just the pause bound
+              let back = false;
+              for (let q = b + 1; q < n; q++) if (up ? bars[q].c < bound - buf : bars[q].c > bound + buf) back = true;
+              if (!back) tryCons(b - 1, b);
+              break;
+            }
+          }
+          if (up ? lastClose <= Math.max(...bars.slice(e + 1).map(b => b.h)) + buf : lastClose >= Math.min(...bars.slice(e + 1).map(b => b.l)) - buf) tryCons(n - 1, null);
+        }
+        if (!best) continue;
+        const kind = (up ? "bull-" : "bear-") + (best.pennant ? "pennant" : "flag");
+        const name = (up ? "Bull " : "Bear ") + (best.pennant ? "pennant" : "flag");
+        const toPos = best.breakoutPos ?? n - 1, consFrom = best.e + 1, consTo = best.breakoutPos ? best.breakoutPos - 1 : n - 1;
+        const upperPts = bars.slice(consFrom, consTo + 1).map((b, k) => ({ pos: consFrom + k, price: b.h }));
+        const lowerPts = bars.slice(consFrom, consTo + 1).map((b, k) => ({ pos: consFrom + k, price: b.l }));
+        const upper = fitLine([upperPts[0], upperPts[upperPts.length - 1]]), lower = fitLine([lowerPts[0], lowerPts[lowerPts.length - 1]]);
+        add({ name, kind, family: "flag", bias: up ? "bullish" : "bearish", direction: up ? "up" : "down",
+          fromPos: best.poleStartPos, toPos, status: best.breakoutPos ? "confirmed" : "forming", breakoutPos: best.breakoutPos,
+          points: [pt(bars, best.poleStartPos, up ? bars[best.poleStartPos].l : bars[best.poleStartPos].h), pt(bars, best.e, best.poleTop),
+                   pt(bars, consFrom, up ? best.consHigh : best.consLow), pt(bars, consTo, up ? best.consLow : best.consHigh)],
+          lines: [[pt(bars, best.poleStartPos, up ? bars[best.poleStartPos].l : bars[best.poleStartPos].h), pt(bars, best.e, best.poleTop)],
+                  [pt(bars, consFrom, lineAt(upper, consFrom)), pt(bars, toPos, lineAt(upper, toPos))],
+                  [pt(bars, consFrom, lineAt(lower, consFrom)), pt(bars, toPos, lineAt(lower, toPos))]],
+          trigger: best.trigger, triggers: { up: best.consHigh, down: best.consLow },
+          invalidation: best.breakoutPos ? best.trigger : up ? best.consLow : best.consHigh,
+          invalidationNote: best.breakoutPos ? "A close back inside the pause invalidates this breakout." : `A close ${up ? "below the pause low" : "above the pause high"} invalidates this ${best.pennant ? "pennant" : "flag"}.`,
+          measuredMove: { height: best.pole, target: up ? best.trigger + best.pole : best.trigger - best.pole },
+          score: scoreFor(best.pennant ? 66 : 66, 6, best.pole, atr / 2, toPos),
+          note: `${name}: a sharp ${up ? "rise" : "fall"} (the pole) then a ${best.len}-candle shallow pause that gave back less than half of it.${best.breakoutPos ? ` Confirmed by a close out of the pause in the pole direction.` : " Still forming inside the pause; a close out of it in the pole direction would confirm, a close the other way cancels it."} Flags and pennants fail often in the published data, so the pause alone says little.` });
+      }
+    })();
+
+    // ---------- cup & handle, rounding bottom/top: arcs, checked by shape, not by name ----------
+    (function arcs() {
+      // Quadratic fit of closes over [a, b]; returns vertex, depth, R2.
+      const quad = (a, b) => {
+        const m = b - a + 1, xs = [], ys = [];
+        for (let p = a; p <= b; p++) { xs.push((p - a) / Math.max(1, m - 1)); ys.push(bars[p].c); }
+        const S = f => xs.reduce((s, x, k) => s + f(x, ys[k]), 0);
+        const nq = m, sx = S(x => x), sx2 = S(x => x * x), sx3 = S(x => x ** 3), sx4 = S(x => x ** 4), sy = S((x, y) => y), sxy = S((x, y) => x * y), sx2y = S((x, y) => x * x * y);
+        const det = (p, q, r, s2, t, u, v, w, z) => p * (t * z - u * w) - q * (s2 * z - u * v) + r * (s2 * w - t * v);
+        const D = det(nq, sx, sx2, sx, sx2, sx3, sx2, sx3, sx4);
+        if (!D) return null;
+        const c0 = det(sy, sx, sx2, sxy, sx2, sx3, sx2y, sx3, sx4) / D;
+        const c1 = det(nq, sy, sx2, sx, sxy, sx3, sx2, sx2y, sx4) / D;
+        const c2 = det(nq, sx, sy, sx, sx2, sxy, sx2, sx3, sx2y) / D;
+        if (!c2) return null;
+        const vx = -c1 / (2 * c2), vy = c0 + c1 * vx + c2 * vx * vx, mean = sy / nq;
+        const ssTot = ys.reduce((s, y) => s + (y - mean) ** 2, 0), ssRes = ys.reduce((s, y, k) => s + (y - (c0 + c1 * xs[k] + c2 * xs[k] ** 2)) ** 2, 0);
+        return { a, b, vx, vy, left: c0, right: c0 + c1 + c2, r2: ssTot ? 1 - ssRes / ssTot : 0, up: c2 > 0 };
+      };
+      // Cup & handle from pivots: rim, rounded bottom, rim, shallow handle.
+      for (const left of piv.filter(p => p.kind === "high")) {
+        const bottom = piv.find(p => p.kind === "low" && p.pos > left.pos + 10);
+        if (!bottom) continue;
+        const right = piv.find(p => p.kind === "high" && p.pos > bottom.pos + 10 && p.pos - left.pos >= 24 && p.pos >= n - 32);
+        if (!right) continue;
+        const rim = Math.max(left.price, right.price), depth = rim - bottom.price;
+        if (depth < 3 * atr || Math.abs(left.price - right.price) > Math.max(atr, 0.3 * depth)) continue;
+        const cup = bars.slice(left.pos, right.pos + 1);
+        const nearBottom = cup.filter(b => b.c <= bottom.price + 0.22 * depth).length / cup.length;
+        if (nearBottom < 0.14) continue; // a V, not a rounded cup
+        const handle = bars.slice(right.pos + 1);
+        if (handle.length < 3 || handle.length > 18) continue;
+        const handleLow = Math.min(...handle.map(b => b.l)), handleHigh = Math.max(...handle.map(b => b.h));
+        if (handleLow < rim - 0.42 * depth) continue;
+        const brokePos = handle.findIndex(b => b.c > rim + buf);
+        if (brokePos >= 0 && (right.pos + 1 + brokePos < n - 12 || handle.slice(brokePos + 1).some(b => b.c < rim - buf))) continue;
+        if (brokePos < 0 && handleHigh > rim + buf) continue;
+        const toPos = brokePos >= 0 ? right.pos + 1 + brokePos : n - 1;
+        add({ name: "Cup and handle", kind: "cup-and-handle", family: "arc", bias: "bullish", direction: "up",
+          fromPos: left.pos, toPos, status: brokePos >= 0 ? "confirmed" : "forming", breakoutPos: brokePos >= 0 ? toPos : null,
+          points: [{ i: left.i, price: round2(left.price), role: "left rim" }, { i: bottom.i, price: round2(bottom.price), role: "cup bottom" },
+                   { i: right.i, price: round2(right.price), role: "right rim" }, pt(bars, toPos, brokePos >= 0 ? bars[toPos].c : handleLow)],
+          lines: [[pt(bars, left.pos, rim), pt(bars, toPos, rim)],
+                  ...Array.from({ length: 8 }, (_, k) => { const a = left.pos + Math.round((right.pos - left.pos) * k / 8), b2 = left.pos + Math.round((right.pos - left.pos) * (k + 1) / 8);
+                    return [pt(bars, a, bars[a].c), pt(bars, b2, bars[b2].c)]; })],
+          trigger: rim, triggers: { up: rim, down: handleLow },
+          invalidation: handleLow, invalidationNote: "A close below the handle low invalidates this cup and handle.",
+          measuredMove: { height: depth, target: rim + depth },
+          score: scoreFor(74, 5, depth, atr / 2, toPos),
+          note: `Cup and handle: a rounded cup ${right.pos - left.pos} candles wide with rims near the same price, then a shallow handle in the upper part of the cup.${brokePos >= 0 ? " Confirmed by a close above the rim." : " Still forming in the handle; a close above the rim would confirm it."} Published cups are usually many weeks long, so a short cup is a scaled-down copy and the published figures may not transfer.` });
+        break;
+      }
+      // Rounding bottom/top: a long arc ending at the latest candle (or a recent close through the rim).
+      for (let a = Math.max(0, n - 84); a <= n - 30; a += 2) {
+        const len = n - a, q = quad(a, n - 1);
+        if (!q || q.r2 < 0.72 || q.vx < 0.25 || q.vx > 0.75) continue;
+        const depth = q.up ? Math.min(q.left, q.right) - q.vy : q.vy - Math.max(q.left, q.right);
+        if (depth < 3 * atr || Math.abs(q.left - q.right) > 0.4 * depth) continue;
+        const rim = q.up ? Math.max(q.left, q.right) : Math.min(q.left, q.right);
+        const nearRim = q.up ? lastClose >= rim - 0.4 * depth : lastClose <= rim + 0.4 * depth;
+        if (!nearRim) continue;
+        const confirmed = q.up ? lastClose > rim + buf : lastClose < rim - buf;
+        const kind = q.up ? "rounding-bottom" : "rounding-top", name = q.up ? "Rounding bottom" : "Rounding top";
+        const arcPts = [];
+        for (let k = 0; k <= 8; k++) { const pos = a + Math.round((len - 1) * k / 8), x = (pos - a) / (len - 1); arcPts.push(pt(bars, pos, bars[pos].c)); }
+        add({ name, kind, family: "arc", bias: q.up ? "bullish" : "bearish", direction: q.up ? "up" : "down",
+          fromPos: a, toPos: n - 1, status: confirmed ? "confirmed" : "forming", breakoutPos: confirmed ? n - 1 : null,
+          points: [arcPts[0], pt(bars, a + Math.round(q.vx * (len - 1)), q.vy), arcPts[8]],
+          lines: [arcPts.slice(0, -1).map((p, k) => [p, arcPts[k + 1]]), [pt(bars, a, rim), pt(bars, n - 1, rim)]].flat(),
+          trigger: rim, triggers: q.up ? { up: rim, down: q.vy } : { up: q.vy, down: rim },
+          invalidation: q.up ? q.vy + 0.4 * depth : q.vy - 0.4 * depth,
+          invalidationNote: `A close back ${q.up ? "down toward the middle of the arc" : "up toward the middle of the arc"} invalidates this rounding pattern.`,
+          measuredMove: { height: depth, target: q.up ? rim + depth : rim - depth },
+          score: scoreFor(64, 4, depth, atr * (1 - q.r2), n - 1),
+          note: `${name}: a ${len}-candle arc (quadratic fit, R2 ${round2(q.r2)}) with both ends near the same price.${confirmed ? ` Confirmed by a close ${q.up ? "above" : "below"} the rim.` : " Still forming on the far side of the arc; a close through the rim would confirm it."} Rounding patterns are slow daily/weekly shapes; on a small timeframe this is context, not a trigger.` });
+        break;
+      }
+    })();
+
+    // ---------- breakout / breakdown, and breakout + retest, from a level touched at least twice ----------
+    (function breakouts() {
+      for (const up of [true, false]) {
+        const touches = piv.filter(p => p.kind === (up ? "high" : "low"));
+        let best = null;
+        for (const t of touches) {
+          const cluster = touches.filter(p => Math.abs(p.price - t.price) <= 0.6 * atr && p.pos < n - 2);
+          if (cluster.length < 2 || cluster[cluster.length - 1].pos - cluster[0].pos < 8) continue;
+          const level = up ? Math.max(...cluster.map(p => p.price)) : Math.min(...cluster.map(p => p.price));
+          const after = cluster[cluster.length - 1].pos;
+          const broke = breakout(after, () => level, up ? "up" : "down");
+          if (!broke || broke.pos === undefined) continue;
+          // Retest: back to the level without closing through it, then a close away again.
+          let retestPos = null, heldPos = null;
+          for (let p = broke.pos + 1; p < n; p++) {
+            if (retestPos === null && (up ? bars[p].l <= level + 0.6 * atr : bars[p].h >= level - 0.6 * atr)) retestPos = p;
+            else if (retestPos !== null && (up ? bars[p].c > level + 0.75 * atr : bars[p].c < level - 0.75 * atr)) { heldPos = p; break; }
+          }
+          const cand = { level, cluster, brokePos: broke.pos, retestPos, heldPos };
+          if (!best || (heldPos !== null && best.heldPos === null) || broke.pos > best.brokePos) best = cand;
+        }
+        if (!best) continue;
+        const retest = best.heldPos !== null, toPos = retest ? best.heldPos : best.brokePos;
+        const kind = retest ? (up ? "breakout-retest" : "breakdown-retest") : up ? "breakout" : "breakdown";
+        const name = retest ? (up ? "Breakout and retest" : "Breakdown and retest") : up ? "Breakout" : "Breakdown";
+        const fromPos = best.cluster[0].pos;
+        const priorExtreme = up ? Math.min(...bars.slice(fromPos, best.brokePos).map(b => b.l)) : Math.max(...bars.slice(fromPos, best.brokePos).map(b => b.h));
+        const height = Math.abs(best.level - priorExtreme);
+        add({ name, kind, family: "breakout", bias: up ? "bullish" : "bearish", direction: up ? "up" : "down",
+          fromPos, toPos, status: "confirmed", breakoutPos: best.brokePos,
+          points: [...best.cluster.map(p => ({ i: p.i, price: round2(p.price), role: up ? "resistance touch" : "support touch" })),
+                   pt(bars, best.brokePos, bars[best.brokePos].c),
+                   ...(retest ? [pt(bars, best.retestPos, up ? bars[best.retestPos].l : bars[best.retestPos].h), pt(bars, best.heldPos, bars[best.heldPos].c)] : [])],
+          lines: [[pt(bars, fromPos, best.level), pt(bars, toPos, best.level)]],
+          trigger: best.level, triggers: up ? { up: best.level, down: priorExtreme } : { up: priorExtreme, down: best.level },
+          invalidation: best.level, invalidationNote: `A close back ${up ? "below" : "above"} the broken level invalidates this ${up ? "breakout" : "breakdown"}.`,
+          measuredMove: height >= 2 * atr ? { height, target: up ? best.level + height : best.level - height } : null,
+          score: scoreFor(retest ? 66 : 52, best.cluster.length + (retest ? 2 : 0), height, atr / 2, toPos),
+          note: `${name}: a close ${up ? "above resistance" : "below support"} that was touched ${best.cluster.length} times before.${retest ? ` Price then came back to the level, did not close through it, and closed away again, which is the retest holding so far.` : " No retest of the level has happened yet; throwbacks to a broken level are common and do not by themselves cancel it."}` });
+      }
+    })();
+
+    // ---------- candlesticks: only the latest candle(s), only with trend context ----------
+    (function candlesticks() {
+      const p = n - 1, b = bars[p], prev = bars[p - 1], body = Math.abs(b.c - b.o), range = b.h - b.l;
+      if (!(range > 0)) return;
+      const sma = bars.slice(Math.max(0, p - 10), p).reduce((s, x) => s + x.c, 0) / Math.min(10, p);
+      const falling = bars[Math.max(0, p - 6)].c > prev.c + atr, rising = bars[Math.max(0, p - 6)].c < prev.c - atr;
+      const upperWick = b.h - Math.max(b.o, b.c), lowerWick = Math.min(b.o, b.c) - b.l;
+      const candle = (name, kind, bias, direction, fromPos, score, trigger, invalidation, note) => add({
+        name, kind, family: "candlestick", bias, direction, fromPos, toPos: p, status: "forming", breakoutPos: null,
+        points: bars.slice(fromPos, p + 1).map((x, k) => pt(bars, fromPos + k, x.c)),
+        lines: [[pt(bars, fromPos, trigger), pt(bars, p, trigger)]],
+        trigger, triggers: { up: Math.max(...bars.slice(fromPos, p + 1).map(x => x.h)), down: Math.min(...bars.slice(fromPos, p + 1).map(x => x.l)) },
+        invalidation, invalidationNote: `A close ${direction === "up" ? "below the pattern low" : direction === "down" ? "above the pattern high" : "through either end of this candle"} cancels the candlestick reading.`,
+        measuredMove: null, score,
+        note: note + " The candle shape is complete, but the reversal is not confirmed until follow-through closes beyond the trigger; that is why the status is forming." });
+      const prevBody = Math.abs(prev.c - prev.o);
+      if (falling && prev.c < prev.o && b.c > b.o && b.o <= prev.c && b.c >= prev.o && body >= prevBody && body >= 0.7 * atr)
+        candle("Bullish engulfing", "bullish-engulfing", "bullish", "up", p - 1, 50, b.h, Math.min(prev.l, b.l), "Bullish engulfing: after a fall, a bullish candle whose body fully covers the previous bearish body.");
+      else if (rising && prev.c > prev.o && b.c < b.o && b.o >= prev.c && b.c <= prev.o && body >= prevBody && body >= 0.7 * atr)
+        candle("Bearish engulfing", "bearish-engulfing", "bearish", "down", p - 1, 50, b.l, Math.max(prev.h, b.h), "Bearish engulfing: after a rise, a bearish candle whose body fully covers the previous bullish body.");
+      if (n >= 3) {
+        const a = bars[p - 2], aBody = Math.abs(a.c - a.o);
+        if (bars[Math.max(0, p - 8)].c > a.c + atr && a.c < a.o && aBody >= atr && prevBody <= 0.4 * aBody && b.c > b.o && body >= 0.6 * atr && b.c > (a.o + a.c) / 2)
+          candle("Morning star", "morning-star", "bullish", "up", p - 2, 52, b.h, Math.min(a.l, prev.l, b.l), "Morning star: a large bearish candle, a small-bodied pause, then a bullish candle closing above the midpoint of the first.");
+        else if (bars[Math.max(0, p - 8)].c < a.c - atr && a.c > a.o && aBody >= atr && prevBody <= 0.4 * aBody && b.c < b.o && body >= 0.6 * atr && b.c < (a.o + a.c) / 2)
+          candle("Evening star", "evening-star", "bearish", "down", p - 2, 52, b.l, Math.max(a.h, prev.h, b.h), "Evening star: a large bullish candle, a small-bodied pause, then a bearish candle closing below the midpoint of the first.");
+      }
+      if (falling && b.c <= sma && lowerWick >= 2 * Math.max(body, 0.05 * atr) && upperWick <= 0.6 * Math.max(body, 0.05 * atr) && range >= 0.9 * atr && body <= 0.4 * range)
+        candle("Hammer", "hammer", "bullish", "up", p, 48, b.h, b.l, "Hammer: after a fall, a small body near the top of the candle with a long lower wick, showing lower prices were rejected in this candle.");
+      else if (rising && b.c >= sma && upperWick >= 2 * Math.max(body, 0.05 * atr) && lowerWick <= 0.6 * Math.max(body, 0.05 * atr) && range >= 0.9 * atr && body <= 0.4 * range)
+        candle("Shooting star", "shooting-star", "bearish", "down", p, 48, b.l, b.h, "Shooting star: after a rise, a small body near the bottom of the candle with a long upper wick, showing higher prices were rejected in this candle.");
+      else if (body <= 0.1 * range && range >= 0.9 * atr && (falling || rising))
+        candle("Doji", "doji", "neutral", null, p, 30, null, null, "Doji: open and close almost equal after a move, so buyers and sellers finished this candle in balance. On its own it says indecision, not direction.");
+    })();
+
+    // ---------- rank, de-duplicate overlapping reads, keep only the best 1-2 ----------
+    candidates.sort((a, b) => b.score - a.score || b._toPos - a._toPos);
+    const picked = [], max = clamp(Math.round(opts.max) || MAX_PATTERNS, 1, MAX_PATTERNS);
+    for (const c of candidates) {
+      if (picked.length >= max) break;
+      const overlap = picked.some(q => {
+        const shared = Math.max(0, Math.min(c._toPos, q._toPos) - Math.max(c._fromPos, q._fromPos) + 1);
+        return shared > 0.5 * Math.min(c._toPos - c._fromPos + 1, q._toPos - q._fromPos + 1);
+      });
+      if (overlap && c.family !== "candlestick") continue; // same stretch of chart read two ways: show the better read only
+      if (picked.some(q => q.kind === c.kind)) continue;
+      picked.push(c);
+    }
+    return picked.map(({ _fromPos, _toPos, ...rest }) => rest);
+  }
+
+  return { WINDOW, MAX_PATTERNS, detect, pivots, reliability };
+})();
+if (typeof module !== "undefined") module.exports = Patterns;
+
+// Forex and metals prices from biquote.io, pure: addresses, requests, reading replies, UTC candle times.
+// No DOM and no storage: fetch and clocks are passed in, so tests/test_forex.py runs all of it with synthetic shapes.
+// Source checked 30 Dec 2026 against https://biquote.io/docs/ : free, no API key, CORS open for any origin.
+// PLACES is everything this file can reach: two public read endpoints on one host. Nothing else (no demo trading,
+// no calendar, no news) may be added without a new check; tests/test_forex.py fails on any other host or path.
+// Bars are built by biquote from the mid price, openTime in UTC, newest first, the open bar first with isOpen: true.
+// Each series is a rolling window, not an archive (docs: newest 300 bars on 1m, 288 on 5m, 192 on 15m, 168 on 1h,
+// 180 on 4h, 500 on 1d), so `want` below is that window and older history simply is not there. Never invented.
+// Traded volume does not exist on this feed: `volume` is always 0 for FX/CFD sources (docs) and is never shown.
+// `tickVolume` is the number of ticks in the bar. It is kept as `ticks` and labelled a tick count, never volume.
+// Candle: { t, o, h, l, c, ticks, open, parts, complete }, t = start in ms UTC, prices in the pair's quote currency.
+// ticks is null when the reply had no usable tickVolume (never 0 instead). open = the bar still forming.
+// parts/complete describe a bar this file built from smaller bars; a native bar has parts 1 and complete true,
+// except that a weekly bar's completeness is null: a forex week has no fixed number of daily bars (holidays).
+"use strict";
+const Forex = (() => {
+  const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR, WEEK = 7 * DAY, IST = 5.5 * HOUR;
+  const BASE = "https://biquote.io", CHECKED = "2026-12-30";
+  const SOURCE = Object.freeze({ name: "biquote.io", base: BASE, key: false, cors: true, checked: CHECKED,
+    words: "Prices from biquote.io (free, no key). Bars are mid prices; there is no traded volume on this feed." });
+  const TICK_LABEL = "Tick count (number of price updates, not traded volume)";
+  // All six names were seen on biquote.io itself on 30 Dec 2026 (docs examples and the site's own symbol pages:
+  // XAUUSD, XAGUSD, EURUSD, GBPUSD, USDJPY, USDINR). USDINR quoted with a very wide spread that day; the spread
+  // is reported as received, never narrowed here. `verified` would be false for a name only guessed from convention.
+  const SYMBOLS = ["XAUUSD", "XAGUSD", "EURUSD", "GBPUSD", "USDJPY", "USDINR"];
+  const INFO = Object.freeze({
+    XAUUSD: { name: "Gold", pair: "XAU/USD", quote: "USD", kind: "metal", verified: true },
+    XAGUSD: { name: "Silver", pair: "XAG/USD", quote: "USD", kind: "metal", verified: true },
+    EURUSD: { name: "Euro / US Dollar", pair: "EUR/USD", quote: "USD", kind: "forex", verified: true },
+    GBPUSD: { name: "British Pound / US Dollar", pair: "GBP/USD", quote: "USD", kind: "forex", verified: true },
+    USDJPY: { name: "US Dollar / Japanese Yen", pair: "USD/JPY", quote: "JPY", kind: "forex", verified: true },
+    USDINR: { name: "US Dollar / Indian Rupee", pair: "USD/INR", quote: "INR", kind: "forex", verified: true } });
+  // interval: biquote's own name for the bars to ask for. 3m and 1W are not offered, so they are built here from
+  // 1m and 1d bars (`from`). want: bars to ask for, the rolling window the docs promise for that interval.
+  const FRAMES = Object.freeze({
+    "1m": { ms: MINUTE, interval: "1m", from: null, want: 300, words: "1 minute" },
+    "3m": { ms: 3 * MINUTE, interval: "1m", from: "1m", want: 300, words: "3 minutes" },
+    "5m": { ms: 5 * MINUTE, interval: "5m", from: null, want: 288, words: "5 minutes" },
+    "15m": { ms: 15 * MINUTE, interval: "15m", from: null, want: 192, words: "15 minutes" },
+    "1h": { ms: HOUR, interval: "1h", from: null, want: 168, words: "1 hour" },
+    "4h": { ms: 4 * HOUR, interval: "4h", from: null, want: 180, words: "4 hours" },
+    "1D": { ms: DAY, interval: "1d", from: null, want: 500, words: "1 day" },
+    "1W": { ms: WEEK, interval: "1d", from: "1D", want: 500, words: "1 week" } });
+  const NATIVE = ["1m", "5m", "15m", "30m", "1h", "4h", "1d"]; // every interval biquote accepts; 30m is not a frame here
+  const ALLOWED_HOSTS = Object.freeze([BASE]);
+  const PLACES = Object.freeze({ [BASE]: Object.freeze(["/api/latest", ...SYMBOLS.map(s => "/api/" + s + "/ohlc")]) });
+
+  // kind: network, http, limit, paused, shape, empty, order, clock, refused
+  class ForexError extends Error { constructor(kind, more = {}) { super(kind); this.kind = kind; Object.assign(this, more); } }
+  const fail = (kind, more) => new ForexError(kind, more);
+  const knownSymbol = s => typeof s === "string" && Object.hasOwn(INFO, s);
+  const knownFrame = f => typeof f === "string" && Object.hasOwn(FRAMES, f);
+  const pairOf = symbol => INFO[symbol].pair;
+  const title = symbol => INFO[symbol].name + " — " + INFO[symbol].pair;
+
+  // ---------- addresses ----------
+  // Exactly the two read endpoints, exactly their parameters. A different host, scheme, port, user, path,
+  // symbol, interval or extra parameter is refused, so a tampered address cannot reach anything else.
+  function allowed(address) {
+    let u;
+    try { u = new URL(address); } catch (e) { return false; }
+    if (u.protocol + "//" + u.host !== BASE || u.username || u.password || u.hash || !PLACES[BASE].includes(u.pathname)) return false;
+    const keys = [...u.searchParams.keys()];
+    if (u.pathname === "/api/latest") {
+      const asked = u.searchParams.getAll("symbols");
+      return keys.length === asked.length && asked.length >= 1 && asked.length <= SYMBOLS.length
+        && asked.every(knownSymbol) && new Set(asked).size === asked.length;
+    }
+    if (!keys.every(k => k === "interval" || k === "limit") || new Set(keys).size !== keys.length) return false;
+    const interval = u.searchParams.get("interval"), limit = u.searchParams.get("limit");
+    return NATIVE.includes(interval) && (limit === null || /^[1-9]\d{0,3}$/.test(limit) && Number(limit) <= 1000);
+  }
+  function candlesUrl(symbol, frame, limit) {
+    if (!knownSymbol(symbol) || !knownFrame(frame)) throw fail("refused");
+    const want = limit === undefined ? FRAMES[frame].want : limit;
+    if (!Number.isSafeInteger(want) || want < 1 || want > 1000) throw fail("refused");
+    return BASE + "/api/" + symbol + "/ohlc?" + new URLSearchParams({ interval: FRAMES[frame].interval, limit: want });
+  }
+  // One request for many symbols: the docs ask for batching (repeat `symbols`; the comma form is not supported).
+  function latestUrl(symbols = SYMBOLS) {
+    if (!Array.isArray(symbols) || !symbols.length || symbols.length > SYMBOLS.length || !symbols.every(knownSymbol)
+      || new Set(symbols).size !== symbols.length) throw fail("refused");
+    return BASE + "/api/latest?" + symbols.map(s => "symbols=" + encodeURIComponent(s)).join("&");
+  }
+
+  // ---------- time: everything counts in UTC, only the text is IST ----------
+  // Weeks start on Monday (4 days after 1 Jan 1970, a Thursday). Intraday bars align to UTC boundaries.
+  // A daily bar's own openTime is taken as given: the docs stamp bars in UTC but do not promise midnight,
+  // so no alignment is demanded of 1D, and a week is the Monday of the UTC date its daily bars carry.
+  const WEEK_PHASE = 4 * DAY;
+  function startOf(t, frame) {
+    const { ms } = FRAMES[frame], phase = frame === "1W" ? WEEK_PHASE : 0;
+    return Math.floor((t - phase) / ms) * ms + phase;
+  }
+  const utcDay = t => new Date(t).toISOString().slice(0, 10);
+  const istText = t => new Date(t + IST).toISOString().slice(0, 16).replace("T", " "); // "2026-12-29 05:30"
+  const keyOf = (t, frame) => FRAMES[frame].ms >= DAY ? utcDay(t) : istText(t);
+  // Whole candles missing between the newest one and now. 0 is right: the newest is the candle in progress.
+  // Over a weekend this grows while the market is closed; that alone does not mean the feed is broken.
+  const behind = (newest, now, frame) => Math.max(0, Math.round((startOf(now, frame) - newest) / FRAMES[frame].ms));
+  function gaps(candles, frame) { // missing whole candles inside the series; weekend holes are normal in forex
+    const { ms } = FRAMES[frame], out = [];
+    for (let i = 1; i < candles.length; i++) { const missing = Math.round((candles[i].t - candles[i - 1].t) / ms) - 1; if (missing > 0) out.push({ after: candles[i - 1].t, before: candles[i].t, missing }); }
+    return out;
+  }
+
+  // ---------- reading bars ----------
+  const number = v => typeof v === "number" ? v : typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : NaN;
+  const price = v => { const n = number(v); return Number.isFinite(n) && n > 0 && n < 1e12 ? n : NaN; };
+  const stamp = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/.test(v) ? Date.parse(v) : NaN;
+  // One bar as biquote sends it -> candle, or null if anything about it is wrong. Never repaired.
+  // `volume` is read only to be set aside: it is 0 on this feed and is not traded volume, so it is not kept.
+  function bar(raw, frame) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const t = stamp(raw.openTime), [o, h, l, c] = [raw.open, raw.high, raw.low, raw.close].map(price);
+    if (!Number.isSafeInteger(t) || ![o, h, l, c].every(Number.isFinite) || h < Math.max(o, c) || l > Math.min(o, c)) return null;
+    if (FRAMES[frame].ms < DAY && startOf(t, frame) !== t) return null; // intraday bars sit on UTC boundaries
+    if (raw.isOpen !== undefined && typeof raw.isOpen !== "boolean") return null;
+    if (raw.backfilled !== undefined && typeof raw.backfilled !== "boolean") return null;
+    const ticks = Number.isSafeInteger(raw.tickVolume) && raw.tickVolume >= 0 ? raw.tickVolume : null;
+    return { t, o, h, l, c, ticks, open: raw.isOpen === true, backfilled: raw.backfilled === true, parts: 1, complete: true };
+  }
+  // Smaller candles -> bigger ones (3m from 1m, 1W from 1D). Input must run oldest first, as readBars returns.
+  // A bucket with a hole in it, or cut short by the start of the window, is kept and flagged, never filled in.
+  // ticks adds up only when every part reported one; otherwise null, never a partial sum dressed as a total.
+  function aggregate(candles, frame) {
+    if (!knownFrame(frame) || !FRAMES[frame].from) throw fail("refused");
+    if (!Array.isArray(candles)) throw fail("shape");
+    const per = frame === "3m" ? 3 : null, out = [];
+    let before = -Infinity;
+    for (const c of candles) {
+      if (!c || !Number.isSafeInteger(c.t) || ![c.o, c.h, c.l, c.c].every(v => Number.isFinite(v) && v > 0)) throw fail("shape");
+      if (c.t <= before) throw fail("order");
+      before = c.t;
+      const t = startOf(c.t, frame), last = out[out.length - 1];
+      if (last && last.t === t) {
+        last.h = Math.max(last.h, c.h); last.l = Math.min(last.l, c.l); last.c = c.c;
+        last.ticks = last.ticks === null || c.ticks === null || c.ticks === undefined ? null : last.ticks + c.ticks;
+        last.open = last.open || c.open === true; last.backfilled = last.backfilled || c.backfilled === true; last.parts++;
+      } else out.push({ t, o: c.o, h: c.h, l: c.l, c: c.c, ticks: c.ticks === undefined ? null : c.ticks,
+        open: c.open === true, backfilled: c.backfilled === true, parts: 1, complete: true });
+    }
+    for (const c of out) c.complete = per === null ? null : c.parts === per;
+    return out;
+  }
+  // { symbol, interval, bars: [newest first] } -> { symbol, frame, interval, candles: [oldest first], dropped, count, open }
+  // A reply for another symbol or interval, or one running oldest first, is refused as a whole.
+  // Damaged and repeated bars are left out and counted; the first copy of a repeated bar is the newer reading.
+  function readBars(body, symbol, frame, now) {
+    if (!knownSymbol(symbol) || !knownFrame(frame)) throw fail("refused");
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw fail("shape");
+    if ("message" in body || "error" in body) throw fail("refused", { words: String(body.message || body.error || "").slice(0, 200) });
+    if (body.symbol !== symbol || body.interval !== FRAMES[frame].interval || !Array.isArray(body.bars)) throw fail("shape");
+    if (!body.bars.length) throw fail("empty");
+    const native = FRAMES[frame].from || frame, seen = new Set(), kept = [];
+    let dropped = 0, before = Infinity;
+    for (const raw of body.bars) {
+      const c = bar(raw, native);
+      if (!c) { dropped++; continue; }
+      if (c.t > before) throw fail("order"); // newest first, as documented
+      if (seen.has(c.t)) { dropped++; continue; }
+      seen.add(c.t); before = c.t; kept.push(c);
+    }
+    if (!kept.length) throw fail("shape");
+    if (kept[0].t > now + 10 * MINUTE) throw fail("clock"); // bars from the future: this device's clock, or the reply, is wrong
+    kept.reverse();
+    const candles = FRAMES[frame].from ? aggregate(kept, frame) : kept;
+    return { symbol, frame, interval: FRAMES[frame].interval, candles, dropped, count: body.bars.length,
+      open: candles[candles.length - 1].open, tradedVolume: null, tickLabel: TICK_LABEL };
+  }
+
+  // ---------- reading ticks ----------
+  // One tick -> { symbol, bid, ask, mid, price, priceDerived, spread, high, low, pct, asOf, marketState, stale,
+  // quoteAgeSeconds, source }. mid/high/low/pct are null when missing or unusable, never 0 instead.
+  // price is the reported mid; only when there is none is it the bid/ask midpoint, and priceDerived says so.
+  // pct is null while the market is closed: the docs say that change belongs to a session that has ended.
+  function readTick(raw, now) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) || !knownSymbol(raw.symbol)) throw fail("shape");
+    const bid = price(raw.bid), ask = price(raw.ask), mid = price(raw.mid);
+    if (!Number.isFinite(bid) || !Number.isFinite(ask) || ask < bid) throw fail("shape");
+    const asOf = stamp(raw.timestamp);
+    if (!Number.isSafeInteger(asOf)) throw fail("shape");
+    if (asOf > now + 5 * MINUTE) throw fail("clock");
+    const spread = ask - bid, near = (v, want) => Number.isFinite(v) && Math.abs(v - want) <= Math.max(1e-9, spread * 0.02 + 1e-7);
+    const high = price(raw.high), low = price(raw.low), day = number(raw.dayDiffPercent);
+    const marketState = raw.marketState === "open" || raw.marketState === "closed" ? raw.marketState : null;
+    const age = number(raw.quoteAgeSeconds);
+    return { symbol: raw.symbol, bid, ask, mid: near(mid, (bid + ask) / 2) ? mid : null,
+      price: near(mid, (bid + ask) / 2) ? mid : (bid + ask) / 2, priceDerived: !near(mid, (bid + ask) / 2),
+      spread, high: Number.isFinite(high) && Number.isFinite(low) && low <= high ? high : null,
+      low: Number.isFinite(high) && Number.isFinite(low) && low <= high ? low : null,
+      pct: marketState !== "closed" && Number.isFinite(day) && Math.abs(day) < 1000 ? day : null,
+      asOf, marketState, stale: typeof raw.stale === "boolean" ? raw.stale : null,
+      quoteAgeSeconds: Number.isFinite(age) && age >= 0 ? age : null,
+      source: typeof raw.source === "string" && raw.source.length <= 64 ? raw.source : null };
+  }
+  // /api/latest -> { ticks: { SYMBOL: tick }, list, dropped, missing }. The docs do not show this envelope;
+  // a bare array of ticks is read, and so is a single tick object. Anything else is refused, not guessed at.
+  // A symbol that did not come back is named in `missing`; its price is never carried over or invented here.
+  function readLatest(body, now, symbols = SYMBOLS) {
+    if (!Array.isArray(symbols) || !symbols.every(knownSymbol)) throw fail("refused");
+    const rows = Array.isArray(body) ? body : body && typeof body === "object" && knownSymbol(body.symbol) ? [body] : null;
+    if (!rows) throw fail(body && typeof body === "object" && ("message" in body || "error" in body) ? "refused" : "shape");
+    if (!rows.length) throw fail("empty");
+    const ticks = {}, list = [];
+    let dropped = 0;
+    for (const raw of rows) {
+      let tick;
+      try { tick = readTick(raw, now); } catch (e) { dropped++; continue; }
+      if (!symbols.includes(tick.symbol) || ticks[tick.symbol]) { dropped++; continue; }
+      ticks[tick.symbol] = tick; list.push(tick);
+    }
+    if (!list.length) throw fail("shape");
+    return { ticks, list, dropped, missing: symbols.filter(s => !ticks[s]) };
+  }
+  // How old a tick may be called. Closed is its own answer, with the last price; old is never called live.
+  function freshness(tick, now) {
+    if (!tick) return "UNKNOWN";
+    if (tick.marketState === "closed") return "CLOSED";
+    const age = Math.max(0, (now - tick.asOf) / 1000);
+    if (tick.stale === true || age > 300) return "STALE";
+    if (age > 15) return "DELAYED";
+    return tick.marketState === "open" || tick.stale === false ? "LIVE" : "UNKNOWN";
+  }
+  const words = (tick, now) => ({ LIVE: "Live", DELAYED: "Delayed", STALE: "Stale — last price",
+    CLOSED: "Market closed — last price", UNKNOWN: "Freshness unknown" })[freshness(tick, now)];
+
+  // For the chart: prices scaled to whole numbers (5 decimal places, as forex is quoted), v = tick count or null.
+  const PRICE_SCALE = 100000;
+  const columns = candles => { const part = k => candles.map(c => Math.round(c[k] * PRICE_SCALE));
+    return { o: part("o"), h: part("h"), l: part("l"), c: part("c"), v: candles.map(c => c.ticks) }; };
+
+  // ---------- requests ----------
+  // Retry-After in seconds (the docs promise 60 on a 429); anything unusable waits a minute.
+  function pauseFor(status, header) {
+    const h = String(header || "").trim();
+    return Math.max(1000, Math.min(DAY, (/^\d+$/.test(h) ? Number(h) : 60) * 1000));
+  }
+  // fetch and now are passed in. One pause for the whole host: a 429 stops every symbol, not just the one asked.
+  function createClient({ fetch, now, timeout = 15000 }) {
+    let pausedUntil = 0;
+    async function get(address) {
+      if (!allowed(address)) throw fail("refused");
+      if (pausedUntil > now()) throw fail("paused", { until: pausedUntil });
+      const own = new AbortController(), stop = () => own.abort(), timer = setTimeout(stop, timeout);
+      try {
+        let reply, text;
+        try { reply = await fetch(address, { signal: own.signal, headers: { accept: "application/json" } }); text = await reply.text(); }
+        catch (e) { throw fail("network"); }
+        if (reply.status === 429 || reply.status === 503) {
+          pausedUntil = now() + pauseFor(reply.status, reply.headers && reply.headers.get("retry-after"));
+          throw fail("limit", { status: reply.status, until: pausedUntil });
+        }
+        if (reply.status !== 200) throw fail(reply.status === 404 ? "empty" : "http", { status: reply.status });
+        try { return JSON.parse(text); } catch (e) { throw fail("shape"); }
+      } finally { clearTimeout(timer); }
+    }
+    return { pausedUntil: () => pausedUntil,
+      bars: async (symbol, frame, limit) => readBars(await get(candlesUrl(symbol, frame, limit)), symbol, frame, now()),
+      latest: async (symbols = SYMBOLS) => readLatest(await get(latestUrl(symbols)), now(), symbols) };
+  }
+
+  return { MINUTE, HOUR, DAY, WEEK, BASE, SOURCE, CHECKED, TICK_LABEL, PRICE_SCALE, SYMBOLS, INFO, FRAMES, NATIVE,
+    ALLOWED_HOSTS, PLACES, ForexError, allowed, pairOf, title, candlesUrl, latestUrl, startOf, utcDay, istText,
+    keyOf, behind, gaps, aggregate, readBars, readTick, readLatest, freshness, words, columns, pauseFor, createClient };
+})();
+if (typeof module !== "undefined") module.exports = Forex;
+
 // Crypto prices from three exchanges, pure: addresses, requests, reading replies, UTC candle times, state, stream.
 // No DOM and no storage: fetch, sockets and clocks are passed in, so tests/test_coin.py runs all of it with recorded shapes.
 // PLACES is everything this file can reach: public market data, no key, no account. Nothing else may be added without a new check
@@ -8475,8 +9355,8 @@ const Coin = (() => {
   }
 
   // ---------- what this device keeps. Stored text is untrusted ----------
-  const STUDIES = ["volume", "taker", "cvd", "sma20", "sma50", "sma200", "ema9", "ema21", "bb", "vwap", "rsi", "macd", "areas", "blocks", "fvg", "heat", "split", "stop", "drawn", "events"];
-  const SHOWN = ["volume", "sma50", "sma200", "areas", "heat", "stop", "drawn", "events"], SHOWN_BEFORE = [...SHOWN, "sma20", "blocks", "fvg"]; // on until switched off; before: what version 1 had on
+  const STUDIES = ["volume", "taker", "cvd", "sma20", "sma50", "sma200", "ema9", "ema21", "bb", "vwap", "rsi", "macd", "areas", "blocks", "fvg", "heat", "split", "stop", "drawn", "events", "patterns"];
+  const SHOWN = ["volume", "sma50", "sma200", "areas", "heat", "stop", "drawn", "events", "patterns"], SHOWN_BEFORE = [...SHOWN, "sma20", "blocks", "fvg"]; // on until switched off; before: what version 1 had on
   const PRESETS = Object.freeze({ clean: SHOWN, zones: [...SHOWN, "blocks", "fvg"], flow: [...SHOWN, "taker", "cvd"] });
   const cleanStudies = (s, shown = SHOWN) => Object.fromEntries(STUDIES.map(k => [k, s && typeof s === "object" && typeof s[k] === "boolean" ? s[k] : shown.includes(k)]));
   const presetViews = name => cleanStudies(null, PRESETS[name]), presetOf = studies => Object.keys(PRESETS).find(name => STUDIES.every(k => studies[k] === PRESETS[name].includes(k))) || null;
@@ -9131,7 +10011,7 @@ readColors();
 const SMAS = [20, 50, 200].map(n => ({ n, key: "s" + n, name: "sma" + n }));
 const FAR = 0.15; // zones further than this from the price are named under the chart, not squeezed into it
 const chartKey = "stock-terminal.chart", HEIGHTS = [260, 900];
-const look = { zones: true, plan: true, volume: true, s20: true, s50: true, s200: true, size: "M", height: null, folded: false, advanced: false, studies: {}, hidden: {}, type: "candles", frame: "daily", custom: null }; // custom: the last own timeframe
+const look = { zones: true, plan: true, patterns: true, volume: true, s20: true, s50: true, s200: true, size: "M", height: null, folded: false, advanced: false, studies: {}, hidden: {}, type: "candles", frame: "daily", custom: null }; // custom: the last own timeframe
 const TYPE_NAMES = { candles: "Candles", hollow: "Hollow candles", bars: "Bars (OHLC)", line: "Line", area: "Area", ha: "Heikin Ashi" };
 let guestType = null; // from the address: shown, but never saved over the user's own choice
 const chartType = () => guestType || look.type;
@@ -9140,7 +10020,7 @@ function readLook(saved) {
     look.type = Study.chartType(saved.type);
     look.frame = Frames.clean(saved.frame) || "daily";
     look.custom = Frames.clean(saved.custom);
-    for (const k of ["zones", "volume", "s20", "s50", "s200", "folded", "advanced"]) if (typeof saved[k] === "boolean") look[k] = saved[k];
+    for (const k of ["zones", "patterns", "volume", "s20", "s50", "s200", "folded", "advanced"]) if (typeof saved[k] === "boolean") look[k] = saved[k];
     look.plan = typeof saved.plan === "boolean" ? saved.plan : look.zones; // one switch did both once: nothing hidden comes back by itself
     look.studies = readStudies(saved.studies);
     look.hidden = readHidden(saved.hidden, look.studies);
@@ -9208,6 +10088,7 @@ function chartMarks(A) {
       line("target", p.target, "First target area (" + Logic.targetNote(p.measured) + ")", p.measured ? "Reference only (2x risk)" : "First target (reference)", COLORS.buy, [7, 5]);
     }
   }
+  if (look.plan && isInside()) out.push(...intradayMarks());
   if (look.advanced) out.push(...advancedMarks(A));
   out.push({ name: "price", low: quote ? quote.price : stock.facts.close, high: quote ? quote.price : stock.facts.close, color: quote ? COLORS.accent : COLORS.ink, dash: [3, 3] });
   // On every other timeframe the zones and the plan are still the daily ones, and say so. Inside a day they do not stretch the
@@ -9216,6 +10097,22 @@ function chartMarks(A) {
   const near = priceOf(stock);
   for (const m of out) m.outside = !m.loose && Math.abs((m.low > near ? m.low : m.high < near ? m.high : near) / near - 1) > FAR;
   return out;
+}
+// Intraday entry/stop/target from the candles on screen (1m/3m/5m...): last 30 completed candles, swing support/resistance
+// and ATR. Untested, paper only, no guarantee; the daily swing plan above stays the main plan.
+function intradayMarks() {
+  const c = colsNow(), n = c.c.length, end = n - (chartNow().forming ? 1 : 0), from = Math.max(0, end - 30);
+  if (end - from < 10) return [];
+  let hi = -Infinity, lo = Infinity, atr = 0, count = 0;
+  for (let i = from; i < end; i++) { hi = Math.max(hi, c.h[i]); lo = Math.min(lo, c.l[i]); if (i > from) { atr += Math.max(c.h[i] - c.l[i], Math.abs(c.h[i] - c.c[i - 1]), Math.abs(c.l[i] - c.c[i - 1])); count++; } }
+  atr = count ? atr / count / 100 : 0; hi /= 100; lo /= 100;
+  const last = c.c[end - 1] / 100, entryLo = Math.max(lo, hi - 0.5 * atr), stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
+  const name = Frames.label(frame);
+  return [
+    { name: "intra-entry", low: entryLo, high: hi, edge: true, text: name + " entry area (untested, last 30 candles)", short: name + " entry (untested)", color: COLORS.buy, fill: COLORS.chart.buy },
+    { name: "intra-stop", low: stop, high: stop, text: name + " stop loss (below swing low)", short: name + " stop", color: COLORS.avoid },
+    { name: "intra-target", low: hi + 1.5 * risk, high: hi + 1.5 * risk, text: name + " target reference 1.5x risk (not a promise)", short: name + " target ref", color: COLORS.buy, dash: [7, 5] },
+    { name: "intra-support", low: lo, high: lo, text: name + " support (swing low)", short: name + " support", color: COLORS.accent, dash: [2, 4], loose: true }];
 }
 let spikeCache = {};
 function spikes() { // daily candles with 2x or more normal volume
@@ -9332,9 +10229,15 @@ function drawChart() {
   const A = answerOf(stock), marks = chartMarks(A), now = chartNow();
   priceChart.set({ id: [mode, stock.symbol, frame].join("|"), dates: now.dates, series: now.series, type: chartType(), forming: now.forming, volume: look.volume, marks,
     close: priceOf(stock), spikes: frame === "daily" ? spikes() : null, breakout: look.zones && frame === "daily" ? A.breakout : null, trades: testMarks(),
-    averages: averagesHere(), ...(look.advanced ? chartStudies(A) : {}) });
+    averages: averagesHere(), patterns: look.patterns && typeof Patterns !== "undefined" ? Patterns.detect(now.series, frame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [], ...(look.advanced ? chartStudies(A) : {}) });
+  const pats = look.patterns && typeof Patterns !== "undefined" ? Patterns.detect(now.series, frame) : [];
   $("chartNote").replaceChildren(...marks.filter(m => m.outside).map(m => el("p", {}, "Not on the chart, too far away: " + m.text + " at "
-    + rupees(m.low) + (m.high > m.low ? " to " + num(m.high) : "") + ".")));
+    + rupees(m.low) + (m.high > m.low ? " to " + num(m.high) : "") + ".")),
+    ...pats.map(p => el("p", { className: "small" }, el("strong", {}, p.name + (p.status === "confirmed" ? " (confirmed)" : " (forming)") + ": "),
+      p.prob ? "historical success " + p.prob.successPct + "% / fail " + p.prob.failPct + "% — basis: " + p.prob.basis + " Sample: " + p.prob.sample + ". Source: " + p.prob.source + ". Not a guarantee for this chart."
+        : (p.probReason || "No honest probability number for this pattern."),
+      p.invalidation ? " Invalidation: " + rupees(p.invalidation / 100) + "." : "",
+      p.reliability ? " Reliability: " + p.reliability.level + " (" + p.reliability.frame + ")." : "")));
 }
 function showReadout(cursor) {
   if (!stock || !barsNow() || priceChart.id === "none") return;
@@ -10684,7 +11587,7 @@ function advancedTip(i) {
 const priceText = v => missing(v) ? "no data" : num(v / 100);
 const bandText = (b, i) => missing(b.upper[i]) ? "no data" : priceText(b.lower[i]) + " to " + priceText(b.upper[i]);
 const PLAN_OFF = "hidden, but the stop still counts";
-const LEGEND = [["zones", "Zones"], ["plan", "Plan levels", null, null, PLAN_OFF], ["volume", "Volume"], ...SMAS.map(a => [a.key, "SMA " + a.n, a.name, i => priceText(colsNow()[a.key][i])]),
+const LEGEND = [["zones", "Zones"], ["plan", "Plan levels", null, null, PLAN_OFF], ["patterns", "Patterns"], ["volume", "Volume"], ...SMAS.map(a => [a.key, "SMA " + a.n, a.name, i => priceText(colsNow()[a.key][i])]),
   ["ema9", "EMA 9", "ema9", i => priceText(inFrame("ema9", c => Study.ema(c.c, 9))[i])], ["ema21", "EMA 21", "ema21", i => priceText(inFrame("ema21", c => Study.ema(c.c, 21))[i])],
   ["vwap", "Anchored VWAP", "vwap", (i, shown) => vwapStart() + " (est.) " + (isNewDay(i, shown) ? "no completed candle yet today" : priceText(vwapHere()[i]))],
   ["bb", "Bollinger", null, i => bandText(inFrame("bb", c => Study.bollinger(c.c)), i)], ["atrb", "ATR bands", null, i => bandText(inFrame("atrb", c => Study.atrBands(c)), i)],
@@ -13493,6 +14396,7 @@ function cryptoView() { // called by setView()
   if (view !== "crypto") return stopCoin();
   showCoin();
   startCoin();
+  if (typeof fxLoad === "function") fxLoad();
 }
 function stopCoin() { // ends requests, timers and the stream at once
   if (coinJob) { coinJob.abort.abort(); if (coinJob.stream) { coinTiming.lost += coinJob.stream.lost; coinJob.stream.stop(); } }
@@ -13670,7 +14574,7 @@ for (const b of $("coinAsk").querySelectorAll("[data-agree]")) b.addEventListene
 $("coinNo").addEventListener("click", () => go("home"));
 $("coinForget").addEventListener("click", () => { stopCoin(); dropCoinNews(); coinYes = false; COIN = null; coinSeen.clear(); dropCoin("consent"); showCoin(); window.scrollTo(0, 0); toast("Loading stopped", ["No exchange is contacted until you agree again."]); });
 
-const COIN_LAYERS = [["areas", "Support / resistance", "none"], ["blocks", "Order blocks", "accent"], ["fvg", "FVG", "wait"], ["heat", "Volume by price (est.)", "ch-heat"], ["split", "Candle split"], ["stop", "Stop line", "avoid"], ["drawn", "Drawings"], ["events", "Events", "wait"]];
+const COIN_LAYERS = [["areas", "Support / resistance", "none"], ["blocks", "Order blocks", "accent"], ["fvg", "FVG", "wait"], ["heat", "Volume by price (est.)", "ch-heat"], ["split", "Candle split"], ["stop", "Stop line", "avoid"], ["drawn", "Drawings"], ["events", "Events", "wait"], ["patterns", "Patterns", "accent"]];
 const COIN_STUDIES = [["volume", "Volume"], ["taker", "Taker delta"], ["cvd", "CVD"], ["sma20", "SMA 20", "sma20"], ["sma50", "SMA 50", "sma50"], ["sma200", "SMA 200", "sma200"], ["ema9", "EMA 9", "ema9"], ["ema21", "EMA 21", "ema21"],
   ["bb", "Bollinger 20, 2"], ["vwap", "VWAP (UTC day)", "vwap"], ["rsi", "RSI 14"], ["macd", "MACD"]];
 const coinEyes = () => [...$("coinLayers").children, ...$("coinStudies").children];
@@ -13849,6 +14753,17 @@ const COIN_LINES = { sma20: c => Calc.sma(c.c, 20), sma50: c => Calc.sma(c.c, 50
 const coinBands = () => coinStudy("bb", c => Study.bollinger(c.c)), coinRsi = () => coinStudy("rsi", c => Study.rsi(c.c)), coinMacd = () => coinStudy("macd", c => Study.macd(c.c));
 const coinValue = v => missing(v) ? "no value" : coinNum(v / 100);
 let coinLeftEnd = { id: "", t: 0 };
+function coinPlanMarks(s) { // entry/stop/target on every timeframe from last 30 completed candles, untested
+  const c = s.cols, end = s.done, from = Math.max(0, end - 30);
+  if (end - from < 10) return [];
+  let hi = -Infinity, lo = Infinity, atr = 0, n = 0;
+  for (let i = from; i < end; i++) { hi = Math.max(hi, c.h[i]); lo = Math.min(lo, c.l[i]); if (i > from) { atr += Math.max(c.h[i] - c.l[i], Math.abs(c.h[i] - c.c[i - 1]), Math.abs(c.l[i] - c.c[i - 1])); n++; } }
+  atr = n ? atr / n / 100 : 0; hi /= 100; lo /= 100;
+  const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr), f = coinLook.frame;
+  return [{ name: "entry", low: Math.max(lo, hi - 0.5 * atr), high: hi, edge: true, text: f + " entry area (untested)", short: f + " entry", color: COIN_COLORS.buy, fill: COIN_COLORS.chart.buy },
+    { name: "stop", low: stop, high: stop, text: f + " stop loss", short: f + " stop", color: COIN_COLORS.avoid },
+    { name: "target", low: hi + 1.5 * risk, high: hi + 1.5 * risk, text: f + " target reference (not a promise)", short: f + " target ref", color: COIN_COLORS.buy, dash: [7, 5] }];
+}
 function drawCoin() {
   if (view !== "crypto" || !COIN || !COIN.candles.length || !coinYes) return;
   const s = coinSeries(), pad = a => s.forming ? [...a, null] : a, at = i => Math.min(i, s.done - 1), dash = { ema9: [6, 3], vwap: [2, 3] }, close = coinLast();
@@ -13871,8 +14786,8 @@ function drawCoin() {
   coinLeftEnd = { id: COIN.id, t: s.times[0] };
   const drawn = coinHas("drawn") ? placedCoinDrawings() : [], line = coinStopLine(), live = coinStateNow() === "LIVE";
   coinChart.set({ id: COIN.id, before, dates: s.dates, series: s.cols, type: coinLook.type, forming: s.forming, volume: coinLook.studies.volume, close, averages, bands, panes, heat: coinHas("heat") ? coinHeat : null, events: coinHas("events") ? coinEventMarks(s) : null,
-    marks: [...coinZoneMarks(), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, code: "Yours", color: d.color, dash: d.dash, width: d.width, loose: true })), { name: "price", low: close, high: close, color: live ? COIN_COLORS.accent : COIN_COLORS.ink, dash: [3, 3] }],
-    drawings: [...drawn.map(d => ({ ...d, tagged: d.type === "level" })), ...line.drawings] });
+    marks: [...coinZoneMarks(), ...coinPlanMarks(s), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, code: "Yours", color: d.color, dash: d.dash, width: d.width, loose: true })), { name: "price", low: close, high: close, color: live ? COIN_COLORS.accent : COIN_COLORS.ink, dash: [3, 3] }],
+    patterns: coinHas("patterns") && typeof Patterns !== "undefined" ? Patterns.detect(s.cols, coinLook.frame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [], drawings: [...drawn.map(d => ({ ...d, tagged: d.type === "level" })), ...line.drawings] });
   if (coinShownFor !== COIN.id) { coinShownFor = COIN.id; coinChart.show(coinCount()); const took = Math.round(performance.now() - coinTiming.asked); if (coinTiming.first === null) coinTiming.first = took; else coinTiming.change = took; }
   showCoinRead(coinChart.cursor);
 }
@@ -14016,6 +14931,68 @@ for (const type of ["pointerdown", "pointermove"]) $("coinBox").addEventListener
   if (coinQuick.shape) { coinQuick.shape = null; drawCoin(); }
   if (e.shiftKey && e.pointerType === "mouse" && e.button === 0 && !coinChart.tool && COIN && COIN.candles.length) { coinStopTool = false; coinQuick.on = true; coinChart.setTool("measure"); }
 }, true);
+
+// Gold, Silver & Forex section: biquote.io free public prices, no key. Polls only while the Crypto page is open.
+"use strict";
+const fxClient = Forex.createClient({ fetch: (...a) => fetch(...a), now: () => Date.now() });
+let fxSymbol = "XAUUSD", fxFrame = "15m", fxPatterns = true, fxTimer = null, fxData = null, fxTick = null;
+const fxChart = ChartView({ base: $("fxCanvas"), overlay: $("fxTop"), tip: $("fxTip"), axis: $("fxAxis"), auto: $("fxAuto"), colors: COIN_COLORS,
+  formatPrice: v => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: fxSymbol === "XAGUSD" || fxSymbol.startsWith("USD") ? 3 : 2 }),
+  formatDate: k => k.length > 10 ? k.slice(5, 16) : k, tipContent: i => fxTip(i),
+  onRange: () => {}, onCursor: () => {}, onReset: () => fxChart.show(90, true), onDraw: () => {}, onTool: () => {}, onSelect: () => {}, onEdit: () => {}, magnet: () => false });
+function fxTip(i) {
+  if (!fxData) return [];
+  const c = fxData.candles[i]; if (!c) return [];
+  const row = (l, v) => el("div", {}, el("span", {}, l), el("b", {}, v));
+  return [el("div", {}, el("b", {}, Forex.istText(c.t) + " IST" + (c.open ? " (forming)" : ""))),
+    row("Open", c.o.toFixed(3)), row("High", c.h.toFixed(3)), row("Low", c.l.toFixed(3)), row("Close", c.c.toFixed(3)),
+    row("Tick count", c.ticks === null ? "not reported" : String(c.ticks))];
+}
+function fxMarks(candles) { // entry/stop/target every timeframe, untested
+  const done = candles.filter(c => !c.open), last30 = done.slice(-30);
+  if (last30.length < 10) return [];
+  const hi = Math.max(...last30.map(c => c.h)), lo = Math.min(...last30.map(c => c.l));
+  let atr = 0; for (let i = 1; i < last30.length; i++) atr += Math.max(last30[i].h - last30[i].l, Math.abs(last30[i].h - last30[i - 1].c), Math.abs(last30[i].l - last30[i - 1].c));
+  atr /= (last30.length - 1);
+  const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
+  return [{ name: "entry", low: Math.max(lo, hi - 0.5 * atr), high: hi, edge: true, text: fxFrame + " entry area (untested)", short: fxFrame + " entry", color: COIN_COLORS.buy, fill: COIN_COLORS.chart.buy },
+    { name: "stop", low: stop, high: stop, text: fxFrame + " stop loss", short: fxFrame + " stop", color: COIN_COLORS.avoid },
+    { name: "target", low: hi + 1.5 * risk, high: hi + 1.5 * risk, text: fxFrame + " target reference (not a promise)", short: fxFrame + " target ref", color: COIN_COLORS.buy, dash: [7, 5] }];
+}
+async function fxLoad() {
+  if (view !== "crypto" || document.hidden || !coinYes || location.protocol === "file:") { $("fxState").textContent = "Load prices above first, then Gold/Forex loads here."; return; }
+  try {
+    const [bars, latest] = await Promise.all([fxClient.bars(fxSymbol, fxFrame), fxClient.latest([fxSymbol])]);
+    fxData = bars; fxTick = latest.ticks[fxSymbol] || null;
+    const cols = Forex.columns(bars.candles);
+    const series = { o: cols.o.map(v => v / 1000), h: cols.h.map(v => v / 1000), l: cols.l.map(v => v / 1000), c: cols.c.map(v => v / 1000), v: cols.v.map(v => v || 0) };
+    const dates = bars.candles.map(c => Forex.keyOf(c.t, fxFrame));
+    const last = bars.candles[bars.candles.length - 1];
+    fxChart.set({ id: fxSymbol + "|" + fxFrame, dates, series, type: "candles", forming: Boolean(last && last.open), volume: true,
+      marks: [...fxMarks(bars.candles), { name: "price", low: last.c, high: last.c, color: COIN_COLORS.accent, dash: [3, 3] }],
+      close: last.c, averages: [], patterns: fxPatterns && typeof Patterns !== "undefined" ? Patterns.detect(series, fxFrame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [] });
+    const info = Forex.INFO[fxSymbol];
+    $("fxTitle").textContent = info.name + " — " + info.pair;
+    $("fxPrice").textContent = fxTick ? fxTick.price.toLocaleString("en-IN", { maximumFractionDigits: 3 }) + " " + info.quote : last.c.toFixed(3);
+    $("fxState").textContent = fxTick ? Forex.words(fxTick, Date.now()) : "Last candle " + Forex.istText(last.t) + " IST";
+    $("fxNote").textContent = Forex.SOURCE.words + " " + Forex.TICK_LABEL + ". Entry, stop and target are untested paper levels from the last 30 candles. For education purpose only.";
+    $("fxError").hidden = true; $("fxChartWrap").hidden = false;
+  } catch (e) {
+    $("fxError").hidden = false;
+    $("fxError").textContent = "Gold/Forex prices could not be loaded from biquote.io (" + (e.kind || "network") + "). Nothing is made up; try again in a minute.";
+  }
+}
+function fxButtons() {
+  press($("fxSymbols"), b => b.dataset.fx === fxSymbol);
+  press($("fxFrames"), b => b.dataset.fxFrame === fxFrame);
+  $("fxPatternBtn").setAttribute("aria-pressed", String(fxPatterns));
+}
+$("fxSymbols").replaceChildren(...Forex.SYMBOLS.map(s => { const b = button(Forex.INFO[s].name.split(" /")[0] + " " + Forex.INFO[s].pair, () => { fxSymbol = s; fxButtons(); fxLoad(); }, "btn small-btn"); b.dataset.fx = s; return b; }));
+$("fxFrames").replaceChildren(...Object.keys(Forex.FRAMES).map(f => { const b = button(f, () => { fxFrame = f; fxButtons(); fxLoad(); }, "btn small-btn"); b.dataset.fxFrame = f; return b; }));
+$("fxPatternBtn").addEventListener("click", () => { fxPatterns = !fxPatterns; fxButtons(); fxLoad(); });
+fxButtons();
+setInterval(() => { if (view === "crypto" && !document.hidden) fxLoad(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "crypto") fxLoad(); });
 
 // The Crypto page, second part: zones on the chart, candle split, checklist, stop line on paper, news, full screen. Maths in ui_coinpro.js.
 // Joined after ui_crypto.js into the same script. Zones, checklist and stop line change nothing but this page; there is no order anywhere.
