@@ -30,7 +30,7 @@ const themeOf = saved => saved === "light" || saved === "dark" ? saved : window.
 const SKY_ENABLED = true;       // false: no switch, everyone gets Old. Saved choices are kept
 const DEFAULT_UI = "classic";   // for everyone who has not chosen
 const uiOf = saved => !SKY_ENABLED ? "classic" : saved === "sky" || saved === "classic" ? saved : DEFAULT_UI; // stored text is untrusted
-const BAR_COLOURS = { classic: { light: "#ffffff", dark: "#1c2027" }, sky: { light: "#9bd6ff", dark: "#0d3a6e" } }; // of the browser's own bar
+const BAR_COLOURS = { classic: { light: "#ffffff", dark: "#151c28" }, sky: { light: "#9bd6ff", dark: "#0d3a6e" } }; // of the browser's own bar
 const showUi = name => { document.documentElement.dataset.ui = name; };
 const showTheme = name => { document.documentElement.dataset.theme = name; document.querySelector("meta[name=theme-color]").content = BAR_COLOURS[document.documentElement.dataset.ui][name]; };
 const OWN_KEYS = (() => { // where the active profile keeps its settings
@@ -91,7 +91,7 @@ showTheme(themeOf(savedHere("theme")));
   --avoid: #f58b87; --avoid-wash: #3b2325; --avoid-line: #74403f;
   --none: #a9b1be; --none-wash: #2a2f39; --none-line: #434b58;
   --up: #45bd86; --down: #f07b76; --sma20: #5aa9ff; --sma50: #dba72a; --sma200: #ec79b6;
-  --rise: #2ee6a8; --fall: #ff5c6c; /* the same rule as in light: 3 to 1 on the chart, and far apart in lightness */
+  --rise: #2ee6a8; --fall: #e5484d; /* the same rule as in light: 3 to 1 on the chart, and far apart in lightness */
   --ema9: #3fd0a0; --ema21: #b49bff; --vwap: #ff9d5c;
   --shadow: 0 1px 2px rgba(0,0,0,.25), 0 1px 6px rgba(0,0,0,.15); --shadow-up: 0 2px 4px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3); --shadow-pop: 0 8px 28px rgba(0,0,0,.55);
   --on-fill: #12151a; --accent-press: #c3d6ff; --accent-line: #48639c; --tag-line: #3d5281; --pick: #2c3b5b; --pill: #2a3858;
@@ -440,7 +440,7 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
 @media (max-width: 599px) {
   body[data-view=crypto] .page-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .coin-row { gap: 2px var(--s3); } #coinPrice { font-size: 24px; line-height: 30px; } #coinLeft { margin-left: 0; } #coinWhen { order: 1; }
-  #coinChart .chart-head { flex-wrap: nowrap; padding: 6px var(--s2) 4px; } #coinChart .chart-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #coinChart .chart-head > .group { flex: 1; } #coinFrames button { flex: 1; min-width: 0; padding: 0 2px; }
+  #coinChart .chart-head { flex-wrap: nowrap; padding: 6px var(--s2) 4px; } #coinChart .chart-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #coinChart .chart-head > .group { flex: 1; } #coinFrames { min-width: 0; overflow-x: auto; scrollbar-width: none; } #coinFrames::-webkit-scrollbar { display: none; } #coinFrames button { flex: 1 0 46px; padding: 0 2px; } /* eight sizes scroll sideways at finger width, as in the New look */
   #coinChart .chart-body { display: flex; flex-direction: column; } #coinChart .chart-body > :is(.tools, #coinPresetRow, #coinTakerNote) { order: 1; } #coinChart .chart-foot { order: 2; } #coinChart.full .chart-body > .chart-main { order: 0; }
   #coinBox { --base: clamp(396px, 52vh, 540px); } #coinRead div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; } #coinRead div::-webkit-scrollbar { display: none; }
   .coin-tabs { margin: 0 calc(-1 * var(--s3)) var(--s3); } .coin-tabs button { min-height: 44px; }
@@ -456,7 +456,7 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
 @media (max-width: 599px), (pointer: coarse) { .coin-law > summary { min-height: 44px; padding: 10px 0; } .coin-law { margin: calc(-1 * var(--s2)) 0; } }
 @media (max-width: 599px) { #coinStats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .coin-eyes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s3)); padding: 2px var(--s3) var(--s2); } .coin-eyes::-webkit-scrollbar { display: none; } .coin-eyes > * { flex: none; }
-  #coinTools button { flex: none; width: 48px; } .coin-folds { margin: 0 0 -12px; } .news a { display: inline-block; min-height: 44px; }
+  #coinTools button { flex: none; width: 48px; } .coin-folds { margin: 0 0 -12px; gap: 0 var(--s2); flex-wrap: nowrap; } .coin-folds:has(> details[open]) { flex-wrap: wrap; } .coin-folds > details { min-width: 0; } .coin-folds > details > summary { white-space: nowrap; font-size: 14px; } /* both folds on one row: the chart starts higher on the first screen */ .news a { display: inline-block; min-height: 44px; }
   #coinChart .tools { margin: 0; padding: var(--s2) 0; flex-wrap: wrap; overflow: visible; } }
 
 /* ---------- data lists ---------- */
@@ -490,7 +490,7 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 .state { display: inline-block; border: 1px solid var(--line-strong); border-radius: var(--r); padding: 0 8px; font-weight: 600; background: var(--sunken); white-space: nowrap; }
 .big { font-size: 18px; line-height: 32px; margin-bottom: var(--s2); }
 .chips { display: flex; max-width: 100%; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0; }
-#fxCard { overflow: hidden; } #fxBox { max-width: 100%; } .chips .btn { white-space: normal; text-align: left; padding: 6px 10px; font-size: var(--t-sm); }
+#fxCard { overflow: hidden; } #fxFrames .btn { min-width: 44px; min-height: 44px; justify-content: center; text-align: center; } /* finger size, both looks */ #fxBox { max-width: 100%; } .chips .btn { white-space: normal; text-align: left; padding: 6px 10px; font-size: var(--t-sm); }
 .groups > details { border-top: 1px solid var(--line); }
 .groups > details > summary { padding: 10px 0; color: var(--ink); }
 .item { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 0 var(--s3); align-items: baseline; border-top: 1px solid var(--line); padding: 8px 0; }
@@ -819,7 +819,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 :root[data-ui=sky] .search input:hover { border-color: var(--field-hover); }
 :root[data-ui=sky] .search > .icon { top: 13px; left: 13px; }
 :root[data-ui=sky] .search .results { color: var(--ink); }
-:root[data-ui=sky] body .bar .strip { min-height: 32px; padding-bottom: 8px; background: none; border: 0; color: var(--sky-ink); font-size: 13px; }
+:root[data-ui=sky] body .bar .strip { min-height: 38px; /* 32 + the 6 px of the source pill, so loading does not shift the bar */ padding-bottom: 8px; background: none; border: 0; color: var(--sky-ink); font-size: 13px; }
 :root[data-ui=sky] .strip strong, :root[data-ui=sky] .edge { font-weight: 700; }
 /* Prices that are not of today: the words stand out on the sky. */
 :root[data-ui=sky] body:is([data-mode=sample], [data-mode=real]):not([data-view=crypto]) #sourceLabel { padding: 2px 10px; border: 1px solid var(--wait-line); border-radius: 12px; background: var(--wait-wash); color: var(--wait); }
@@ -3063,6 +3063,19 @@ const Logic = (() => {
   // How far a price is above the entry area (%) and above the level it starts from (ATR). over: buying there is chasing.
   const chaseOf = (plan, price, atr, over) => ({ over, pct: Math.max(0, (price / plan.high - 1) * 100), atr: (price - (plan.level || plan.low)) / atr });
   const chaseText = c => "Price is " + c.pct.toFixed(1) + "% above the entry area (" + c.atr.toFixed(1) + " ATR above the level). Buying here is chasing.";
+  // Intraday entry/stop/target reference (stock, crypto and forex charts): the last 30 completed
+  // candles, swing high/low and ATR. Untested, paper only. cols are columns {h, l, c}; end is the
+  // first candle not counted (a forming one); scale turns the columns into rupees (100 for paise).
+  // This is the one place these levels are worked out (LevelTests).
+  function intradayLevels(cols, end, scale = 100) {
+    const from = Math.max(0, end - 30);
+    if (end - from < 10) return null;
+    let hi = -Infinity, lo = Infinity, atr = 0, count = 0;
+    for (let i = from; i < end; i++) { hi = Math.max(hi, cols.h[i]); lo = Math.min(lo, cols.l[i]); if (i > from) { atr += Math.max(cols.h[i] - cols.l[i], Math.abs(cols.h[i] - cols.c[i - 1]), Math.abs(cols.l[i] - cols.c[i - 1])); count++; } }
+    atr = count ? atr / count / scale : 0; hi /= scale; lo /= scale;
+    const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
+    return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk, support: lo };
+  }
   function buildPlan({ stock, bars, zones, atr }) {
     const close = stock.facts.close, done = longest(stock, "Confirmed"), forming = longest(stock, "Forming");
     const options = [];
@@ -3561,7 +3574,7 @@ const Logic = (() => {
   return { DAY, isoDay, parseDay, todayIst, freshness, nextSession, exitDate, usable, currentState, search, outsideState, topSetups, nearLists, sellingArea, setupsLabel, banners,
     parseParams, VIEWS, calculate, COST_WARNING, MIN_TURNOVER, readNumber, stopFacts, checklist, readWatch,
     sortStocks, rsRanks, triggerOf, triggerDistance, ZONES, ZONE_RULES, REFERENCE, NO_RESISTANCE, targetNote, withPrice, STEPS, ALERTS, SPIKE, candles, volumeRatio,
-    isCross, isRsi, atrSeries, roundTripCost, orderBlocks, keyZones, volumeProfile, pressure, swingStep, seriesBlock, missingSessions, analyse, createAlert, readAlerts, alertSplit,
+    isCross, isRsi, atrSeries, intradayLevels, roundTripCost, orderBlocks, keyZones, volumeProfile, pressure, swingStep, seriesBlock, missingSessions, analyse, createAlert, readAlerts, alertSplit,
     alertText, evaluateAlerts, evaluateQuotes, simulateAlert, notifyState, soundState, mailState, notifications, noSpaces, tidySecret, makeEvent, readHistory, eventMessage, timeIst, dayText: day, readTrades, PLAN_WAIT, readWait, newTrade, followTrade, brokerPrice, stopLoss, MISTAKES, makeReview, makeExit };
 })();
 if (typeof module !== "undefined") module.exports = Logic;
@@ -5912,13 +5925,28 @@ const ChartMath = (() => {
     }
     return dates.flatMap((d, i) => taken[i] ? [{ i, kind: kind[i] }] : []);
   }
-  // Spreads label centres so they neither overlap nor leave the plot.
+  // Spreads label centres so they neither overlap nor leave the plot. A cluster is centred on its own
+  // prices (pool-adjacent-violators on y - i*gap), never pushed one way: with the entry, stop and price
+  // tags together, no tag stands more than one gap from the price it names.
   function spread(items, gap, top, bottom) {
     items.sort((a, b) => a.y - b.y);
-    let at = top - gap;
-    for (const i of items) at = i.y = Math.max(i.y, at + gap);
-    at = bottom + gap;
-    for (const i of [...items].reverse()) at = i.y = Math.min(i.y, at - gap);
+    const pools = [];
+    items.forEach((item, i) => {
+      pools.push({ from: i, to: i, mean: item.y - i * gap });
+      while (pools.length > 1 && pools[pools.length - 2].mean > pools[pools.length - 1].mean) {
+        const b = pools.pop(), a = pools.pop(), n = b.to - a.from + 1;
+        pools.push({ from: a.from, to: b.to, mean: (a.mean * (a.to - a.from + 1) + b.mean * (b.to - b.from + 1)) / n });
+      }
+    });
+    for (const pool of pools) for (let i = pool.from; i <= pool.to; i++) items[i].y = pool.mean + i * gap;
+    if (items.length) { // into the plot, keeping the gaps: shift the whole row, squeeze only if it cannot fit
+      const shift = Math.min(Math.max(top - items[0].y, 0), bottom - items[items.length - 1].y);
+      if (shift) for (const item of items) item.y += shift;
+      let at = top - gap;
+      for (const item of items) at = item.y = Math.max(item.y, at + gap);
+      at = bottom + gap;
+      for (const item of [...items].reverse()) at = item.y = Math.min(item.y, at - gap);
+    }
     return items;
   }
   // Height of each sub-chart: `wanted` px, but together never more than half of the plot.
@@ -10087,14 +10115,9 @@ function chartMarks(A) {
 }
 // Intraday entry/stop from the candles on screen (1m/3m/5m...): last 30 completed candles, swing high/low
 // and ATR. Untested, paper only, no guarantee. Target reference stands in the answer line, not on the chart.
-function intradayPlan() {
-  const c = colsNow(), n = c.c.length, end = n - (chartNow().forming ? 1 : 0), from = Math.max(0, end - 30);
-  if (end - from < 10) return null;
-  let hi = -Infinity, lo = Infinity, atr = 0, count = 0;
-  for (let i = from; i < end; i++) { hi = Math.max(hi, c.h[i]); lo = Math.min(lo, c.l[i]); if (i > from) { atr += Math.max(c.h[i] - c.l[i], Math.abs(c.h[i] - c.c[i - 1]), Math.abs(c.l[i] - c.c[i - 1])); count++; } }
-  atr = count ? atr / count / 100 : 0; hi /= 100; lo /= 100;
-  const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
-  return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk, support: lo };
+function intradayPlan() { // the levels themselves: Logic.intradayLevels, the one place
+  const c = colsNow();
+  return Logic.intradayLevels(c, c.c.length - (chartNow().forming ? 1 : 0));
 }
 function intradayMarks() {
   const p = intradayPlan(); if (!p) return [];
@@ -14826,14 +14849,8 @@ const COIN_LINES = { sma20: c => Calc.sma(c.c, 20), sma50: c => Calc.sma(c.c, 50
 const coinBands = () => coinStudy("bb", c => Study.bollinger(c.c)), coinRsi = () => coinStudy("rsi", c => Study.rsi(c.c)), coinMacd = () => coinStudy("macd", c => Study.macd(c.c));
 const coinValue = v => missing(v) ? "no value" : coinNum(v / 100);
 let coinLeftEnd = { id: "", t: 0 };
-function coinPlan(s) { // entry/stop/target from last 30 completed candles, untested
-  const c = s.cols, end = s.done, from = Math.max(0, end - 30);
-  if (end - from < 10) return null;
-  let hi = -Infinity, lo = Infinity, atr = 0, n = 0;
-  for (let i = from; i < end; i++) { hi = Math.max(hi, c.h[i]); lo = Math.min(lo, c.l[i]); if (i > from) { atr += Math.max(c.h[i] - c.l[i], Math.abs(c.h[i] - c.c[i - 1]), Math.abs(c.l[i] - c.c[i - 1])); n++; } }
-  atr = n ? atr / n / 100 : 0; hi /= 100; lo /= 100;
-  const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
-  return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk };
+function coinPlan(s) { // entry/stop/target from last 30 completed candles, untested; levels: Logic.intradayLevels
+  return Logic.intradayLevels(s.cols, s.done);
 }
 function coinPlanMarks(s) { // clean chart: blue entry line + red stop line, two tags, no words inside
   const p = coinPlan(s); if (!p) return [];
@@ -15035,14 +15052,9 @@ function fxTip(i) {
     row("Open", c.o.toFixed(3)), row("High", c.h.toFixed(3)), row("Low", c.l.toFixed(3)), row("Close", c.c.toFixed(3)),
     row("Tick count", c.ticks === null ? "not reported" : String(c.ticks))];
 }
-function fxPlan(candles) { // entry/stop/target from last 30 completed candles, untested
-  const done = candles.filter(c => !c.open), last30 = done.slice(-30);
-  if (last30.length < 10) return null;
-  const hi = Math.max(...last30.map(c => c.h)), lo = Math.min(...last30.map(c => c.l));
-  let atr = 0; for (let i = 1; i < last30.length; i++) atr += Math.max(last30[i].h - last30[i].l, Math.abs(last30[i].h - last30[i - 1].c), Math.abs(last30[i].l - last30[i - 1].c));
-  atr /= (last30.length - 1);
-  const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
-  return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk };
+function fxPlan(candles) { // entry/stop/target from last 30 completed candles, untested; levels: Logic.intradayLevels
+  const done = candles.filter(c => !c.open);
+  return Logic.intradayLevels({ h: done.map(c => c.h), l: done.map(c => c.l), c: done.map(c => c.c) }, done.length, 1);
 }
 function fxMarks(candles) { // clean chart: blue entry line + red stop line, two tags, no words inside
   const p = fxPlan(candles); if (!p) return [];
