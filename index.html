@@ -5539,7 +5539,7 @@ const DJ = (() => {
     if (!d || typeof d !== "object" || !isDay(d.day) || !["live", "candles"].includes(d.made) || !(Number.isSafeInteger(d.at) && d.at > 0) || ![d.total, d.known, d.more].every(whole) || !Array.isArray(d.stocks)) return null;
     const n = d.nifty, seen = new Set(), stocks = d.stocks.slice(0, KEEP).map(readStock).filter(s => s && !seen.has(s.symbol) && seen.add(s.symbol));
     return { day: d.day, made: d.made, at: d.at, total: d.total, known: d.known, more: d.more, nifty: n && good(n.open) && good(n.close) ? { open: n.open, close: n.close } : null, expiry: typeof d.expiry === "boolean" ? d.expiry : null,
-      base: isDay(d.base) ? d.base : null, done: d.done === true, ...(d.levels === true ? { levels: true } : {}), stocks };
+      base: isDay(d.base) ? d.base : null, skipped: whole(d.skipped) ? d.skipped : 0, done: d.done === true, ...(d.levels === true ? { levels: true } : {}), stocks };
   }
   // Stored or synced text -> clean records, oldest first, one for each day, the newest DAYS of them.
   function read(v) {
@@ -13940,7 +13940,7 @@ function tickSectors() { if (view === "home" && isLive()) { showSectors(); fillS
 // (one for each day) are saved with the profile and synced like paper trades. OI snapshots stay in this browser.
 const djKey = "stock-terminal.dj.live", djOiKey = "stock-terminal.djoi", DJ_OI = "current_month", DJ_LANES = 4, DJ_FIRST = "2022-02-01", DJ_RANGE = 160; // Upstox has minutes from January 2022; DJ_RANGE: calendar days in one run (about 5 months)
 let djShares = DATA.fno.shares, djGap = 150; // ms between the requests of a backtest: under 500 a minute
-let djText, djRev = 0, djList = [], djBusy = "", djJob = null, djWork = null, djPick = "", djSeen = "", djDaily = new Map();
+let djText, djRev = 0, djList = [], djBusy = "", djJob = null, djWork = null, djPick = "", djSeen = "", djDaily = new Map(), djProgress = "";
 // djJob: { client, day, tries, retryAt, error, asked, slot, before: Map(symbol -> candles of the days before), oiOff }. djWork: a running or ended backtest { text, stop, busy, error, note }
 const djPossible = () => isLive() && Boolean(client) && Boolean(client.marketOi);
 const djArmed = () => djPossible() && ["list", "watch"].includes(DJ.phase(Date.now(), CAL).phase);
@@ -13956,12 +13956,12 @@ const djIsTrading = iso => { const d = new Date(iso + "T00:00:00Z").getUTCDay();
 function djTradingBack(iso, n) { let day = iso; for (let left = n; left > 0;) { day = djBack(day, 1); if (djIsTrading(day)) left--; } return day; } // quick buttons count trading days, never a weekend or holiday
 const djError = e => e instanceof Live.LiveError ? e : new Live.LiveError("format", "Unexpected error");
 // Runs work(item) for all, a few side by side. One share that fails is counted; what would fail for all of them stops everything.
-async function djEach(items, work, { lanes = DJ_LANES, on = () => true } = {}) {
+async function djEach(items, work, { lanes = DJ_LANES, on = () => true, soft = false } = {}) {
   let next = 0, failed = 0, stop = null;
   await Promise.all(Array.from({ length: lanes }, async () => {
     while (next < items.length && !stop && on()) {
       const item = items[next++];
-      try { await work(item); } catch (e) { const error = djError(e); if (STOPPERS.includes(error.kind)) stop = error; else failed++; }
+      try { await work(item); } catch (e) { const error = djError(e); if (STOPPERS.includes(error.kind) && !(soft && ["denied", "empty", "format", "identity"].includes(error.kind))) stop = error; else failed++; }
     }
   }));
   if (stop) throw stop;
@@ -14023,27 +14023,45 @@ async function djMakeList(day, job) {
 // only the shares that may have moved are asked again, after every 5-minute candle. OI is checked only when this browser has
 // yesterday's snapshot and Upstox answers for the share; otherwise the record says the check was skipped. Nothing is invented.
 async function djBuildToday(day, job, slot) {
+  // Historical daily candles do not carry today's candle during market hours, so the sieve reads today's own
+  // intraday candles: the first 5-minute candle's close is the 9:20 price, the batch quote gives the previous close.
+  // One share that fails (suspended, renamed, refused) is skipped and counted; the rest of the list is still made.
   if (!job.sieve || job.sieve.day !== day) {
     if (job.client.sent + djShares.length > 1250) throw new Live.LiveError("budget", "Near the limit");
-    const found = []; let known = 0;
-    await djEach(djShares.map(itemOf).filter(Boolean), async item => {
-      const rows = await job.client.days(item, djBack(day, 14), day), i = rows.findIndex(c => c.date === day);
-      if (i < 1) return;
-      known++;
-      if (DJ.mayMove(rows[i], rows[i - 1].close)) found.push({ symbol: item.symbol, previous: rows[i - 1].close, daily: rows[i] });
-    }, { on: () => djOn(job) });
+    const items = djShares.map(itemOf).filter(Boolean), got = await djQuotes(items, job);
+    if (!got) return;
+    const found = [], skipped = []; let known = 0, done = 0;
+    await djEach(items, async item => {
+      try {
+        const q = got.quotes[item.symbol];
+        if (!q || !q.previous) { skipped.push(item.symbol); return; }
+        const today = DJ.completed(await job.client.barsToday(item, 5), day, Date.now());
+        const firstBar = today.find(c => c.date === day);
+        if (!firstBar) { skipped.push(item.symbol); return; }
+        known++;
+        if (Math.abs(DJ.change(firstBar.close, q.previous) || 0) >= DJ.MOVE || DJ.mayMove(firstBar, q.previous))
+          found.push({ symbol: item.symbol, previous: q.previous, today });
+      } catch (e) { skipped.push(item.symbol); const k = djError(e).kind; if (["token", "rate", "budget", "offline", "blocked"].includes(k)) throw e; }
+      finally { if (++done % 10 === 0 || done === items.length) { djProgress = "Checking today's shares: " + done + " of " + items.length + " (" + Math.round(done / items.length * 100) + "%)" + (skipped.length ? ", " + skipped.length + " skipped" : ""); showDj(); } }
+    }, { on: () => djOn(job), soft: true });
+    djProgress = "";
     if (!djOn(job)) return;
-    if (!known) throw new Live.LiveError("empty", "No candles of today");
-    job.sieve = { day, known, found };
+    if (!known) throw new Live.LiveError("empty", "No candles of today for any share (" + skipped.length + " skipped)");
+    // The daily candle of today (intraday) only for the shares that may have moved: the split check in rebuild.
+    await djEach(found, async s => { const d = await job.client.dayCandle(itemOf(s.symbol)); s.daily = d.find(c => c.date === day) || { high: Math.max(...s.today.map(c => c.high)), low: Math.min(...s.today.map(c => c.low)) }; }, { on: () => djOn(job), soft: true });
+    for (const s of found) if (!s.daily) s.daily = { high: Math.max(...s.today.map(c => c.high)), low: Math.min(...s.today.map(c => c.low)) };
+    if (!djOn(job)) return;
+    job.sieve = { day, known, found, skipped };
   }
-  const { known, found } = job.sieve, bars = new Map();
+  const { known, found, skipped } = job.sieve, bars = new Map();
   await djEach(found, async s => {
-    const today = DJ.completed(await job.client.barsToday(itemOf(s.symbol), 5), day, Date.now());
+    const today = s.today && slot === job.slot ? s.today : DJ.completed(await job.client.barsToday(itemOf(s.symbol), 5), day, Date.now());
     bars.set(s.symbol, [...await djBefore(s.symbol, day, job), ...today]);
-  }, { on: () => djOn(job) });
+  }, { on: () => djOn(job), soft: true });
   if (!djOn(job)) return;
-  const nifty = DJ.completed(await job.client.barsToday(Live.NIFTY, 5), day, Date.now());
-  if (!DJ.first(nifty, day) && ++job.tries < 4) { job.retryAt = Date.now() + 15000; return; } // a candle can come late
+  let nifty = [];
+  try { nifty = DJ.completed(await job.client.barsToday(Live.NIFTY, 5), day, Date.now()); } catch (e) { if (["token", "rate", "budget"].includes(djError(e).kind)) throw e; }
+  if (!DJ.first(nifty, day) && ++job.tries < 4 && !found.length) { job.retryAt = Date.now() + 15000; return; } // a candle can come late; the list is not held for it
   job.tries = 0;
   const base = Morning.previousSession(day, CAL), store = DJ.readOi(readJson(djOiKey));
   let anyOi = false;
@@ -14055,6 +14073,7 @@ async function djBuildToday(day, job, slot) {
   if (!djOn(job)) return;
   const whole = DJ.minuteNow(Date.now()) >= DJ.END + 1;
   const made = DJ.rebuild(day, { shares, total: djShares.length, known, nifty, expiry: DJ.nearExpiry(day, DATA.fno.expiries, CAL), now: Date.now(), whole, base: anyOi ? base : null });
+  made.skipped = skipped ? skipped.length : 0;
   const old = djDay(day); // an entry really seen live (by price) is never lost in a refresh
   if (old) for (const s of made.stocks) { const was = old.stocks.find(x => x.symbol === s.symbol); if (was && was.entry && was.entry.by === "price") { s.entry = was.entry; if (was.exit && !s.exit) s.exit = was.exit; } }
   job.slot = slot;
@@ -14238,8 +14257,8 @@ function djStateNow() {
   if (!client) return { tag: "NOT CONNECTED", nodes: [djNote(el("strong", {}, "Not available. "), "The morning list needs your own Upstox token. " + no), settings()] };
   if (!djPossible()) return { tag: "NOT AVAILABLE", nodes: [djNote(el("strong", {}, "Not available here. "), client.name + " is in use, and this list reads from Upstox only. " + no)] };
   const p = DJ.phase(Date.now(), CAL), rec = djDay(p.day), live = rec && rec.made === "live", off = djJob && djJob.oiOff;
-  const building = djBusy === "Working out today's list from candles" ? "Today's list is being worked out from today's candles. It appears here in a few seconds."
-    : "Today's list is worked out from today's candles when this page is open. Open it again or wait a few seconds.";
+  const building = djProgress || (djBusy === "Working out today's list from candles" ? "Today's list is being worked out from today's candles. It appears here in a few seconds."
+    : "Today's list is worked out from today's candles when this page is open. Open it again or wait a few seconds.");
   const [tag, words] = { closed: ["NO TRADING", "No trading today. The next list is made at 9:20 on a trading day."], early: ["BEFORE 9:20", "The list is made at 9:20. If you open this page later, today's list is worked out from today's candles."],
     list: ["9:20 LIST", live ? "The list is made. At 9:25 come Nifty's first 10-minute candle and the high and low of each share." : "The prices of 9:20 are being asked for."],
     watch: ["WATCHING", rec ? "Until 10:30 a price above the 9:25 high or below the 9:25 low gives an alert and a PAPER entry." + (live ? "" : " This list was worked out from today's candles and is refreshed after every 5-minute candle.") : building],
@@ -14248,7 +14267,7 @@ function djStateNow() {
   const next = DJ.pace(client.sent), oi = djOiCount(p.previous), today = djOiCount(p.day);
   return { tag, rec: rec || null, nodes: [el("p", {}, el("strong", {}, words)), ...(p.known ? [] : [warnNote("The holiday list of this page has ended, so today may be a holiday.")]),
     ...(p.phase === "watch" && rec && rec.stocks.some(s => s.out === "" && !s.entry) ? [djSmall(next === null ? "New prices wait, because this app's own limit of requests is near. Candles are still read every 5 minutes." : "Not a stream: prices are asked for about every " + next / 1000 + " s, so a break can be seen that much late, plus the time of the request. Every 5 minutes the finished candles are checked too.")] : []),
-    ...(djJob && djJob.error ? [warnNote(Live.explain(djJob.error).join(". ") + (rec ? " What was found before stays below." : " No list is shown in its place. It is tried again by itself."))] : []),
+    ...(djProgress ? [el("p", { className: "small", role: "status" }, djProgress + ".")] : []), ...(rec && rec.skipped ? [djSmall(rec.skipped + " share(s) were skipped: no usable price came back for them. The rest of the list is below.")] : []), ...(djJob && djJob.error ? [warnNote(Live.explain(djJob.error).join(". ") + (rec ? " What was found before stays below." : " No list is shown in its place. It is tried again by itself."))] : []),
     djSmall(off && off !== "done" ? "OI data not available: Upstox gave no usable open interest for single shares (" + Live.explain(off)[0].toLowerCase() + "). It is tried again tomorrow." : today ? "OI snapshot of today: " + today + " of " + djShares.length + " shares saved, for the next trading day."
       : oi ? "OI snapshot of " + niceDate(p.previous) + ": " + oi + " of " + djShares.length + " shares saved in this browser." : "No OI snapshot of " + niceDate(p.previous) + " in this browser, so the OI check is skipped for today. The list below is still shown, and no share is counted as having passed the OI check. A snapshot is saved after 15:45 or before the next 9:15, if this page is open in Live mode.")] };
 }
