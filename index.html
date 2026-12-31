@@ -514,6 +514,9 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 .sector-list { margin: 0; padding: 0; list-style: none; } .sector-list > li { border-top: 1px solid var(--line); } .sector-list h3, .sector-list h4 { margin: 0; font-size: inherit; }
 .only-sky, #djJournal[data-quiet=true] { display: none !important; } .dj-pick { display: flex; flex-wrap: wrap; gap: 0 var(--s4); align-items: end; } .dj-pick > div:last-child { width: 170px; margin: var(--s2) 0; } .dj-list h3 { margin: var(--s3) 0 0; }
 #djPage .near-list dl { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } @media (min-width: 1000px) { #djPage .near-list dl { grid-template-columns: repeat(6, minmax(0, 1fr)); } } @media (max-width: 389px) { #homeTabs button { padding: 0 4px; font-size: 13px; } }
+.dj-rank { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 40px; padding: 2px 10px; border-radius: 12px; background: var(--accent); color: var(--on-fill); font-size: 24px; font-weight: 800; line-height: 1; }
+#djPage .near-list li.dj-top { border: 2px solid var(--accent); border-radius: 14px; padding: 12px; margin-top: 10px; }
+#djPage .near-list li.dj-top .link, #djPage .near-list li.dj-top strong { font-size: 18px; }
 .dj-sound { display: flex; flex-wrap: wrap; gap: 0 var(--s3); align-items: center; } .dj-sound p { flex: 1 1 240px; } #djPage .near-list li { cursor: default; } #djPage .near-list dd.sub { color: var(--muted); font-size: var(--t-xs); font-weight: 400; }
 #djPage .card > * + *, #djPage .card > div > * + * { margin-top: var(--s2); } #djPage .btn { min-height: 44px; } .dj-results { margin: 0; padding: 0; list-style: none; } .dj-results li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s3); padding: 8px 0; border-top: 1px solid var(--line); } .dj-results .small { grid-column: 1 / -1; }
 .sector-head { display: grid; grid-template-columns: 1em minmax(0, 1fr) auto; gap: 0 var(--s2); align-items: center; width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -5405,7 +5408,8 @@ const DJ = (() => {
   const OPEN = 555, LIST = 560, MARK = 565, CUT = 630, END = 930, STEP = 5; // minutes of the day: 9:15, 9:20, 9:25, 10:30, 15:30. END is CHOSEN
   const WATCH = 20, KEEP = 60, DAYS = 120; // CHOSEN: shares watched, movers kept in a record, days kept
   const IST = 5.5 * 3600000, DAY = 86400000;
-  const LABELS = { paper: "PAPER", noOi: "OI check skipped \u2014 no OI snapshot for this date", past: "Past performance is no guarantee of future results.", small: "Small sample. It proves nothing." };
+  const LABELS = { paper: "PAPER", noOi: "OI not checked \u2014 no OI snapshot in this browser. This does not block the rank or the setup; no share is counted as OI-passed.", past: "Past performance is no guarantee of future results.", small: "Small sample. It proves nothing.",
+    rankBasis: "Rank basis, real numbers only, no score and no probability: 1) the 9:25 level already broken in the move's direction first, 2) the bigger move at 9:20, 3) the smaller distance still left to the 9:25 level, 4) the bigger volume of the first 10 minutes against the same 10 minutes on the previous days in the data. OI not checked never blocks a rank and is labelled on every share. Paper and education only; a rank is not a guarantee and not a recommendation." };
   const real = v => typeof v === "number" && Number.isFinite(v), good = v => real(v) && v > 0, neat = v => Math.round(v * 1e6) / 1e6;
   const change = (now, was) => good(now) && good(was) ? neat((now / was - 1) * 100) : null; // rounded, so that exactly 2% is 2%
   const two = v => String(v).padStart(2, "0"), hhmm = m => two(Math.floor(m / 60)) + ":" + two(m % 60);
@@ -5441,9 +5445,17 @@ const DJ = (() => {
   const oiChange = (now, was) => now && was && now.expiry && now.expiry === was.expiry ? change(now.total, was.total) : null;
   const oiState = pct => pct === null || pct === undefined ? "none" : pct >= OI ? "pass" : "fail";
   // The first 10 minutes: the two candles of 9:15 and 9:20. null if one is missing.
+  // volx/voln, only when the bars carry earlier days: volume of these 10 minutes against the average of the same
+  // 10 minutes on the voln earlier days present. No earlier day, or no volume on a candle: no number, never guessed.
   function first(bars, day) {
-    const [a, b] = [OPEN, LIST].map(m => bars.find(c => c.date === day && startOf(c) === m));
-    return a && b ? { open: a.open, high: Math.max(a.high, b.high), low: Math.min(a.low, b.low), close: b.close } : null;
+    const pair = d => [OPEN, LIST].map(m => bars.find(c => c.date === d && startOf(c) === m));
+    const [a, b] = pair(day);
+    if (!a || !b) return null;
+    const out = { open: a.open, high: Math.max(a.high, b.high), low: Math.min(a.low, b.low), close: b.close };
+    const vol = ([x, y]) => x && y && real(x.volume) && real(y.volume) && x.volume >= 0 && y.volume >= 0 ? x.volume + y.volume : null;
+    const now = vol([a, b]), before = [...new Set(bars.filter(c => c.date < day).map(c => c.date))].map(d => vol(pair(d))).filter(v => v !== null && v > 0);
+    if (now !== null && before.length) Object.assign(out, { volx: neat(now / (before.reduce((t, v) => t + v, 0) / before.length)), voln: before.length });
+    return out;
   }
   // green: gainers and losers | red: losers only | flat: the report has no rule for it, so nothing is taken | unknown: nothing either
   const direction = n => !n ? "unknown" : n.close > n.open ? "green" : n.close < n.open ? "red" : "flat";
@@ -5460,8 +5472,39 @@ const DJ = (() => {
     return stocks.map(s => {
       const f = firsts.get(s.symbol) || null, out = oiState(s.oi) === "fail" ? "oi" : !allowed(dir, s.side) ? "nifty" : !f ? "nolevels" : gaveBack(s, f) ? "back" : n >= WATCH ? "cap" : "";
       if (!out) n++;
-      return { ...s, out, ...(f ? { high: f.high, low: f.low } : {}) };
+      return { ...s, out, ...(f ? { high: f.high, low: f.low, ...(real(f.volx) ? { volx: f.volx, voln: f.voln } : {}) } : {}) };
     });
+  }
+
+  // ---------- rank: an order by real numbers, never a score ----------
+  // broken: "with" the 9:25 level broke in the move's direction | "none" not yet | "both" both levels in one candle,
+  // which first is unknown | "against" the other level broke | "unknown" no 9:25 levels yet.
+  // toBreak: % still to go from the last known price to the level in the move's direction; negative: already beyond it.
+  // null: no levels. last: the last price of the day when known, else the 9:20 price.
+  function rankFacts(s) {
+    const move = change(s.price, s.previous), live = good(s.livePrice), last = live ? s.livePrice : good(s.dayClose) ? s.dayClose : s.price;
+    const broken = s.entry ? !s.entry.side ? "both" : s.entry.side === s.side ? "with" : "against" : good(s.high) && good(s.low) ? "none" : "unknown";
+    const level = s.side > 0 ? s.high : s.low;
+    const toBreak = good(level) && good(last) ? neat((level - last) * s.side / last * 100) : null;
+    return { move, last, live, liveMove: live ? change(s.livePrice, s.previous) : null, broken, toBreak, volx: real(s.volx) ? s.volx : null, voln: whole(s.voln) && s.voln > 0 ? s.voln : null };
+  }
+  const BROKEN_ORDER = { with: 0, none: 1, unknown: 1, both: 2, against: 3 };
+  // Setups in rank order (LABELS.rankBasis says the order in words). Only shares still in the list (out "") or
+  // waiting for the 9:25 levels (out not set yet, and OI not failed where it was checked) can be ranked as setups:
+  // a missing OI check never keeps a share out. Left-out shares are information only and get no setup rank.
+  function ranked(stocks) {
+    return stocks.filter(s => s.out === "" || (s.out === undefined && oiState(s.oi) !== "fail"))
+      .map(s => ({ s, ...rankFacts(s) }))
+      .sort((a, b) => BROKEN_ORDER[a.broken] - BROKEN_ORDER[b.broken]
+        || Math.abs(b.move ?? 0) - Math.abs(a.move ?? 0)
+        || (a.toBreak === null ? 1e9 : a.toBreak) - (b.toBreak === null ? 1e9 : b.toBreak)
+        || (b.volx === null ? -1 : b.volx) - (a.volx === null ? -1 : a.volx)
+        || (a.s.symbol < b.s.symbol ? -1 : 1));
+  }
+  // Top gainers of the list: gainers only, biggest 9:20 move first, whatever the checks said. Information, not setups.
+  function topGainers(stocks, limit = 5) {
+    return stocks.filter(s => s.side > 0).map(s => ({ s, ...rankFacts(s) }))
+      .sort((a, b) => (b.move ?? 0) - (a.move ?? 0) || (a.s.symbol < b.s.symbol ? -1 : 1)).slice(0, limit);
   }
 
   // ---------- break, exit, result ----------
@@ -5542,6 +5585,7 @@ const DJ = (() => {
     if (real(s.oi)) out.oi = s.oi;
     if (OUT.includes(s.out)) out.out = s.out;
     if (good(s.high) && good(s.low) && s.high >= s.low) Object.assign(out, { high: s.high, low: s.low });
+    if (real(s.volx) && s.volx >= 0 && whole(s.voln) && s.voln > 0) Object.assign(out, { volx: s.volx, voln: s.voln });
     for (const k of ["dayHigh", "dayLow", "dayClose"]) if (good(s[k])) out[k] = s[k];
     const e = s.entry, x = s.exit;
     if (out.high && e && [1, 0, -1].includes(e.side) && TIME.test(e.at) && ["price", "candles"].includes(e.by) && (e.side ? good(e.price) : e.price === null)) out.entry = { side: e.side, at: e.at, price: e.price, by: e.by };
@@ -5589,7 +5633,7 @@ const DJ = (() => {
   // How long until all watched prices are asked for again, by the requests this app has sent in 30 minutes. null: not now.
   const pace = sent => sent < 700 ? 3000 : sent < 1000 ? 8000 : sent < 1350 ? 20000 : null;
 
-  return { MOVE, OI, SMA, CLOSES, WINDOW, OPEN, LIST, MARK, CUT, END, WATCH, KEEP, DAYS, LABELS, change, phase, minuteNow, clock, nearExpiry, movers, oiChange, oiState, first, direction, allowed, gaveBack, choose, crossed, breakIn, exitIn, facts, follow, completed, result,
+  return { MOVE, OI, SMA, CLOSES, WINDOW, OPEN, LIST, MARK, CUT, END, WATCH, KEEP, DAYS, LABELS, change, phase, minuteNow, clock, nearExpiry, movers, oiChange, oiState, first, direction, allowed, gaveBack, choose, rankFacts, ranked, topGainers, crossed, breakIn, exitIn, facts, follow, completed, result,
     mayMove, fits, rebuild, read, put, summary, readOi, oiOf, pace };
 })();
 if (typeof module !== "undefined") module.exports = DJ;
@@ -13964,6 +14008,7 @@ function tickSectors() { if (view === "home" && isLive()) { showSectors(); fillS
 const djKey = "stock-terminal.dj.live", djOiKey = "stock-terminal.djoi", DJ_OI = "current_month", DJ_LANES = 4, DJ_FIRST = "2022-02-01", DJ_RANGE = 160; // Upstox has minutes from January 2022; DJ_RANGE: calendar days in one run (about 5 months)
 let djShares = DATA.fno.shares, djGap = 150; // ms between the requests of a backtest: under 500 a minute
 let djText, djRev = 0, djList = [], djBusy = "", djJob = null, djWork = null, djPick = "", djSeen = "", djDaily = new Map(), djProgress = "";
+let djLive = new Map(), djLiveAt = 0; // symbol -> live price of today, in memory only: the saved list is the record, prices move over it
 // djJob: { client, day, tries, retryAt, error, asked, slot, before: Map(symbol -> candles of the days before), oiOff }. djWork: a running or ended backtest { text, stop, busy, error, note }
 const djPossible = () => isLive() && Boolean(client) && Boolean(client.marketOi);
 const djArmed = () => djPossible() && ["list", "watch"].includes(DJ.phase(Date.now(), CAL).phase);
@@ -14007,7 +14052,7 @@ async function djStep() {
     : buildToday ? ["Working out today's list from candles", djBuildToday]
     : live && !live.levels && at >= DJ.MARK + 0.1 && p.phase !== "done" ? ["Reading the first 10 minutes", djLevels]
     : p.phase === "watch" && slot !== job.slot && watched.some(s => !s.exit) ? ["Reading the last candles", djCandles]
-    : p.phase === "watch" && wait !== null && now - job.asked >= wait && watched.some(s => !s.entry) ? ["Watching", djPrices]
+    : ["list", "watch", "cut"].includes(p.phase) && wait !== null && now - job.asked >= wait && rec && rec.stocks.length ? ["Watching", djPrices]
     : p.phase === "cut" && slot !== job.slot && (watched.some(s => s.entry && s.entry.side && !s.exit) || job.slot < DJ.CUT / 5 && watched.length) ? ["Reading the last candles", djCandles]
     : p.phase === "done" && at >= DJ.END + 1 && live && !live.done ? ["Finishing the day", () => djFinish(live)]
     : late ? ["Finishing an earlier day", () => djFinish(late)]
@@ -14110,7 +14155,7 @@ async function djBefore(symbol, day, job) {
 async function djLevels(day, job) {
   const rec = djDay(day), nifty = DJ.first(await job.client.barsToday(Live.NIFTY, 5), day), firsts = new Map(), dir = DJ.direction(nifty);
   if (!nifty && ++job.tries < 4) { job.retryAt = Date.now() + 15000; return; }
-  await djEach(rec.stocks.filter(s => DJ.oiState(s.oi) !== "fail" && DJ.allowed(dir, s.side)), async s => { firsts.set(s.symbol, DJ.first(await job.client.barsToday(itemOf(s.symbol), 5), day)); });
+  await djEach(rec.stocks.filter(s => DJ.oiState(s.oi) !== "fail" && DJ.allowed(dir, s.side)), async s => { firsts.set(s.symbol, DJ.first([...await djBefore(s.symbol, day, job), ...await job.client.barsToday(itemOf(s.symbol), 5)], day)); });
   if (!djOn(job)) return;
   if ([...firsts.values()].some(f => !f) && ++job.tries < 4) { job.retryAt = Date.now() + 15000; return; } // a candle can come late
   job.tries = 0;
@@ -14129,14 +14174,19 @@ async function djCandles(day, job, slot) {
 }
 async function djPrices(day, job) {
   job.asked = Date.now();
-  const rec = djDay(day), got = await djQuotes(rec.stocks.filter(s => s.out === "" && !s.entry).map(s => itemOf(s.symbol)).filter(Boolean), job);
-  if (!got || DJ.phase(got.at, CAL).phase !== "watch") return; // 10:30 has passed meanwhile
-  const next = new Map();
+  const rec = djDay(day), got = await djQuotes(rec.stocks.map(s => itemOf(s.symbol)).filter(Boolean), job);
+  if (!got) return;
+  // The list itself is saved for the whole day; live prices are laid over it in memory and move while the page is
+  // open. A break still only counts until 10:30, and only for a watched share without an entry.
+  const phase = DJ.phase(got.at, CAL).phase, next = new Map();
   for (const s of rec.stocks) {
-    const q = got.quotes[s.symbol], side = q && s.out === "" && !s.entry ? DJ.crossed(q.price, s) : 0;
+    const q = got.quotes[s.symbol];
+    if (q && q.price > 0) djLive.set(s.symbol, q.price);
+    const side = q && phase === "watch" && s.out === "" && !s.entry ? DJ.crossed(q.price, s) : 0;
     if (side) next.set(s.symbol, { ...s, entry: { side, at: DJ.clock(got.at), price: q.price, by: "price" } });
   }
-  djMerge(day, next, true);
+  djLiveAt = got.at;
+  if (next.size) djMerge(day, next, true); else showDj();
 }
 function djMerge(day, next, tell) { // reads the record again, because another tab or device may have changed it
   const rec = djDay(day), fresh = [], text = JSON.stringify(rec.stocks);
@@ -14241,10 +14291,18 @@ const DJ_NIFTY = { green: "Green: gainers and losers are watched.", red: "Red: o
 const djExpiry = v => v === true ? "Within 2 trading days of a monthly expiry: breaks are shown as facts, without a sound and without a paper entry." : v === null ? "Whether a monthly expiry was near is not known for this day, so that check was skipped." : "";
 const djNote = (...parts) => el("p", { className: "note" }, ...parts), djSmall = text => el("p", { className: "small muted" }, text);
 const djFact = (label, value, sub = "") => el("div", {}, el("dt", {}, label), el("dd", {}, value), ...(sub ? [el("dd", { className: "sub" }, sub)] : []));
-function djItem(s, rec) {
+const djBreakWords = f => ({ with: "9:25 level broken in the move's direction", none: "9:25 level not broken yet", both: "Both 9:25 levels in one candle", against: "The other 9:25 level broke", unknown: "9:25 levels not known yet" })[f.broken];
+const djDistance = f => f.toBreak === null ? "No 9:25 level yet" : f.toBreak > 0 ? num(f.toBreak) + "% still to go to the level" : num(-f.toBreak) + "% beyond the level";
+const djVolume = f => f.volx === null ? ["No comparison data", "First-10-minute volume of earlier days is not in the data here"] : [num(f.volx) + "x", "First 10 minutes against the same 10 minutes on " + counted(f.voln, "earlier day")];
+const djOiWords = (s, rec) => DJ.oiState(s.oi) === "none" ? ["OI not checked", "No OI snapshot \u2014 rank/setup not blocked, not OI-passed"] : [signed(s.oi), rec.base ? "Against " + niceDate(rec.base) : "OI change"];
+function djItem(s, rec, rank = 0) {
   const name = opener(s), r = DJ.result(s), e = s.entry, x = s.exit, over = rec.done || DJ.phase(Date.now(), CAL).day !== rec.day || DJ.minuteNow(Date.now()) >= DJ.CUT, paper = rec.expiry !== true;
   name.dataset.keep = "dj " + rec.day + s.symbol;
-  const facts = [djFact("Price at 9:20", rupees(s.price), "Close before: " + rupees(s.previous)), djFact("OI change", DJ.oiState(s.oi) === "none" ? "Check skipped" : signed(s.oi), DJ.oiState(s.oi) === "none" ? "No OI snapshot" : rec.base ? "Against " + niceDate(rec.base) : "")];
+  const f = DJ.rankFacts(s), [oiValue, oiSub] = djOiWords(s, rec), [volValue, volSub] = djVolume(f);
+  const facts = [djFact("Move at 9:20", signed(f.move), rupees(s.price) + ", close before " + rupees(s.previous)), djFact("OI change", oiValue, oiSub),
+    djFact("9:25 break", djBreakWords(f), djDistance(f) + (f.live ? ", from the live price" : s.dayClose ? ", from the last price " + rupees(f.last) : ", from the 9:20 price")),
+    djFact("Volume, first 10 minutes", volValue, volSub),
+    ...(f.live ? [djFact("Live price", rupees(f.last), signed(f.liveMove) + " against the close before, " + signed(Math.round((f.liveMove - f.move) * 100) / 100, " pp") + " since 9:20, at " + DJ.clock(djLiveAt) + " IST")] : [])];
   if (s.out === "") {
     facts.push(djFact("9:25 high", rupees(s.high)), djFact("9:25 low", rupees(s.low)),
       djFact("Break until 10:30", !e ? over ? "None" : "None so far" : e.side > 0 ? "High broken" : e.side < 0 ? "Low broken" : "Both in one candle", e ? e.by === "price" ? "Seen at " + e.at + " IST" : "In the 5-minute candle of " + e.at : ""));
@@ -14253,32 +14311,47 @@ function djItem(s, rec) {
       djFact("PAPER result", r ? signed(r.points, " points") : "Open", r ? signed(r.pct) + " of the entry price" : ""));
   }
   if (s.dayHigh) facts.push(djFact("Day high", rupees(s.dayHigh)), djFact("Day low", rupees(s.dayLow)), djFact("Last price of the day", rupees(s.dayClose), rec.done ? "" : "So far"));
-  return el("li", {}, el("div", { className: "near-top" }, name, el("span", { className: "small muted" }, djSign(s) + " at 9:20"), el("span", { className: tone(s.side) }, signed(DJ.change(s.price, s.previous)))), el("dl", {}, ...facts));
+  return el("li", { className: rank ? "dj-top" : "" }, el("div", { className: "near-top" }, ...(rank ? [el("span", { className: "dj-rank", "aria-label": "Rank " + rank }, "#" + rank)] : []), name, el("span", { className: "small muted" }, djSign(s) + " at 9:20" + (rank ? " \u00b7 PAPER setup" : "")), el("span", { className: tone(s.side) }, signed(DJ.change(s.price, s.previous)))), el("dl", {}, ...facts));
 }
-// One day: how it was made, the counts, the list, and what was left out.
+function djGainerRow(row, rec, rank) {
+  const { s } = row, [oiValue] = djOiWords(s, rec), [volValue] = djVolume(row);
+  const where = s.out === "" ? "In the setup list above" : s.out === undefined ? "Waiting for the 9:25 levels" : "Left out of the setups: " + djOut[s.out].toLowerCase();
+  return el("li", { className: "dj-top" }, el("div", { className: "near-top" }, el("span", { className: "dj-rank", "aria-label": "Top gainer rank " + rank }, "#" + rank),
+    el("strong", {}, s.symbol), el("span", { className: tone(1) }, signed(row.move)), el("span", { className: "small muted" }, "at 9:20")),
+    el("p", { className: "small muted" }, djBreakWords(row) + " \u00b7 " + djDistance(row) + " \u00b7 Volume " + volValue + " \u00b7 OI: " + oiValue + (row.live ? " \u00b7 Live " + rupees(row.last) + " (" + signed(row.liveMove) + ")" : "") + ". " + where + "."));
+}
+// One day: how it was made, the counts, the ranked top 5, the top gainers, and the rest without a rank.
 function djDayNodes(rec) {
-  const watched = rec.stocks.filter(s => s.out === ""), waiting = rec.stocks.filter(s => s.out === undefined), left = rec.stocks.filter(s => s.out), none = rec.stocks.filter(s => DJ.oiState(s.oi) === "none").length, dir = DJ.direction(rec.nifty), levels = rec.levels || rec.made === "candles";
+  if (rec.day === DJ.phase(Date.now(), CAL).day && djLive.size) rec = { ...rec, stocks: rec.stocks.map(s => djLive.has(s.symbol) ? { ...s, livePrice: djLive.get(s.symbol) } : s) };
+  const left = rec.stocks.filter(s => s.out), none = rec.stocks.filter(s => DJ.oiState(s.oi) === "none").length, dir = DJ.direction(rec.nifty), levels = rec.levels || rec.made === "candles";
   const passed = rec.stocks.length - none - rec.stocks.filter(s => DJ.oiState(s.oi) === "fail").length, minute = DJ.clock(rec.at);
-  const list = (title, rows) => rows.length ? [el("div", { className: "dj-list" }, el("h3", {}, title), el("ul", { className: "near-list" }, ...rows.map(s => djItem(s, rec))))] : [];
-  const more = left.length ? el("details", { className: "more" }, el("summary", {}, "Left out: " + counted(left.length, "share")), el("ul", { className: "dj-results" }, ...left.map(s => el("li", {}, el("strong", {}, s.symbol), el("span", { className: tone(s.side) }, signed(DJ.change(s.price, s.previous))), el("span", { className: "small muted" }, djOut[s.out] + (DJ.oiState(s.oi) === "none" ? "" : ". OI " + signed(s.oi)) + (s.dayHigh ? ". Day " + rupees(s.dayLow) + " to " + rupees(s.dayHigh) + ", last " + rupees(s.dayClose) : "")))))) : null;
+  const order = DJ.ranked(rec.stocks), top = order.slice(0, 5), rest = order.slice(5), gainers = DJ.topGainers(rec.stocks, 5);
+  const section = (title, rows, note = "") => rows.length ? [el("div", { className: "dj-list" }, el("h3", {}, title), ...(note ? [djSmall(note)] : []), el("ul", { className: "near-list" }, ...rows))] : [];
+  const more = left.length ? el("details", { className: "more" }, el("summary", {}, "Left out of the setups: " + counted(left.length, "share") + " (information only, no rank)"), el("ul", { className: "dj-results" }, ...left.map(s => el("li", {}, el("strong", {}, s.symbol), el("span", { className: tone(s.side) }, signed(DJ.change(s.price, s.previous))), el("span", { className: "small muted" }, djOut[s.out] + (DJ.oiState(s.oi) === "none" ? ". OI not checked" : ". OI " + signed(s.oi)) + (s.dayHigh ? ". Day " + rupees(s.dayLow) + " to " + rupees(s.dayHigh) + ", last " + rupees(s.dayClose) : "")))))) : null;
   if (more) more.dataset.keep = "left " + rec.day;
+  const whyNone = !order.length && rec.stocks.length ? "No setup today: " + ["nifty", "back", "oi", "nolevels", "cap"].filter(k => left.some(s => s.out === k)).map(k => counted(left.filter(s => s.out === k).length, "share") + " \u2014 " + djOut[k].toLowerCase()).join("; ") + ". The Top Gainers below are information only." : "";
   return [djSmall(rec.made === "live" ? "Made that morning by this app at " + minute + " IST" + (minute > "09:21" ? ", not at 9:20" : "") + (rec.done ? "." : ". The day is not finished here yet.")
     : rec.day === todayNow() && !rec.done ? "Worked out from today's candles, last updated " + minute + " IST, refreshed after every 5-minute candle while this page is open. Price at 9:20 is the close of the first 5-minute candle. Breaks, PAPER entries and exits are up to now."
     : "Worked out from Upstox's candles. Price at 9:20 is the close of the first 5-minute candle. The list of shares with futures is the one of " + niceDate(DATA.fno.as_of) + ", not of that day."),
-    ...(none === rec.stocks.length && none || rec.made === "candles" ? [warnNote(DJ.LABELS.noOi + ". No share passed that check, and none is counted as passed.")] : none ? [warnNote("OI check skipped for " + counted(none, "share") + " \u2014 no OI snapshot. They are not counted as passed.")] : []),
-    ...(rec.expiry === false ? [] : [djNote(djExpiry(rec.expiry))]),
-    el("dl", { className: "stats" }, stat("Shares with futures", num(rec.total, 0), num(rec.known, 0) + " with a usable price"), stat("Moved 2% or more", num(rec.stocks.length + rec.more, 0), rec.more ? "The largest " + rec.stocks.length + " are kept" : "At 9:20"), stat("OI up 7% or more", none && none === rec.stocks.length ? "Unknown" : num(passed, 0), none ? "Not checked: " + none : ""),
+    ...(none ? [warnNote(DJ.LABELS.noOi + (none < rec.stocks.length ? " (" + counted(none, "share") + ".)" : ""))] : []),
+    ...(rec.expiry === false ? [] : [djNote(djExpiry(rec.expiry) + (rec.expiry === true ? " The Top 5 rank below is still shown for learning." : ""))]),
+    el("dl", { className: "stats" }, stat("Shares with futures", num(rec.total, 0), num(rec.known, 0) + " with a usable price"), stat("Moved 2% or more", num(rec.stocks.length + rec.more, 0), rec.more ? "The largest " + rec.stocks.length + " are kept" : "At 9:20"), stat("OI up 7% or more", none && none === rec.stocks.length ? "Not checked" : num(passed, 0), none ? "Not checked: " + none + ". Rank/setup still made" : ""),
       stat("Nifty, first 10 minutes", !levels ? "Not yet" : { green: "Green", red: "Red", flat: "Unchanged", unknown: "Unknown" }[dir], !levels ? "Known at 9:25" : rec.nifty ? num(rec.nifty.open) + " to " + num(rec.nifty.close) : "")),
     ...(levels ? [el("p", { className: "small" }, DJ_NIFTY[dir])] : []),
-    ...list("In the list: " + counted(watched.length, "share"), watched), ...list("Waiting for the 9:25 levels: " + counted(waiting.filter(s => DJ.oiState(s.oi) !== "fail").length, "share"), waiting.filter(s => DJ.oiState(s.oi) !== "fail")),
-    ...(levels && !watched.length ? [emptyState("pause", rec.stocks.length ? "No share was left after the checks." : "No share had moved 2% or more.")] : !levels && !rec.stocks.length ? [emptyState("pause", "No share had moved 2% or more at 9:20.")] : []), ...(more ? [more] : [])];
+    ...(rec.stocks.length ? [djNote(el("strong", {}, "How the rank is made. "), DJ.LABELS.rankBasis + (djLive.size && rec.day === DJ.phase(Date.now(), CAL).day ? " Live prices update over this saved list while the page is open (last at " + DJ.clock(djLiveAt) + " IST); the distance and the order move with them." : " This list is saved in this browser for the whole day: close the tab and open it again, it is still here."))] : []),
+    ...section("Top 5 setups (PAPER): " + counted(top.length, "share"), top.map((row, i) => djItem(row.s, rec, i + 1)), levels ? "" : "Waiting for the 9:25 levels, so the rank is by the 9:20 move and volume so far; the break is not known yet."),
+    ...(whyNone ? [emptyState("pause", whyNone)] : !levels && !rec.stocks.length ? [emptyState("pause", "No share had moved 2% or more at 9:20.")] : levels && !rec.stocks.length ? [emptyState("pause", "No share had moved 2% or more.")] : []),
+    ...section("Top Gainers at 9:20 (information only)", gainers.map((row, i) => djGainerRow(row, rec, i + 1)), "Biggest gainers first, rank 1 to 5. A gainer left out of the setups keeps its gainer rank here, with the reason; this section alone is not a setup."),
+    ...section("Baaki stocks \u2014 information only, no rank: " + counted(rest.length, "share"), rest.map(row => djItem(row.s, rec))),
+    ...(more ? [more] : [])];
 }
 // What the clock and the connection say now -> { tag, nodes }
 function djStateNow() {
   const settings = () => button("Open Settings", () => go("settings"), "btn small-btn"), no = "No list is made up.";
-  if (!isLive()) return { tag: "LIVE MODE ONLY", nodes: [djNote(el("strong", {}, "Not available in this data. "), "The morning list needs Live mode with your own Upstox token. The open data set (" + SET.tag + ") has no prices of 9:20. " + no), ...(connected() ? [] : [settings()])] };
-  if (!client) return { tag: "NOT CONNECTED", nodes: [djNote(el("strong", {}, "Not available. "), "The morning list needs your own Upstox token. " + no), settings()] };
-  if (!djPossible()) return { tag: "NOT AVAILABLE", nodes: [djNote(el("strong", {}, "Not available here. "), client.name + " is in use, and this list reads from Upstox only. " + no)] };
+  const saved = djDay(DJ.phase(Date.now(), CAL).day), kept = saved ? " Today's saved list is below, exactly as it was saved in this browser; live prices start moving over it again in Live mode." : "";
+  if (!isLive()) return { tag: saved ? "SAVED LIST" : "LIVE MODE ONLY", rec: saved, nodes: [djNote(el("strong", {}, saved ? "Saved list of today. " : "Not available in this data. "), "The morning list is made in Live mode with your own Upstox token. The open data set (" + SET.tag + ") has no prices of 9:20. " + no + kept), ...(connected() ? [] : [settings()])] };
+  if (!client) return { tag: saved ? "SAVED LIST" : "NOT CONNECTED", rec: saved, nodes: [djNote(el("strong", {}, saved ? "Saved list of today. " : "Not available. "), "The morning list needs your own Upstox token. " + no + kept), settings()] };
+  if (!djPossible()) return { tag: saved ? "SAVED LIST" : "NOT AVAILABLE", rec: saved, nodes: [djNote(el("strong", {}, saved ? "Saved list of today. " : "Not available here. "), client.name + " is in use, and this list reads from Upstox only. " + no + kept)] };
   const p = DJ.phase(Date.now(), CAL), rec = djDay(p.day), live = rec && rec.made === "live", off = djJob && djJob.oiOff;
   const building = djProgress || (djBusy === "Working out today's list from candles" ? "Today's list is being worked out from today's candles. It appears here in a few seconds."
     : "Today's list is worked out from today's candles when this page is open. Open it again or wait a few seconds.");
@@ -14338,11 +14411,12 @@ function djRangeNodes() {
 function djRuleNodes() {
   const li = text => el("li", {}, text);
   return [el("ul", { className: "list small" },
-    li("9:20: NSE shares with futures that are 2% or more above or below the close before, and whose open interest rose 7% or more against the snapshot of the trading day before. OI here is all calls and puts of the nearest monthly expiry together."),
+    li("9:20: NSE shares with futures that are 2% or more above or below the close before. Where an OI snapshot of the trading day before is in this browser, open interest must also have risen 7% or more (all calls and puts of the nearest monthly expiry together). Where there is no snapshot, the OI check is not done: the share is still ranked and can still be a PAPER setup, labelled \u201cOI not checked\u201d and never counted as OI-passed."),
     li("9:25: Nifty's first 10 minutes, 9:15 to 9:25. Green: gainers and losers. Red: losers only. Unchanged: nothing. A share that has given back half of its move is left out."),
     li("Entry, PAPER: until 10:30, the first price above the 9:25 high (long) or below the 9:25 low (short). One entry for a share and day. None within 2 trading days of a monthly expiry."),
     li("Exit, PAPER: two 5-minute candles in a row close beyond the 8 SMA against the position. The average of the last 8 closes is the 8 SMA.")),
-    el("p", { className: "small" }, el("strong", {}, "Chosen here, untested: "), "5-minute candles for the exit, closes of the day before in the average, counting from the candle after the entry, an exit at 15:30 at the latest, at most " + DJ.WATCH + " watched shares, trading days for the expiry rule, and what happens with an unchanged Nifty. A share whose OI could not be checked is still followed, but marked and never counted as passed."),
+    el("p", { className: "small" }, el("strong", {}, "Top 5 rank. "), DJ.LABELS.rankBasis + " Shares below the Top 5 and shares left out are shown without a rank, as information only. Top Gainers are the 5 biggest gainers at 9:20, ranked 1 to 5 as information."),
+    el("p", { className: "small" }, el("strong", {}, "Chosen here, untested: "), "5-minute candles for the exit, closes of the day before in the average, counting from the candle after the entry, an exit at 15:30 at the latest, at most " + DJ.WATCH + " watched shares, trading days for the expiry rule, what happens with an unchanged Nifty, and the rank order above. A share whose OI could not be checked is still followed and ranked, but marked and never counted as passed."),
     el("p", { className: "small" }, "The filter comes from a public video that gave no test, no costs and no losses in full. Its claims were not checked and are not repeated here. The newest " + DJ.DAYS + " days are kept. They are saved with your profile, in the backup and in the cloud if you use it. OI snapshots stay in this browser. Shares with futures: " + djShares.length + ", from Upstox's public list of " + niceDate(DATA.fno.as_of) + ".")];
 }
 
@@ -14357,7 +14431,7 @@ function djPut(box, nodes) { // keeps the focus and what the reader has opened
 function showDj() {
   if (view !== "dj") return;
   const p = DJ.phase(Date.now(), CAL), key = [djDays().length, mode, client && client.name, client && DJ.pace(client.sent), p.day, p.phase, djJob && [djJob.error && djJob.error.kind, djJob.oiOff && (djJob.oiOff.kind || djJob.oiOff)], djRev, load(djOiKey) && load(djOiKey).length, djPick, $("djFrom").value, $("djTo").value,
-    djWork && [djWork.busy, djWork.text, djWork.note, djWork.error && djWork.error.kind, djWork.stop], djBusy, Math.floor(Date.now() / 60000), soundNow(), soundMissed].join("|");
+    djWork && [djWork.busy, djWork.text, djWork.note, djWork.error && djWork.error.kind, djWork.stop], djBusy, Math.floor(Date.now() / 60000), soundNow(), soundMissed, djLiveAt, [...djLive.values()].join(",")].join("|");
   if (key === djSeen) return;
   djSeen = key;
   const now = djStateNow();
@@ -14396,6 +14470,7 @@ function showDjJournal() {
   if (some) $("djJournalBox").replaceChildren(djSmall("Paper entries and exits of the filter, for one day each. They do not count in the brakes or in the statistics of your own paper trades."), ...djSummaryNodes(list.slice(-20)), button("Open DJ Strategies", () => go("dj")));
 }
 setInterval(tickDj, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { djSeen = ""; tickDj(); } }); // back on the tab: the saved list at once, live prices again
 
 // The Options basics page (Home > Options basics): education and a payoff calculator with typed numbers. The maths is in ui_options.js.
 // Nothing here reads prices, open interest or a zone, nothing is saved, and no structure is ever suggested.
