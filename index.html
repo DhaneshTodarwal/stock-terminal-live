@@ -331,7 +331,8 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .ha-note { position: absolute; left: 6px; top: 4px; margin: 0; padding: 0 6px; border-radius: var(--r); background: var(--wait-wash); color: var(--wait); font-size: var(--t-xs); font-weight: 600; line-height: 18px; white-space: nowrap; pointer-events: none; }
 /* What is drawn and its values, in one slim row where there is room. */
 .chart-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
-.readout { min-height: 20px; font-size: var(--t-sm); line-height: 20px; }
+.readout { min-height: 18px; font-size: 12px; line-height: 18px; }
+.chart-answer { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sunken); border: 1px solid var(--line, #ccc); border-radius: 10px; padding: 8px 12px; margin: 4px 0; cursor: pointer; line-height: 1.35; }
 .readout div { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .readout span { color: var(--muted); } .readout strong { color: var(--ink); font-weight: 500; } .readout strong.gain { color: var(--buy); } .readout strong.loss { color: var(--avoid); }
 .swatch { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
@@ -344,7 +345,7 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .eye .swatch { margin: 0; height: 3px; } .eye-icon { display: inline-flex; color: var(--muted); }
 :is(.eye, .coin-eyes .btn)[aria-pressed=true] .icon:last-child, :is(.eye, .coin-eyes .btn)[aria-pressed=false] .icon:first-child { display: none; }
 .legend-item.off .eye { color: var(--dim); } .legend-item.off .eye > span:last-child { text-decoration: line-through; } .legend-item.off .swatch { opacity: .35; }
-.chart-box { --base: clamp(390px, calc(100vh - 310px), 680px); position: relative; height: calc(var(--chart-h, var(--base)) + var(--panes, 0) * 84px); overflow: hidden; }
+.chart-box { --base: clamp(390px, calc(100vh - 354px), 680px); position: relative; height: calc(var(--chart-h, var(--base)) + var(--panes, 0) * 84px); overflow: hidden; }
 /* Drawing tools in a strip at the left. It takes its place from the width, never from the height, and never makes the chart taller. */
 .chart-main { --rail: 37px; position: relative; margin: var(--s1) calc(-1 * var(--s4)) 0; border-top: 1px solid var(--line); }
 .chart-main.two { --rail: 69px; }
@@ -389,6 +390,8 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .chart-card.full .chart-main { flex: 1; min-height: 0; display: flex; }
 .chart-card.full .chart-box { flex: 1; height: auto; min-width: 0; min-height: 0; }
 .chart-card.full .grip, .chart-card.full .chart-foot, .chart-card.full #sizes, .chart-card.full #chartFold { display: none; }
+.chart-card.full .chart-answer { padding: 3px 10px; margin: 2px 0; font-size: 13px; }
+.chart-card.full .readout { display: none; }
 .chart-card.full :is(#chartTop, #coinTop) { touch-action: none; }
 @media (min-width: 600px) { /* no title: its row goes to the chart, its buttons stand beside the tools */
   .chart-card.full .chart-head { position: absolute; z-index: 2; top: env(safe-area-inset-top); right: env(safe-area-inset-right); gap: 4px; padding: 8px var(--s2); }
@@ -1247,6 +1250,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
             <div id="coinStudies" class="coin-eyes" role="group" aria-label="Indicators: show or hide"></div>
             <button type="button" class="btn quiet" id="coinOldView" hidden>Put my old view back</button></details></div>
         <p class="small muted" id="coinTakerNote" hidden></p>
+        <button type="button" class="chart-answer" id="coinAnswer" hidden></button>
         <div class="readout" id="coinRead"></div>
         <div class="chart-main" id="coinMain"><div class="draw-rail" id="coinTools" role="toolbar" aria-orientation="vertical" aria-label="Drawing tools"></div><div class="chart-box" id="coinBox">
           <canvas id="coinCanvas" aria-hidden="true"></canvas>
@@ -1341,6 +1345,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <div class="chips" id="fxFrames" role="group" aria-label="Gold forex timeframe"></div>
       <div class="chips"><button type="button" class="btn small-btn" id="fxPatternBtn" aria-pressed="true">Patterns on/off</button></div>
       <div class="notice red" id="fxError" role="alert" hidden></div>
+      <button type="button" class="chart-answer" id="fxAnswer" hidden></button>
       <div class="chart-main" id="fxChartWrap" hidden><div class="chart-box" id="fxBox">
         <canvas id="fxCanvas" aria-hidden="true"></canvas>
         <canvas id="fxTop" tabindex="0" role="img" aria-label="Gold silver forex chart"></canvas>
@@ -1546,7 +1551,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         <div class="chart-info">
         <p class="readout" id="simpleRead"></p>
         <div class="readout adv" id="readout"></div>
-        <p class="plan-note" id="planNote" hidden>Zones and plan: daily swing plan, not signals for this timeframe</p>
+        <button type="button" class="chart-answer" id="chartAnswer" hidden></button>
         <div class="chart-legend" id="chartLegend" role="group" aria-label="Indicators: show or hide on the chart"></div>
         </div>
         <div class="chart-main" id="chartMain">
@@ -6132,7 +6137,7 @@ function ChartView(options) {
 
     const shown = data.marks.filter(m => !m.outside && !(moving() && m.id === grab.id) && y(m.high * 100) < L.priceBottom && y(m.low * 100) > L.top);
     // The tags get their places first, so that the price labels can keep clear of them.
-    L.prices.tags = M.spread(shown.filter(m => m.low === m.high).map(m => ({ m, y: tagY(m, y) })), 19, L.top + 9, L.priceBottom - 9);
+    L.prices.tags = M.spread(shown.filter(m => m.tag).map(m => ({ m, y: M.clamp(y((m.tagPrice ?? m.low) * 100), L.top + 9, L.priceBottom - 9) })), 19, L.top + 9, L.priceBottom - 9);
     drawGrid(low, high, y, x);
     // Set by hand, the scale can leave prices outside. They end above the volume bars instead of running over them.
     L.drawBottom = manual ? L.priceBottom + 4 : L.mainBase;
@@ -6156,15 +6161,7 @@ function ChartView(options) {
       ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(L.plotW, py); ctx.stroke();
       ctx.setLineDash([]);
     }
-    const b = data.breakout;
-    if (b && b.i >= first && b.i <= last && inside(s, b.i, y)) {
-      const px = x(b.i), tipY = Math.min(L.priceBottom - 24, y(s.l[b.i]) + 6);
-      ctx.fillStyle = C.accent;
-      ctx.beginPath(); ctx.moveTo(px, tipY); ctx.lineTo(px - 5, tipY + 8); ctx.lineTo(px + 5, tipY + 8); ctx.fill();
-      ctx.font = "600 11px" + FONT; ctx.textAlign = "center";
-      const half = ctx.measureText("Breakout").width / 2 + 4, tx = M.clamp(px, half, L.plotW - half);
-      ctx.lineWidth = 3; ctx.strokeStyle = C.surface; ctx.strokeText("Breakout", tx, tipY + 16); ctx.fillText("Breakout", tx, tipY + 16);
-    }
+    // Clean chart (31 Dec): no breakout word or triangle on the candles; the pattern line and the answer line say it.
     drawPatterns(first, last, x, y);
     if (data.trades) drawTrades(s, first, last, x, y);
     for (const d of data.drawings || []) if (!d.tagged && !(moving() && d.id === grab.id)) drawShape(ctx, d);
@@ -6377,7 +6374,7 @@ function ChartView(options) {
     ctx.strokeStyle = C.chart.grid; ctx.fillStyle = C.muted;
     ctx.beginPath();
     for (const price of M.priceTicks(low / 100, high / 100, step)) {
-      const py = Math.round(y(price * 100)) + 0.5, free = tags.every(t => Math.abs(t.y - py) >= 16);
+      const py = Math.round(y(price * 100)) + 0.5, free = tags.every(t => Math.abs(t.y + 0.5 - py) >= 15);
       ctx.moveTo(0, py); ctx.lineTo(L.plotW, py);
       // Under a tag the number is left out, never moved: beside its line it would name the wrong price. The line stays.
       if (free) ctx.fillText(options.formatPrice(price, decimals), L.plotW + 8, py);
@@ -6428,41 +6425,46 @@ function ChartView(options) {
     return med > 0 ? s.v[i] / med : 0;
   };
   function drawVolume(s, first, last, x) {
-    const body = bodyWidth(), spikes = [];
+    const body = bodyWidth();
     let most = 1;
     for (let i = first; i <= last; i++) if (s.v[i] > most) most = s.v[i];
     const ratio = i => data.spikes && data.spikes[i] ? Math.max(2, volRatio(s, i)) : volRatio(s, i);
+    // Clean chart: only the 2 biggest volume spikes in view (>= 2.5x normal) are orange with a triangle and number.
+    // Every other bar stays calm, so a spike still means something.
+    const big = [];
+    for (let i = first; i <= last; i++) if (ratio(i) >= 2.5) big.push([ratio(i), i]);
+    big.sort((a, b) => b[0] - a[0]);
+    const chosen = new Set(big.slice(0, 2).map(([, i]) => i));
     for (const spike of [false, true]) {
       ctx.fillStyle = spike ? C.chart.spike : C.chart.volume;
       ctx.beginPath();
       for (let i = first; i <= last; i++) {
-        if ((ratio(i) >= 1.8) !== spike) continue;
+        if (chosen.has(i) !== spike) continue;
         const height = s.v[i] / most * L.volumeHeight, px = x(i);
         ctx.rect(px - body / 2, L.mainBase - height, body, height);
-        if (spike && L.step >= 3) spikes.push([px, L.mainBase - height, ratio(i)]);
       }
       ctx.fill();
     }
-    // Big volume must be seen at once: a triangle over the bar, and its number (2.3x) when candles are wide enough.
     ctx.fillStyle = C.chart.spike; ctx.font = "700 10px" + FONT; ctx.textAlign = "center";
     let labelEnd = -Infinity;
-    for (const [px, top, r] of spikes) {
-      const py = Math.max(L.priceBottom + 10, top - 4);
+    for (const i of [...chosen].sort((a, b) => x(a) - x(b))) {
+      const px = x(i), top = L.mainBase - s.v[i] / most * L.volumeHeight, py = Math.max(L.priceBottom + 12, top - 4), r = ratio(i);
       ctx.beginPath(); ctx.moveTo(px, py - 5); ctx.lineTo(px - 4, py + 2); ctx.lineTo(px + 4, py + 2); ctx.closePath(); ctx.fill();
-      if (L.step >= 13 && px - 16 > labelEnd) {
+      if (L.step >= 3 && px - 18 > labelEnd) {
         const text = (r >= 10 ? Math.round(r) : r.toFixed(1)) + "x vol";
         ctx.lineWidth = 3; ctx.strokeStyle = C.surface; ctx.strokeText(text, px, py - 11); ctx.fillText(text, px, py - 11);
-        labelEnd = px + 16;
+        labelEnd = px + 18;
       }
     }
   }
   // Chart patterns (data.patterns from ui_patterns.js): outline lines + name. A shape in the past, never a forecast.
   function drawPatterns(first, last, x, y) {
     if (!data.patterns || !data.patterns.length) return;
-    ctx.font = "700 11px" + FONT; ctx.textAlign = "left";
+    ctx.font = "600 10px" + FONT; ctx.textAlign = "left";
+    let corner = L.top + 9;
     for (const p of data.patterns) {
       if (p.to < first || p.from > last) continue;
-      ctx.strokeStyle = p.color || C.accent; ctx.fillStyle = p.color || C.accent; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = p.color || C.accent; ctx.fillStyle = p.color || C.accent; ctx.lineWidth = 1.2;
       ctx.setLineDash(p.status === "confirmed" ? [] : [5, 4]);
       for (const line of p.lines || []) {
         ctx.beginPath();
@@ -6470,11 +6472,10 @@ function ChartView(options) {
         ctx.stroke();
       }
       ctx.setLineDash([]);
-      for (const pt of p.points || []) { ctx.beginPath(); ctx.arc(x(pt.i), y(pt.price * 100), 3, 0, 7); ctx.fill(); }
-      const label = p.name + (p.status === "confirmed" ? "" : " (forming)") + (p.prob ? " · hist. " + p.prob.successPct + "%" : "");
-      const lx = M.clamp(x(p.from), 4, Math.max(4, L.plotW - ctx.measureText(label).width - 10));
-      const ly = M.clamp(Math.min(...(p.points || [{ price: 0 }]).map(pt => y(pt.price * 100))) - 12, L.top + 8, L.priceBottom - 8);
-      ctx.lineWidth = 3; ctx.strokeStyle = C.surface; ctx.strokeText(label, lx, ly); ctx.fillText(label, lx, ly);
+      // No dots on the candles. One small name in the top-left corner; details and probability stand below the chart.
+      const label = p.name.replace(/_/g, " ") + (p.status === "confirmed" ? "" : " (forming)");
+      ctx.lineWidth = 3; ctx.strokeStyle = C.surface; ctx.strokeText(label, 8, corner); ctx.fillText(label, 8, corner);
+      corner += 14;
     }
   }
   function drawPrices(s, first, last, x, y) {
@@ -6529,25 +6530,11 @@ function ChartView(options) {
   }
   const tagY = (m, y) => M.clamp(y((m.low + m.high) * 50), L.top + 9, L.priceBottom - 9);
   function drawLabels(marks, y, x) {
-    ctx.font = "600 10px" + FONT; // a mark with a code has only this short name, beside the prices
-    for (const n of M.spread(marks.filter(m => m.code).map(m => ({ m, y: tagY(m, y) })), 15, L.top + 7, L.priceBottom - 7)) {
-      const w = ctx.measureText(n.m.code).width + 8, left = L.plotW - w - (L.heat ? L.heat.width + 3 : 2);
-      ctx.fillStyle = C.chart.label; ctx.fillRect(left, n.y - 7, w, 14);
-      ctx.fillStyle = n.m.color; ctx.textAlign = "left"; ctx.fillText(n.m.code, left + 4, n.y + 0.5);
-    }
-    const small = L.w < 520 || L.h < 380; // also on a phone held sideways: long labels would cover the candles
-    ctx.font = "600 11px" + FONT;
-    for (const n of M.spread(marks.filter(m => m.text).map(m => ({ m, y: tagY(m, y) })), 19, L.top + 9, L.priceBottom - 9)) {
-      const text = small ? n.m.short || n.m.text : n.m.text, w = ctx.measureText(text).width + 13;
-      const left = M.clamp(n.m.start === undefined ? 6 : x(n.m.start), 6, Math.max(6, L.plotW - w - 6));
-      ctx.fillStyle = C.chart.label; ctx.fillRect(left, n.y - 8, w, 16);
-      ctx.fillStyle = n.m.color; ctx.fillRect(left, n.y - 8, 3, 16);
-      ctx.textAlign = "left"; ctx.fillStyle = C.ink; ctx.fillText(text, left + 8, n.y + 0.5);
-    }
+    // Clean chart: no words inside the chart. Only the price tags of the entry and stop lines (mark.tag) at the axis.
     ctx.font = "600 12px" + FONT;
     for (const n of L.prices.tags) {
       ctx.fillStyle = C.surface; ctx.fillRect(L.plotW + 1, n.y - 10, L.w - L.plotW, 20);
-      tag(ctx, options.formatPrice(n.m.low, L.prices.decimals), L.plotW + 3, n.y, n.m.color, C.onFill, L.w - L.plotW - 4);
+      tag(ctx, options.formatPrice(n.m.tagPrice ?? n.m.low, L.prices.decimals), L.plotW + 3, n.y, n.m.color, C.onFill, L.w - L.plotW - 4);
     }
   }
 
@@ -10070,49 +10057,64 @@ const chartPrice = (v, decimals = 2) => num(v, decimals);
 
 // What the chart marks. low === high is a line, otherwise a band. Prices in rupees.
 const blockText = (z, side) => "Major " + side + " Zone (" + (z.basis === "block" ? "order block, estimated" : "price turned here " + z.touches + "x, estimated") + ")";
-const DAILY_MARKS = ["demand", "supply", "entry", "stop", "target"];
+// Clean chart (31 Dec 2026, owner approved): no words inside the chart, one timeframe's plan at a time,
+// only a blue entry line and a red stop line with their two price tags. Target, support and the rest stand
+// in the one-line answer above the chart and in the plan card, not on the candles.
 function chartMarks(A) {
-  const { demand, supply } = A.zones, p = cardsOff ? null : A.plan, out = [], buy = A.zone === "buy", old = isOld(stock), quote = quoteOf(stock.symbol);
-  const line = (name, v, text, short, color, dash) => out.push({ name, low: v, high: v, text, short, color, dash });
-  // An order block starts at its own candle; an area of many turns has no single start.
-  const start = z => frame === "daily" && z.basis === "block" ? { start: z.i } : {};
-  if (look.zones) {
-    if (demand) out.push({ name: "demand", low: demand.low, high: demand.high, text: blockText(demand, "Buying"), short: "Buying zone (est.)", color: COLORS.buy, fill: COLORS.chart.demand, ...start(demand) });
-    if (supply) out.push({ name: "supply", low: supply.low, high: supply.high, text: blockText(supply, "Selling"), short: "Selling zone (est.)", color: COLORS.avoid, fill: COLORS.chart.supply, ...start(supply) });
+  const out = [], quote = quoteOf(stock.symbol);
+  if (frame === "daily" && look.zones) { // zones have their own eye, apart from the plan
+    const { demand, supply } = A.zones;
+    if (demand) out.push({ name: "demand", low: demand.low, high: demand.high, color: COLORS.buy, fill: COLORS.chart.demand, text: blockText(demand, "Buying") });
+    if (supply) out.push({ name: "supply", low: supply.low, high: supply.high, color: COLORS.avoid, fill: COLORS.chart.supply, text: blockText(supply, "Selling") });
   }
-  if (look.plan) {
-    if (p) {
-      out.push({ name: "entry", low: p.low, high: p.high, edge: true, text: buy ? "PAPER BUY ZONE" : old ? "Old entry area, practice only" : "Entry area — wait for it", short: buy ? "PAPER BUY ZONE" : old ? "Old entry area" : "Entry area",
-        color: buy ? COLORS.buy : COLORS.wait, fill: buy ? COLORS.chart.buy : COLORS.chart.wait });
-      line("stop", p.stop, "Stop loss: exit when touched", "Stop loss", COLORS.avoid);
-      line("target", p.target, "First target area (" + Logic.targetNote(p.measured) + ")", p.measured ? "Reference only (2x risk)" : "First target (reference)", COLORS.buy, [7, 5]);
-    }
+  if (look.plan && !cardsOff) {
+    if (frame === "daily") {
+      const p = A.plan;
+      if (p) {
+        out.push({ name: "entry", low: p.low, high: p.high, color: COLORS.accent, fill: COLORS.chart.buy, text: "Entry area " + num(p.low) + " to " + num(p.high) });
+        out.push({ name: "entry-line", low: p.high, high: p.high, color: COLORS.accent, width: 1.6, tag: true, text: "Entry " + num(p.high) });
+        out.push({ name: "stop", low: p.stop, high: p.stop, color: COLORS.avoid, width: 1.6, tag: true, text: "Stop loss " + num(p.stop) });
+      }
+    } else if (isInside()) out.push(...intradayMarks());
+    // Weekly/monthly: no plan lines here; the daily plan stands on the 1D chart.
   }
-  if (look.plan && isInside()) out.push(...intradayMarks());
   if (look.advanced) out.push(...advancedMarks(A));
-  out.push({ name: "price", low: quote ? quote.price : stock.facts.close, high: quote ? quote.price : stock.facts.close, color: quote ? COLORS.accent : COLORS.ink, dash: [3, 3] });
-  // On every other timeframe the zones and the plan are still the daily ones, and say so. Inside a day they do not stretch the
-  // scale: a stop 5% away would press the candles flat.
-  if (frame !== "daily") for (const m of out) if (DAILY_MARKS.includes(m.name)) Object.assign(m, { text: "Daily plan: " + m.text, short: "Daily: " + m.short, ...(isInside() ? { loose: true } : {}) });
+  out.push({ name: "price", low: quote ? quote.price : stock.facts.close, high: quote ? quote.price : stock.facts.close, color: quote ? COLORS.accent : COLORS.ink, dash: [3, 3], tag: true });
   const near = priceOf(stock);
   for (const m of out) m.outside = !m.loose && Math.abs((m.low > near ? m.low : m.high < near ? m.high : near) / near - 1) > FAR;
   return out;
 }
-// Intraday entry/stop/target from the candles on screen (1m/3m/5m...): last 30 completed candles, swing support/resistance
-// and ATR. Untested, paper only, no guarantee; the daily swing plan above stays the main plan.
-function intradayMarks() {
+// Intraday entry/stop from the candles on screen (1m/3m/5m...): last 30 completed candles, swing high/low
+// and ATR. Untested, paper only, no guarantee. Target reference stands in the answer line, not on the chart.
+function intradayPlan() {
   const c = colsNow(), n = c.c.length, end = n - (chartNow().forming ? 1 : 0), from = Math.max(0, end - 30);
-  if (end - from < 10) return [];
+  if (end - from < 10) return null;
   let hi = -Infinity, lo = Infinity, atr = 0, count = 0;
   for (let i = from; i < end; i++) { hi = Math.max(hi, c.h[i]); lo = Math.min(lo, c.l[i]); if (i > from) { atr += Math.max(c.h[i] - c.l[i], Math.abs(c.h[i] - c.c[i - 1]), Math.abs(c.l[i] - c.c[i - 1])); count++; } }
   atr = count ? atr / count / 100 : 0; hi /= 100; lo /= 100;
-  const last = c.c[end - 1] / 100, entryLo = Math.max(lo, hi - 0.5 * atr), stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
+  const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
+  return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk, support: lo };
+}
+function intradayMarks() {
+  const p = intradayPlan(); if (!p) return [];
   const name = Frames.label(frame);
   return [
-    { name: "intra-entry", low: entryLo, high: hi, edge: true, text: name + " entry area (untested, last 30 candles)", short: name + " entry (untested)", color: COLORS.buy, fill: COLORS.chart.buy },
-    { name: "intra-stop", low: stop, high: stop, text: name + " stop loss (below swing low)", short: name + " stop", color: COLORS.avoid },
-    { name: "intra-target", low: hi + 1.5 * risk, high: hi + 1.5 * risk, text: name + " target reference 1.5x risk (not a promise)", short: name + " target ref", color: COLORS.buy, dash: [7, 5] },
-    { name: "intra-support", low: lo, high: lo, text: name + " support (swing low)", short: name + " support", color: COLORS.accent, dash: [2, 4], loose: true }];
+    { name: "entry", low: p.entryLo, high: p.entry, color: COLORS.accent, fill: COLORS.chart.buy, text: name + " entry area (untested)" },
+    { name: "entry-line", low: p.entry, high: p.entry, color: COLORS.accent, width: 1.6, tag: true, text: name + " entry (untested)" },
+    { name: "stop", low: p.stop, high: p.stop, color: COLORS.avoid, width: 1.6, tag: true, text: name + " stop loss (untested)" }];
+}
+// One line above the chart: the answer and the two levels. Tap opens the full plan below.
+function showChartAnswer(A) {
+  const box = $("chartAnswer"); if (!box) return;
+  const zone = { buy: "PAPER BUY ZONE", wait: "WAIT", avoid: "AVOID / SELL ZONE", nodata: "NO DATA / TOO OLD" }[A.zone] || "WAIT";
+  let text;
+  if (cardsOff || !look.plan) text = zone; // brake or Plan eye off: no levels anywhere
+  else if (frame === "daily" && A.plan) text = zone + " · Entry " + num(A.plan.high) + " · Stop " + num(A.plan.stop) + " · Target " + num(A.plan.target);
+  else if (isInside()) { const p = intradayPlan(); text = p ? "Daily " + zone + " · " + Frames.label(frame) + " entry " + num(p.entry) + " · Stop " + num(p.stop) + " · Target " + num(p.target) + " (untested)" : zone; }
+  else text = zone + " · Plan levels are on the 1D chart";
+  box.textContent = text + "  ›";
+  box.hidden = false;
+  box.onclick = () => $("answer").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 let spikeCache = {};
 function spikes() { // daily candles with 2x or more normal volume
@@ -10182,7 +10184,7 @@ function showGap(gap) {
   if (!gap) return $("frameEmpty").replaceChildren();
   $("frameEmpty").replaceChildren(el("div", { className: "empty" }, icon(gap.state === "loading" ? "reset" : "warn"), el("p", {}, el("strong", {}, gap.title)), el("p", { className: "small" }, gap.text),
     el("div", { className: "chips", style: "justify-content:center" }, ...(gap.action ? [button(gap.action[0], gap.action[1], "btn primary")] : []), button("Show 1D candles", () => chooseFrame("daily")))));
-  for (const id of ["simpleRead", "readout", "chartNote"]) $(id).replaceChildren();
+  for (const id of ["simpleRead", "readout", "chartNote"]) $(id).replaceChildren(); $("chartAnswer").hidden = true;
   readoutFor = "";
   showLegendValues(null);
   showFrameNote();
@@ -10191,7 +10193,7 @@ function showGap(gap) {
 let noteFor = null;
 function showFrameNote() {
   const h = barsNow(), e = barsOf(frame), { minutes, unit, n } = Frames.spec(frame), name = Frames.label(frame), said = [], wrong = [];
-  $("frameKey").textContent = name + " candles. " + (frame === "daily" ? "Zones are estimated from daily candles." : "Zones, entry, stop and target are the daily swing plan. They are not signals for this timeframe.");
+  $("frameKey").textContent = name + " candles."; // clean chart: the long explanation stands in "More about this chart"
   showSource();
   if (h && frame !== "daily") {
     const first = dates()[0] || (h.now && h.now.time);
@@ -10208,7 +10210,6 @@ function showFrameNote() {
     if (away) said.push(counted(away, "drawing") + (away === 1 ? " starts" : " start") + " before these candles and " + (away === 1 ? "is" : "are") + " not shown here.");
   }
   const text = said.join(" ");
-  $("planNote").hidden = !text;
   $("frameWarn").textContent = wrong.join(" ");
   $("frameWarn").hidden = !wrong.length;
   if (text === noteFor) return;
@@ -10226,7 +10227,7 @@ function drawChart() {
     return;
   }
   showFrameNote();
-  const A = answerOf(stock), marks = chartMarks(A), now = chartNow();
+  const A = answerOf(stock), marks = chartMarks(A), now = chartNow(); showChartAnswer(A);
   priceChart.set({ id: [mode, stock.symbol, frame].join("|"), dates: now.dates, series: now.series, type: chartType(), forming: now.forming, volume: look.volume, marks,
     close: priceOf(stock), spikes: frame === "daily" ? spikes() : null, breakout: look.zones && frame === "daily" ? A.breakout : null, trades: testMarks(),
     averages: averagesHere(), patterns: look.patterns && typeof Patterns !== "undefined" ? Patterns.detect(now.series, frame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [], ...(look.advanced ? chartStudies(A) : {}) });
@@ -10251,7 +10252,7 @@ function showReadout(cursor) {
   const candle = el("div", {}, el("span", {}, candleDate(i)), pair("O", num(s.o[i] / 100)), pair("H", num(s.h[i] / 100)), pair("L", num(s.l[i] / 100)),
     pair("C", num(s.c[i] / 100)), el("strong", { className: change ? tone(change.by) : "" }, changeText(change)));
   if (s.v[i]) candle.append(pair("Vol", compact(s.v[i])));
-  candle.append(pair(frame === "daily" ? "RSI (latest)" : "RSI (daily, latest)", num(stock.facts.rsi14, 0)));
+  candle.append(pair("RSI", num(stock.facts.rsi14, 0)));
   if (chartType() === "ha") candle.append(el("span", { id: "haRead" }, "HA (averaged) ", ...haValues(i).flatMap(([name, v]) => [name[0].toUpperCase() + " ", el("strong", {}, v), " "])));
   $("readout").replaceChildren(candle); // the indicators and their values are in the legend below it
 }
@@ -11571,7 +11572,7 @@ function advancedMarks(A) { // lines with a price tag, joined to chartMarks()
     line("poc", A.profile.poc, "Most traded price, POC (est.)", "POC est.", COLORS.chart.poc, [2, 2]);
     line("val", A.profile.low, "Value area low (est.)", "VAL est.", COLORS.chart.value, [2, 4]);
   }
-  for (const d of shownDrawings()) if (d.type === "level") { line("level", d.a.price, "Your level", "Yours", COLORS.accent); out[out.length - 1].id = d.id; }
+  for (const d of shownDrawings()) if (d.type === "level") { line("level", d.a.price, "Your level", "Yours", COLORS.accent); out[out.length - 1].id = d.id; out[out.length - 1].tag = true; }
   return out;
 }
 function advancedTip(i) {
@@ -14753,19 +14754,32 @@ const COIN_LINES = { sma20: c => Calc.sma(c.c, 20), sma50: c => Calc.sma(c.c, 50
 const coinBands = () => coinStudy("bb", c => Study.bollinger(c.c)), coinRsi = () => coinStudy("rsi", c => Study.rsi(c.c)), coinMacd = () => coinStudy("macd", c => Study.macd(c.c));
 const coinValue = v => missing(v) ? "no value" : coinNum(v / 100);
 let coinLeftEnd = { id: "", t: 0 };
-function coinPlanMarks(s) { // entry/stop/target on every timeframe from last 30 completed candles, untested
+function coinPlan(s) { // entry/stop/target from last 30 completed candles, untested
   const c = s.cols, end = s.done, from = Math.max(0, end - 30);
-  if (end - from < 10) return [];
+  if (end - from < 10) return null;
   let hi = -Infinity, lo = Infinity, atr = 0, n = 0;
   for (let i = from; i < end; i++) { hi = Math.max(hi, c.h[i]); lo = Math.min(lo, c.l[i]); if (i > from) { atr += Math.max(c.h[i] - c.l[i], Math.abs(c.h[i] - c.c[i - 1]), Math.abs(c.l[i] - c.c[i - 1])); n++; } }
   atr = n ? atr / n / 100 : 0; hi /= 100; lo /= 100;
-  const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr), f = coinLook.frame;
-  return [{ name: "entry", low: Math.max(lo, hi - 0.5 * atr), high: hi, edge: true, text: f + " entry area (untested)", short: f + " entry", color: COIN_COLORS.buy, fill: COIN_COLORS.chart.buy },
-    { name: "stop", low: stop, high: stop, text: f + " stop loss", short: f + " stop", color: COIN_COLORS.avoid },
-    { name: "target", low: hi + 1.5 * risk, high: hi + 1.5 * risk, text: f + " target reference (not a promise)", short: f + " target ref", color: COIN_COLORS.buy, dash: [7, 5] }];
+  const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
+  return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk };
+}
+function coinPlanMarks(s) { // clean chart: blue entry line + red stop line, two tags, no words inside
+  const p = coinPlan(s); if (!p) return [];
+  const f = coinLook.frame;
+  return [{ name: "entry", low: p.entryLo, high: p.entry, color: COIN_COLORS.sma20, fill: COIN_COLORS.chart.buy, text: f + " entry area (untested)" },
+    { name: "entry-line", low: p.entry, high: p.entry, color: COIN_COLORS.sma20, width: 1.6, tag: true, text: f + " entry (untested)" },
+    { name: "stop", low: p.stop, high: p.stop, color: COIN_COLORS.avoid, width: 1.6, tag: true, text: f + " stop loss (untested)" }];
+}
+function showCoinAnswer(s) {
+  const box = $("coinAnswer"); if (!box) return;
+  const p = coinPlan(s);
+  box.hidden = !p;
+  if (!p) return;
+  box.textContent = "WAIT · " + coinLook.frame + " entry " + coinNum(p.entry, 0) + " · Stop " + coinNum(p.stop, 0) + " · Target " + coinNum(p.target, 0) + " (untested)  ›";
+  box.onclick = () => $("coinPanel").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 function drawCoin() {
-  if (view !== "crypto" || !COIN || !COIN.candles.length || !coinYes) return;
+  if (view !== "crypto" || !COIN || !COIN.candles.length || !coinYes) { const b = $("coinAnswer"); if (b) b.hidden = true; return; }
   const s = coinSeries(), pad = a => s.forming ? [...a, null] : a, at = i => Math.min(i, s.done - 1), dash = { ema9: [6, 3], vwap: [2, 3] }, close = coinLast();
   const averages = Object.keys(COIN_LINES).filter(coinHas).map(k => ({ values: pad(coinStudy(k, COIN_LINES[k])), color: COIN_COLORS[k], width: k === "vwap" ? 2 : k.startsWith("ema") ? 1.5 : 1.75, dash: dash[k] || [] }));
   const bands = coinHas("bb") ? [{ upper: pad(coinBands().upper), lower: pad(coinBands().lower), color: COIN_COLORS.chart.band, fill: COIN_COLORS.chart.bb }] : [], panes = [];
@@ -14786,10 +14800,10 @@ function drawCoin() {
   coinLeftEnd = { id: COIN.id, t: s.times[0] };
   const drawn = coinHas("drawn") ? placedCoinDrawings() : [], line = coinStopLine(), live = coinStateNow() === "LIVE";
   coinChart.set({ id: COIN.id, before, dates: s.dates, series: s.cols, type: coinLook.type, forming: s.forming, volume: coinLook.studies.volume, close, averages, bands, panes, heat: coinHas("heat") ? coinHeat : null, events: coinHas("events") ? coinEventMarks(s) : null,
-    marks: [...coinZoneMarks(), ...coinPlanMarks(s), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, code: "Yours", color: d.color, dash: d.dash, width: d.width, loose: true })), { name: "price", low: close, high: close, color: live ? COIN_COLORS.accent : COIN_COLORS.ink, dash: [3, 3] }],
+    marks: [...coinZoneMarks(), ...coinPlanMarks(s), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, color: d.color, dash: d.dash, width: d.width, loose: true, tag: true })), { name: "price", low: close, high: close, color: live ? COIN_COLORS.accent : COIN_COLORS.ink, dash: [3, 3], tag: true }],
     patterns: coinHas("patterns") && typeof Patterns !== "undefined" ? Patterns.detect(s.cols, coinLook.frame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [], drawings: [...drawn.map(d => ({ ...d, tagged: d.type === "level" })), ...line.drawings] });
   if (coinShownFor !== COIN.id) { coinShownFor = COIN.id; coinChart.show(coinCount()); const took = Math.round(performance.now() - coinTiming.asked); if (coinTiming.first === null) coinTiming.first = took; else coinTiming.change = took; }
-  showCoinRead(coinChart.cursor);
+  showCoinAnswer(s); showCoinRead(coinChart.cursor);
 }
 const coinCount = () => window.innerWidth < 600 ? 60 : 150;
 function resetCoin() { coinChart.autoScale(); coinChart.show(coinCount(), true); }
@@ -14806,6 +14820,7 @@ function coinTipContent(i) {
 function showCoinRead(cursor) {
   if (view !== "crypto" || !COIN || !COIN.candles.length || coinChart.id !== COIN.id) return;
   const s = coinSeries(), { cols } = s, n = s.dates.length, i = cursor === null || cursor >= n ? Math.min(n - 1, Math.max(0, Math.ceil(coinChart.range.to) - 1)) : cursor, at = Math.min(i, s.done - 1), change = i ? (cols.c[i] / cols.c[i - 1] - 1) * 100 : null;
+  // Clean chart: one small OHLC line. Taker and indicator values stand in their panes and the checklist.
   $("coinRead").replaceChildren(el("div", {}, el("span", {}, coinCandleName(i)), ...[["O", "o"], ["H", "h"], ["L", "l"], ["C", "c"]].map(([name, k]) => pair(name, coinNum(cols[k][i] / 100))), ...(change === null ? [] : [el("strong", { className: tone(change) }, coinSigned(change))]), pair("Vol", coinNum(cols.v[i]) + " " + coinLook.coin)),
     ...(coinTaker() ? [el("div", { id: "coinTakerRead" }, pair("Taker buy share", coinShare(cols.v[i], cols.b[i])), pair("Taker delta", coinAmount(Coin.takerDelta(cols.v[i], cols.b[i]))), ...(s.forming && i >= s.done ? [el("span", {}, "(still forming)")] : []))] : []),
     el("div", {}, ...COIN_STUDIES.filter(([id]) => COIN_LINES[id] && coinHas(id)).map(([id, name]) => pair(name, coinValue(coinStudy(id, COIN_LINES[id])[at]))),
@@ -14948,16 +14963,20 @@ function fxTip(i) {
     row("Open", c.o.toFixed(3)), row("High", c.h.toFixed(3)), row("Low", c.l.toFixed(3)), row("Close", c.c.toFixed(3)),
     row("Tick count", c.ticks === null ? "not reported" : String(c.ticks))];
 }
-function fxMarks(candles) { // entry/stop/target every timeframe, untested
+function fxPlan(candles) { // entry/stop/target from last 30 completed candles, untested
   const done = candles.filter(c => !c.open), last30 = done.slice(-30);
-  if (last30.length < 10) return [];
+  if (last30.length < 10) return null;
   const hi = Math.max(...last30.map(c => c.h)), lo = Math.min(...last30.map(c => c.l));
   let atr = 0; for (let i = 1; i < last30.length; i++) atr += Math.max(last30[i].h - last30[i].l, Math.abs(last30[i].h - last30[i - 1].c), Math.abs(last30[i].l - last30[i - 1].c));
   atr /= (last30.length - 1);
   const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
-  return [{ name: "entry", low: Math.max(lo, hi - 0.5 * atr), high: hi, edge: true, text: fxFrame + " entry area (untested)", short: fxFrame + " entry", color: COIN_COLORS.buy, fill: COIN_COLORS.chart.buy },
-    { name: "stop", low: stop, high: stop, text: fxFrame + " stop loss", short: fxFrame + " stop", color: COIN_COLORS.avoid },
-    { name: "target", low: hi + 1.5 * risk, high: hi + 1.5 * risk, text: fxFrame + " target reference (not a promise)", short: fxFrame + " target ref", color: COIN_COLORS.buy, dash: [7, 5] }];
+  return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk };
+}
+function fxMarks(candles) { // clean chart: blue entry line + red stop line, two tags, no words inside
+  const p = fxPlan(candles); if (!p) return [];
+  return [{ name: "entry", low: p.entryLo, high: p.entry, color: COIN_COLORS.sma20, fill: COIN_COLORS.chart.buy, text: fxFrame + " entry area (untested)" },
+    { name: "entry-line", low: p.entry, high: p.entry, color: COIN_COLORS.sma20, width: 1.6, tag: true, text: fxFrame + " entry (untested)" },
+    { name: "stop", low: p.stop, high: p.stop, color: COIN_COLORS.avoid, width: 1.6, tag: true, text: fxFrame + " stop loss (untested)" }];
 }
 async function fxLoad() {
   if (view !== "crypto" || document.hidden || !coinYes || location.protocol === "file:") { $("fxState").textContent = "Load prices above first, then Gold/Forex loads here."; return; }
@@ -14969,15 +14988,19 @@ async function fxLoad() {
     const dates = bars.candles.map(c => Forex.keyOf(c.t, fxFrame));
     const last = bars.candles[bars.candles.length - 1];
     fxChart.set({ id: fxSymbol + "|" + fxFrame, dates, series, type: "candles", forming: Boolean(last && last.open), volume: true,
-      marks: [...fxMarks(bars.candles), { name: "price", low: last.c, high: last.c, color: COIN_COLORS.accent, dash: [3, 3] }],
+      marks: [...fxMarks(bars.candles), { name: "price", low: last.c, high: last.c, color: COIN_COLORS.accent, dash: [3, 3], tag: true }],
       close: last.c, averages: [], patterns: fxPatterns && typeof Patterns !== "undefined" ? Patterns.detect(series, fxFrame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [] });
     const info = Forex.INFO[fxSymbol];
     $("fxTitle").textContent = info.name + " — " + info.pair;
     $("fxPrice").textContent = fxTick ? fxTick.price.toLocaleString("en-IN", { maximumFractionDigits: 3 }) + " " + info.quote : last.c.toFixed(3);
     $("fxState").textContent = fxTick ? Forex.words(fxTick, Date.now()) : "Last candle " + Forex.istText(last.t) + " IST";
-    $("fxNote").textContent = Forex.SOURCE.words + " " + Forex.TICK_LABEL + ". Entry, stop and target are untested paper levels from the last 30 candles. For education purpose only.";
+    $("fxNote").textContent = Forex.SOURCE.words + " " + Forex.TICK_LABEL + ". For education purpose only.";
+    const fp = fxPlan(bars.candles), fb = $("fxAnswer");
+    fb.hidden = !fp;
+    if (fp) { fb.textContent = "WAIT · " + fxFrame + " entry " + fp.entry.toFixed(2) + " · Stop " + fp.stop.toFixed(2) + " · Target ref " + fp.target.toFixed(2) + " (untested)  ›"; fb.onclick = () => $("fxNote").scrollIntoView({ block: "center", behavior: "smooth" }); }
     $("fxError").hidden = true; $("fxChartWrap").hidden = false;
   } catch (e) {
+    $("fxAnswer").hidden = true; // never leave the last symbol's levels standing
     $("fxError").hidden = false;
     $("fxError").textContent = "Gold/Forex prices could not be loaded from biquote.io (" + (e.kind || "network") + "). Nothing is made up; try again in a minute.";
   }
@@ -15065,7 +15088,7 @@ function setCoinStop(change) {
 function coinStopLine() {
   const { price } = coinStopNow();
   if (price === null || !coinHas("stop")) return { marks: [], drawings: [] };
-  return { marks: [{ name: "stop", id: COIN_STOP, low: price, high: price, text: "Your stop line " + coinAway(price), short: "Stop " + coinAway(price), color: COIN_COLORS.avoid, loose: true }],
+  return { marks: [{ name: "stop", id: COIN_STOP, low: price, high: price, text: "Your stop line " + coinAway(price), short: "Stop " + coinAway(price), color: COIN_COLORS.avoid, loose: true, tag: true }],
     drawings: [{ id: COIN_STOP, type: "level", a: { i: 0, price }, tagged: true, color: COIN_COLORS.avoid, moveText: p => coinAway(p) + " from the last price" }] };
 }
 function showCoinStop(fill = false) {
