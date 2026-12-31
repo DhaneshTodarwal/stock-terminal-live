@@ -6604,12 +6604,18 @@ function ChartView(options) {
   }
   const tagY = (m, y) => M.clamp(y((m.low + m.high) * 50), L.top + 9, L.priceBottom - 9);
   function drawLabels(marks, y, x) {
-    // Clean chart by default: no words inside. Zone labels toggle ON: buy/sell zone, entry, stop, target named on the chart.
+    // Clean chart by default: no words inside. Zone labels toggle ON: one short pill (Entry/SL/Target/Buy/Sell)
+    // at the right end of its own line, touching the price axis, so the candles keep the whole chart.
     if (data.labels) {
-      ctx.font = "600 11px" + FONT;
-      const named = marks.filter(m => m.text).map(m => ({ m, y: M.clamp(y((m.low + m.high) * 50), L.top + 10, L.priceBottom - 10) })).sort((a, b) => a.y - b.y);
+      ctx.font = "700 9px" + FONT;
+      const named = marks.filter(m => m.short).map(m => ({ m, y: M.clamp(y((m.low + m.high) * 50), L.top + 8, L.priceBottom - 8) })).sort((a, b) => a.y - b.y);
       let lastY = -Infinity;
-      for (const n of named) { n.y = Math.max(n.y, lastY + 20); if (n.y > L.priceBottom - 10) continue; lastY = n.y; tag(ctx, n.m.short || n.m.text, 6, n.y, n.m.color, C.onFill); }
+      for (const n of named) {
+        n.y = Math.max(n.y, lastY + 16); if (n.y > L.priceBottom - 8) continue; lastY = n.y;
+        const w = ctx.measureText(n.m.short).width + 10, left = L.plotW - w - 2;
+        ctx.fillStyle = n.m.color; ctx.beginPath(); ctx.roundRect(left, n.y - 7, w, 14, 7); ctx.fill();
+        ctx.fillStyle = C.onFill; ctx.textAlign = "center"; ctx.fillText(n.m.short, left + w / 2, n.y + 0.5);
+      }
     }
     ctx.font = "600 12px" + FONT;
     for (const n of L.prices.tags) {
@@ -10144,17 +10150,17 @@ function chartMarks(A) {
   const out = [], quote = quoteOf(stock.symbol);
   if (frame === "daily" && look.zones) { // zones have their own eye, apart from the plan
     const { demand, supply } = A.zones;
-    if (demand) out.push({ name: "demand", low: demand.low, high: demand.high, color: COLORS.buy, fill: COLORS.chart.demand, text: "Strong Buy Zone (est.)" });
-    if (supply) out.push({ name: "supply", low: supply.low, high: supply.high, color: COLORS.avoid, fill: COLORS.chart.supply, text: "Strong Sell Zone (est.)" });
+    if (demand) out.push({ name: "demand", low: demand.low, high: demand.high, color: COLORS.buy, fill: COLORS.chart.demand, text: "Strong Buy Zone (est.)", short: "S.Buy" });
+    if (supply) out.push({ name: "supply", low: supply.low, high: supply.high, color: COLORS.avoid, fill: COLORS.chart.supply, text: "Strong Sell Zone (est.)", short: "S.Sell" });
   }
   if (look.plan && !cardsOff) {
     if (frame === "daily") {
       const p = A.plan;
       if (p) {
-        out.push({ name: "entry", low: p.low, high: p.high, color: COLORS.accent, fill: COLORS.chart.buy, text: "Buy Zone · Entry area " + num(p.low) + " to " + num(p.high) });
-        out.push({ name: "entry-line", low: p.high, high: p.high, color: COLORS.accent, width: 1.6, tag: true, text: "Entry " + num(p.high) });
-        out.push({ name: "stop", low: p.stop, high: p.stop, color: COLORS.avoid, width: 1.6, tag: true, text: "Stop loss " + num(p.stop) });
-        if (look.labels && p.target) out.push({ name: "target", low: p.target, high: p.target, color: COLORS.buy, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + num(p.target) });
+        out.push({ name: "entry", low: p.low, high: p.high, color: COLORS.accent, fill: COLORS.chart.buy, text: "Buy Zone · Entry area " + num(p.low) + " to " + num(p.high), short: "Buy" });
+        out.push({ name: "entry-line", low: p.high, high: p.high, color: COLORS.accent, width: 1.6, tag: true, text: "Entry " + num(p.high), short: "Entry" });
+        out.push({ name: "stop", low: p.stop, high: p.stop, color: COLORS.avoid, width: 1.6, tag: true, text: "Stop loss " + num(p.stop), short: "SL" });
+        if (look.labels && p.target) out.push({ name: "target", low: p.target, high: p.target, color: COLORS.buy, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + num(p.target), short: "Target" });
       }
     } else if (isInside()) out.push(...intradayMarks());
     // Weekly/monthly: no plan lines here; the daily plan stands on the 1D chart.
@@ -10175,10 +10181,10 @@ function intradayMarks() {
   const p = intradayPlan(); if (!p) return [];
   const name = Frames.label(frame);
   return [
-    { name: "entry", low: p.entryLo, high: p.entry, color: COLORS.accent, fill: COLORS.chart.buy, text: "Buy Zone · " + name + " entry area (untested)" },
-    { name: "entry-line", low: p.entry, high: p.entry, color: COLORS.accent, width: 1.6, tag: true, text: name + " entry (untested)" },
-    { name: "stop", low: p.stop, high: p.stop, color: COLORS.avoid, width: 1.6, tag: true, text: name + " stop loss (untested)" },
-    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COLORS.buy, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + num(p.target) + " (untested)" }] : [])];
+    { name: "entry", low: p.entryLo, high: p.entry, color: COLORS.accent, fill: COLORS.chart.buy, text: "Buy Zone · " + name + " entry area (untested)", short: "Buy" },
+    { name: "entry-line", low: p.entry, high: p.entry, color: COLORS.accent, width: 1.6, tag: true, text: name + " entry (untested)", short: "Entry" },
+    { name: "stop", low: p.stop, high: p.stop, color: COLORS.avoid, width: 1.6, tag: true, text: name + " stop loss (untested)", short: "SL" },
+    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COLORS.buy, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + num(p.target) + " (untested)", short: "Target" }] : [])];
 }
 // One line above the chart: the answer and the two levels. Tap opens the full plan below.
 function showChartAnswer(A) {
@@ -14958,10 +14964,10 @@ function coinPlan(s) { // entry/stop/target from last 30 completed candles, unte
 function coinPlanMarks(s) { // clean chart: blue entry line + red stop line, two tags, no words inside
   const p = coinPlan(s); if (!p) return [];
   const f = coinLook.frame;
-  return [{ name: "entry", low: p.entryLo, high: p.entry, color: COIN_COLORS.sma20, fill: COIN_COLORS.chart.buy, text: "Buy Zone · " + f + " entry area (untested)" },
-    { name: "entry-line", low: p.entry, high: p.entry, color: COIN_COLORS.sma20, width: 1.6, tag: true, text: f + " entry (untested)" },
-    { name: "stop", low: p.stop, high: p.stop, color: COIN_COLORS.avoid, width: 1.6, tag: true, text: f + " stop loss (untested)" },
-    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COIN_COLORS.buy || COIN_COLORS.sma20, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + coinNum(p.target, 0) + " (untested)" }] : [])];
+  return [{ name: "entry", low: p.entryLo, high: p.entry, color: COIN_COLORS.sma20, fill: COIN_COLORS.chart.buy, text: "Buy Zone · " + f + " entry area (untested)", short: "Buy" },
+    { name: "entry-line", low: p.entry, high: p.entry, color: COIN_COLORS.sma20, width: 1.6, tag: true, text: f + " entry (untested)", short: "Entry" },
+    { name: "stop", low: p.stop, high: p.stop, color: COIN_COLORS.avoid, width: 1.6, tag: true, text: f + " stop loss (untested)", short: "SL" },
+    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COIN_COLORS.buy || COIN_COLORS.sma20, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + coinNum(p.target, 0) + " (untested)", short: "Target" }] : [])];
 }
 $("coinLabelsBtn").addEventListener("click", () => { look.labels = !look.labels; saveLook(); showCoin(); });
 function showCoinAnswer(s) {
@@ -15164,10 +15170,10 @@ function fxPlan(candles) { // entry/stop/target from last 30 completed candles, 
 }
 function fxMarks(candles) { // clean chart: blue entry line + red stop line, two tags, no words inside
   const p = fxPlan(candles); if (!p) return [];
-  return [{ name: "entry", low: p.entryLo, high: p.entry, color: COIN_COLORS.sma20, fill: COIN_COLORS.chart.buy, text: "Buy Zone · " + fxFrame + " entry area (untested)" },
-    { name: "entry-line", low: p.entry, high: p.entry, color: COIN_COLORS.sma20, width: 1.6, tag: true, text: fxFrame + " entry (untested)" },
-    { name: "stop", low: p.stop, high: p.stop, color: COIN_COLORS.avoid, width: 1.6, tag: true, text: fxFrame + " stop loss (untested)" },
-    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COIN_COLORS.buy || COIN_COLORS.sma20, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + p.target.toFixed(2) + " (untested)" }] : [])];
+  return [{ name: "entry", low: p.entryLo, high: p.entry, color: COIN_COLORS.sma20, fill: COIN_COLORS.chart.buy, text: "Buy Zone · " + fxFrame + " entry area (untested)", short: "Buy" },
+    { name: "entry-line", low: p.entry, high: p.entry, color: COIN_COLORS.sma20, width: 1.6, tag: true, text: fxFrame + " entry (untested)", short: "Entry" },
+    { name: "stop", low: p.stop, high: p.stop, color: COIN_COLORS.avoid, width: 1.6, tag: true, text: fxFrame + " stop loss (untested)", short: "SL" },
+    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COIN_COLORS.buy || COIN_COLORS.sma20, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + p.target.toFixed(2) + " (untested)", short: "Target" }] : [])];
 }
 async function fxLoad() {
   if (view !== "crypto" || document.hidden || !coinYes || location.protocol === "file:") { $("fxState").textContent = "Load prices above first, then Gold/Forex loads here."; return; }
