@@ -30,7 +30,7 @@ const themeOf = saved => saved === "light" || saved === "dark" ? saved : window.
 const SKY_ENABLED = true;       // false: no switch, everyone gets Old. Saved choices are kept
 const DEFAULT_UI = "classic";   // for everyone who has not chosen
 const uiOf = saved => !SKY_ENABLED ? "classic" : saved === "sky" || saved === "classic" ? saved : DEFAULT_UI; // stored text is untrusted
-const BAR_COLOURS = { classic: { light: "#ffffff", dark: "#151c28" }, sky: { light: "#9bd6ff", dark: "#0d3a6e" } }; // of the browser's own bar
+const BAR_COLOURS = { classic: { light: "#ffffff", dark: "#18191c" }, sky: { light: "#9bd6ff", dark: "#24282e" } }; // of the browser's own bar
 const showUi = name => { document.documentElement.dataset.ui = name; };
 const showTheme = name => { document.documentElement.dataset.theme = name; document.querySelector("meta[name=theme-color]").content = BAR_COLOURS[document.documentElement.dataset.ui][name]; };
 const OWN_KEYS = (() => { // where the active profile keeps its settings
@@ -62,14 +62,14 @@ showTheme(themeOf(savedHere("theme")));
   --wait: #8a5a00; --wait-wash: #fdf5e2; --wait-line: #ecd59b;
   --avoid: #c0322f; --avoid-wash: #fcedec; --avoid-line: #efc0be;
   --none: #59616c; --none-wash: #eff1f4; --none-line: #d3d7de;
-  --up: #16825a; --down: #d1433f; --sma20: #257de0; --sma50: #b07d00; --sma200: #b0307a;
-  --rise: #1f9d63; --fall: #98201f; /* candles: at least 3 to 1 on white, and far apart in lightness */
+  --up: #0b7a6e; --down: #c4392f; --sma20: #257de0; --sma50: #b07d00; --sma200: #b0307a;
+  --rise: #1ba193; --fall: #ad2d27; /* candles: at least 3 to 1 on white, and far apart in lightness */
   --ema9: #0b9a6d; --ema21: #6a3fc4; --vwap: #d2601a;
   /* states and small parts; every colour of the page and the chart is named here and again for the dark theme below */
   --on-fill: #ffffff; --accent-press: #123680; --accent-line: #a9c0ee; --tag-line: #bccdf0; --pick: #dfe7f8; --pill: #dde7fb;
   --press: #e3e6eb; --line-hover: #aab1bd; --field-hover: #9aa2af; --wait-ink: #5d3f04; --dim: #6b7587; --empty: #6e6e6e; --bone: #e6e9ee;
   --toast: #171b24; --toast-ink: #ffffff; --tip: rgba(255,255,255,.97); --hint: rgba(255,255,255,.95); --flash-up: #bfe6d1; --flash-down: #f6cbc9;
-  --ch-line: #3b4656; --ch-area: rgba(59,70,86,.12); --ch-grid: #eef0f3; --ch-axis: #d5d9e0; --ch-volume: #cfd5de; --ch-spike: #e8590c; --ch-cross: #8a93a1;
+  --ch-line: #3b4656; --ch-area: rgba(59,70,86,.12); --ch-grid: #eef0f3; --ch-axis: #d5d9e0; --ch-spike: #e8590c; --ch-cross: #8a93a1;
   --ch-label: rgba(255,255,255,.9); --ch-forming: rgba(31,85,196,.09); --ch-demand: rgba(15,122,77,.13); --ch-supply: rgba(192,50,47,.11); --ch-buy: rgba(15,122,77,.16); --ch-wait: rgba(214,158,20,.16);
   --ch-gain: rgba(15,122,77,.13); --ch-risk: rgba(192,50,47,.12); --ch-shape: rgba(31,85,196,.09); --ch-band: #7b8494; --ch-bb: rgba(90,99,114,.07); --ch-atr: rgba(31,85,196,.05);
   --ch-value: #6b7587; --ch-poc: #3f4959; --ch-most: rgba(70,80,98,.42); --ch-inside: rgba(90,99,114,.24); --ch-outside: rgba(90,99,114,.12); --ch-heat: #c2571a;
@@ -82,40 +82,40 @@ showTheme(themeOf(savedHere("theme")));
   --bar: 84px;
 }
 :root[data-theme=dark] {
-  color-scheme: dark; --ledger: #0f141c;
-  --page: #0b0f16; --surface: #151c28; --sunken: #101623; --line: #2e343e; --line-strong: #4a5260;
-  --ink: #e6e9ef; --muted: #a5aebc;
-  --accent: #86adff; --accent-dark: #a9c5ff; --accent-wash: #222e47;
-  --buy: #4fc78e; --buy-wash: #18302a; --buy-line: #2f5f4b;
+  color-scheme: dark; --ledger: #101113;
+  --page: #101113; --surface: #18191c; --sunken: #141518; --line: #2a2c30; --line-strong: #4b4e55;
+  --ink: #dfe1e5; --muted: #a3a7ae;
+  --accent: #86adff; --accent-dark: #a9c5ff; --accent-wash: #252b37;
+  --buy: #4fc78e; --buy-wash: #1a2e27; --buy-line: #2f5f4b;
   --wait: #e3b04f; --wait-wash: #332b1a; --wait-line: #665327;
-  --avoid: #f58b87; --avoid-wash: #3b2325; --avoid-line: #74403f;
-  --none: #a9b1be; --none-wash: #2a2f39; --none-line: #434b58;
-  --up: #45bd86; --down: #f07b76; --sma20: #5aa9ff; --sma50: #dba72a; --sma200: #ec79b6;
-  --rise: #2ee6a8; --fall: #e5484d; /* the same rule as in light: 3 to 1 on the chart, and far apart in lightness */
+  --avoid: #f58b87; --avoid-wash: #382325; --avoid-line: #74403f;
+  --none: #b0b4bb; --none-wash: #25272b; --none-line: #40434a;
+  --up: #43c9b5; --down: #f5837a; --sma20: #5aa9ff; --sma50: #dba72a; --sma200: #ec79b6;
+  --rise: #45d8c5; --fall: #e4574d; /* the same rule as in light: 3 to 1 on the chart, and far apart in lightness */
   --ema9: #3fd0a0; --ema21: #b49bff; --vwap: #ff9d5c;
   --shadow: 0 1px 2px rgba(0,0,0,.25), 0 1px 6px rgba(0,0,0,.15); --shadow-up: 0 2px 4px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3); --shadow-pop: 0 8px 28px rgba(0,0,0,.55);
-  --on-fill: #12151a; --accent-press: #c3d6ff; --accent-line: #48639c; --tag-line: #3d5281; --pick: #2c3b5b; --pill: #2a3858;
-  --press: #353b47; --line-hover: #657084; --field-hover: #707b8f; --wait-ink: #f0d08c; --dim: #949eae; --empty: #949eae; --bone: #2b313b;
-  --toast: #333a47; --toast-ink: #f1f3f7; --tip: rgba(36,41,50,.97); --hint: rgba(36,41,50,.95); --flash-up: #23664a; --flash-down: #7a3735;
-  --ch-line: #c3cbd8; --ch-area: rgba(195,203,216,.12); --ch-grid: #1e2a3d; --ch-axis: #414956; --ch-volume: #4a5363; --ch-spike: #ffb020; --ch-cross: #8b95a5;
-  --ch-label: rgba(28,32,39,.88); --ch-forming: rgba(134,173,255,.13); --ch-demand: rgba(79,199,142,.16); --ch-supply: rgba(245,139,135,.15); --ch-buy: rgba(79,199,142,.2); --ch-wait: rgba(227,176,79,.18);
-  --ch-gain: rgba(79,199,142,.17); --ch-risk: rgba(245,139,135,.16); --ch-shape: rgba(134,173,255,.14); --ch-band: #8f99a9; --ch-bb: rgba(165,174,188,.09); --ch-atr: rgba(134,173,255,.08);
-  --ch-value: #949eae; --ch-poc: #cdd4df; --ch-most: rgba(165,174,188,.46); --ch-inside: rgba(165,174,188,.27); --ch-outside: rgba(165,174,188,.14); --ch-heat: #ff9d5c;
+  --on-fill: #121315; --accent-press: #c3d6ff; --accent-line: #4a5f8c; --tag-line: #3f4d6c; --pick: #2e3647; --pill: #2b3241;
+  --press: #34363b; --line-hover: #686c74; --field-hover: #757a83; --wait-ink: #f0d08c; --dim: #989ca4; --empty: #989ca4; --bone: #2a2c30;
+  --toast: #35373c; --toast-ink: #f1f2f4; --tip: rgba(36,38,42,.97); --hint: rgba(36,38,42,.95); --flash-up: #23664a; --flash-down: #7a3735;
+  --ch-line: #c8cbd1; --ch-area: rgba(200,203,209,.1); --ch-grid: #202225; --ch-axis: #36383d; --ch-spike: #ffb020; --ch-cross: #8b8f97;
+  --ch-label: rgba(24,25,28,.88); --ch-forming: rgba(134,173,255,.13); --ch-demand: rgba(79,199,142,.16); --ch-supply: rgba(245,139,135,.15); --ch-buy: rgba(79,199,142,.2); --ch-wait: rgba(227,176,79,.18);
+  --ch-gain: rgba(79,199,142,.17); --ch-risk: rgba(245,139,135,.16); --ch-shape: rgba(134,173,255,.14); --ch-band: #8e929a; --ch-bb: rgba(165,168,175,.08); --ch-atr: rgba(134,173,255,.08);
+  --ch-value: #989ca4; --ch-poc: #cfd1d6; --ch-most: rgba(165,168,175,.44); --ch-inside: rgba(165,168,175,.25); --ch-outside: rgba(165,168,175,.13); --ch-heat: #ff9d5c;
 }
 /* The Crypto page: a ledger. Warm paper and ink in light, ink-blue and lamp light in dark, one copper accent, so it is never taken for the stock pages. */
 #cryptoPage {
   --page: #f6f3ec; --surface: #fffdf8; --sunken: #faf6ed; --line: #e3dccd; --line-strong: #c9bfa9; --ink: #1d1a16; --muted: #625b50;
   --accent: #9a4a12; --accent-dark: #7d3a0c; --accent-wash: #fbeee0; --accent-press: #652d07; --accent-line: #e0b48f; --tag-line: #ecd2ba; --pick: #f6dfc8; --pill: #f8e4d0;
   --none-wash: #f3eee2; --none-line: #ddd4c1; --press: #ebe4d4; --line-hover: #b3a78e; --field-hover: #94896f; --dim: #6f6759; --empty: #706858; --sma50: #1d7484;
-  --tip: rgba(255,253,248,.97); --hint: rgba(255,253,248,.95); --ch-label: rgba(255,253,248,.92); --ch-grid: #f0ebdf; --ch-axis: #d9d0bd; --ch-volume: #d8cfbd; --ch-cross: #978c78; --ch-line: #4a4136; --ch-area: rgba(74,65,54,.1);
+  --tip: rgba(255,253,248,.97); --hint: rgba(255,253,248,.95); --ch-label: rgba(255,253,248,.92); --ch-grid: #f0ebdf; --ch-axis: #d9d0bd; --ch-cross: #978c78; --ch-line: #4a4136; --ch-area: rgba(74,65,54,.1);
   --ch-forming: rgba(154,74,18,.08); --ch-shape: rgba(154,74,18,.09); --ch-most: rgba(154,74,18,.2); --ch-outside: rgba(98,91,80,.13); --ch-heat: #3f6791;
 }
 :root[data-theme=dark] #cryptoPage {
-  --page: #0f141c; --surface: #161d28; --sunken: #121822; --line: #28323f; --line-strong: #46536a; --ink: #ece7dc; --muted: #a7afbb;
-  --accent: #f0a35e; --accent-dark: #f6b981; --accent-wash: #33271c; --accent-press: #ffd0a3; --accent-line: #7d5632; --tag-line: #5f452d; --pick: #45331f; --pill: #3f2f1e;
-  --none-wash: #232c39; --none-line: #3b4757; --press: #303b4b; --line-hover: #61708a; --field-hover: #71819c; --dim: #969fae; --empty: #969fae; --sma50: #58c0d2;
-  --tip: rgba(28,36,49,.97); --hint: rgba(28,36,49,.95); --ch-label: rgba(22,29,40,.9); --ch-grid: #1f2836; --ch-axis: #3a4659; --ch-volume: #3e4b5f; --ch-cross: #8793a6; --ch-line: #d8cfbd; --ch-area: rgba(216,207,189,.1);
-  --ch-forming: rgba(240,163,94,.12); --ch-shape: rgba(240,163,94,.13); --ch-most: rgba(240,163,94,.24); --ch-outside: rgba(167,175,187,.15); --ch-heat: #7ea9d8;
+  --page: #101113; --surface: #18191c; --sunken: #141518; --line: #2a2c30; --line-strong: #4b4e55; --ink: #dfe1e5; --muted: #a3a7ae;
+  --accent: #f0a35e; --accent-dark: #f6b981; --accent-wash: #30271f; --accent-press: #ffd0a3; --accent-line: #7d5632; --tag-line: #5f452d; --pick: #45331f; --pill: #3f2f1e;
+  --none-wash: #25272b; --none-line: #40434a; --press: #34363b; --line-hover: #686c74; --field-hover: #757a83; --dim: #989ca4; --empty: #989ca4; --sma50: #58c0d2;
+  --tip: rgba(36,38,42,.97); --hint: rgba(36,38,42,.95); --ch-label: rgba(24,25,28,.88); --ch-grid: #202225; --ch-axis: #36383d; --ch-cross: #8b8f97; --ch-line: #d8cfbd; --ch-area: rgba(216,207,189,.09);
+  --ch-forming: rgba(240,163,94,.12); --ch-shape: rgba(240,163,94,.13); --ch-most: rgba(240,163,94,.24); --ch-outside: rgba(165,168,175,.13); --ch-heat: #7ea9d8;
 }
 /* While the theme changes, one animation moves the colours above for the whole page; the own transitions of the parts would lag behind it. */
 .theming *, .theming *::before, .theming *::after { transition: none !important; }
@@ -333,6 +333,16 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .chart-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
 .readout { min-height: 18px; font-size: 12px; line-height: 18px; }
 .chart-answer { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sunken); border: 1px solid var(--line, #ccc); border-radius: 10px; padding: 8px 12px; margin: 4px 0; cursor: pointer; line-height: 1.35; }
+/* Option A state card: WAIT/READY/IN TRADE (paper)/EXITED, What next, R:R pill + distance. */
+.state-row, .state-next, .state-rr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.state-next { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--accent-wash); font-weight: 500; font-size: 13px; }
+.state-rr { margin-top: 6px; font-weight: 500; font-size: 13px; color: var(--muted); }
+.state-sub { font-weight: 500; font-size: 13px; color: var(--muted); }
+.state-pill, .rr-pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+.state-pill.wait { background: var(--wait-wash); color: var(--wait); border: 1px solid var(--wait-line); }
+.state-pill.ready, .state-pill.intrade { background: var(--buy-wash); color: var(--buy); border: 1px solid var(--buy-line); }
+.state-pill.exited { background: var(--none-wash); color: var(--none); border: 1px solid var(--none-line); }
+.rr-pill { background: var(--buy); color: var(--on-fill); }
 .readout div { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .readout span { color: var(--muted); } .readout strong { color: var(--ink); font-weight: 500; } .readout strong.gain { color: var(--buy); } .readout strong.loss { color: var(--avoid); }
 .swatch { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
@@ -354,8 +364,9 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .draw-rail::-webkit-scrollbar { display: none; }
 .draw-rail .group { display: grid; grid-template-columns: 1fr; border: 0; border-radius: 0; background: none; }
 .two .draw-rail .group { grid-template-columns: 1fr 1fr; }
-.draw-rail .group + .group { margin-top: 2px; padding-top: 2px; border-top: 1px solid var(--line); }
+.draw-rail div + .group { margin-top: 2px; padding-top: 2px; border-top: 1px solid var(--line); }
 .draw-rail .group button { min-width: 0; min-height: 28px; padding: 0; border: 0; border-radius: var(--r); }
+.draw-rail button:is([data-tool], [data-coin-tool])[aria-pressed=true] { background: var(--accent); color: var(--on-fill); } /* the tool in use is solid, switches keep the wash */
 .chart-box canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 #chartTop, #coinTop { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #chartTop.dragging, #coinTop.dragging { cursor: grabbing; }
@@ -390,7 +401,7 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .chart-card.full .chart-main { flex: 1; min-height: 0; display: flex; }
 .chart-card.full .chart-box { flex: 1; height: auto; min-width: 0; min-height: 0; }
 .chart-card.full .grip, .chart-card.full .chart-foot, .chart-card.full #sizes, .chart-card.full #chartFold { display: none; }
-.chart-card.full .chart-answer { padding: 3px 10px; margin: 2px 0; font-size: 13px; }
+.chart-card.full .chart-answer { padding: 1px 10px; margin: 1px 0; font-size: 12px; line-height: 18px; } .chart-card.full .state-next, .chart-card.full .state-rr, .chart-card.full .state-sub { display: none; } /* full: chart ko height */
 .chart-card.full .readout { display: none; }
 .chart-card.full :is(#chartTop, #coinTop) { touch-action: none; }
 @media (min-width: 600px) { /* no title: its row goes to the chart, its buttons stand beside the tools */
@@ -423,7 +434,7 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
 .coin-bar { position: absolute; z-index: 1; left: 6px; top: 6px; max-width: calc(100% - 76px); display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); } .coin-bar::-webkit-scrollbar { display: none; }
 .coin-bar .btn { flex: none; border-color: transparent; padding: 0 6px; font-size: var(--t-sm); } .coin-bar .btn[aria-pressed=true] { background: var(--accent-wash); border-color: var(--accent-line); } .coin-bar input { width: 170px; flex: none; } .ink-dot { width: 14px; height: 14px; border-radius: 50%; }
 #coinNewest { position: absolute; right: 74px; bottom: 34px; background: var(--surface); }
-#coinTools .held { box-shadow: inset 0 0 0 2px var(--accent); } #coinRedo .icon { transform: scaleX(-1); }
+#coinTools .held { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--on-fill); } #coinRedo .icon { transform: scaleX(-1); }
 .coin-tabs { display: flex; margin: 0 calc(-1 * var(--s4)) var(--s3); padding: 0 var(--s2); border-bottom: 1px solid var(--line); } .coin-tabs button { flex: 1 1 auto; min-width: 44px; min-height: 40px; padding: 0 4px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: var(--t-sm); font-weight: 500; cursor: pointer; }
 .coin-tabs button[aria-selected=true] { color: var(--accent); border-color: var(--accent); }
 #coinPanel { padding-top: var(--s1); } #coinPanel > section > * + * { margin-top: var(--s2); }
@@ -441,7 +452,7 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
   body[data-view=crypto] .page-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .coin-row { gap: 2px var(--s3); } #coinPrice { font-size: 24px; line-height: 30px; } #coinLeft { margin-left: 0; } #coinWhen { order: 1; }
   #coinChart .chart-head { flex-wrap: nowrap; padding: 6px var(--s2) 4px; } #coinChart .chart-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #coinChart .chart-head > .group { flex: 1; } #coinFrames { min-width: 0; overflow-x: auto; scrollbar-width: none; } #coinFrames::-webkit-scrollbar { display: none; } #coinFrames button { flex: 1 0 46px; padding: 0 2px; } /* eight sizes scroll sideways at finger width, as in the New look */
-  #coinChart .chart-body { display: flex; flex-direction: column; } #coinChart .chart-body > :is(.tools, #coinPresetRow, #coinTakerNote) { order: 1; } #coinChart .chart-foot { order: 2; } #coinChart.full .chart-body > .chart-main { order: 0; }
+  #coinChart .chart-body { display: flex; flex-direction: column; } #coinChart .chart-body > :is(.tools, #coinPresetRow, #coinTakerNote, #coinAnswer, .chips) { order: 1; } /* phone: state card chart ke neeche, pehli screen par chart */ #coinChart .chart-foot { order: 2; } #coinChart.full .chart-body > .chart-main { order: 0; }
   #coinBox { --base: clamp(396px, 52vh, 540px); } #coinRead div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; } #coinRead div::-webkit-scrollbar { display: none; }
   .coin-tabs { margin: 0 calc(-1 * var(--s3)) var(--s3); } .coin-tabs button { min-height: 44px; }
 }
@@ -490,7 +501,7 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 .state { display: inline-block; border: 1px solid var(--line-strong); border-radius: var(--r); padding: 0 8px; font-weight: 600; background: var(--sunken); white-space: nowrap; }
 .big { font-size: 18px; line-height: 32px; margin-bottom: var(--s2); }
 .chips { display: flex; max-width: 100%; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0; }
-#fxCard { overflow: hidden; } #fxFrames .btn { min-width: 44px; min-height: 44px; justify-content: center; text-align: center; } /* finger size, both looks */ #fxBox { max-width: 100%; } .chips .btn { white-space: normal; text-align: left; padding: 6px 10px; font-size: var(--t-sm); }
+#fxCard { overflow: hidden; } #fxChartWrap { margin-left: 0; margin-right: 0; } /* card padding 0 hai: negative margin chart ko screen se bahar dhakelta tha */ #fxFrames .btn { min-width: 44px; min-height: 44px; justify-content: center; text-align: center; } /* finger size, both looks */ #fxBox { max-width: 100%; } .chips .btn { white-space: normal; text-align: left; padding: 6px 10px; font-size: var(--t-sm); }
 .groups > details { border-top: 1px solid var(--line); }
 .groups > details > summary { padding: 10px 0; color: var(--ink); }
 .item { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 0 var(--s3); align-items: baseline; border-top: 1px solid var(--line); padding: 8px 0; }
@@ -676,7 +687,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   .chart-info { display: block; }
   .chart-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s3)); padding: 0 6px; } .chart-legend::-webkit-scrollbar { display: none; } .legend-item { flex: none; max-width: none; }
   .draw-rail { position: static; order: 2; flex: none; display: flex; width: auto; overflow: auto hidden; padding: 2px var(--s2); border: 0; border-top: 1px solid var(--line); }
-  .draw-rail .group { display: flex; flex: none; } .draw-rail .group + .group { margin: 0 0 0 4px; padding: 0 0 0 4px; border-top: 0; border-left: 1px solid var(--line); }
+  :is(#drawTools, .draw-rail .group) { display: flex; flex: none; } .draw-rail div + .group { margin: 0 0 0 4px; padding: 0 0 0 4px; border-top: 0; border-left: 1px solid var(--line); }
   .only-narrow { display: inline-flex; }
   .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s3)); padding: var(--s2) var(--s3); }
   .tools::-webkit-scrollbar { display: none; } .tools > * { flex: none; }
@@ -740,13 +751,13 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   --wait: #664400; --wait-wash: #fff1c4; --wait-line: #f3d98a;
   --avoid: #c01f3f; --avoid-wash: #ffe0e6; --avoid-line: #f7b8c4;
   --none: #33465f; --none-wash: #e2e9f3; --none-line: #c6d3e3;
-  --up: #007a4d; --down: #c01f3f; --sma20: #0a7be0; --sma50: #a86f00; --sma200: #b0307a;
-  --rise: #0d9e6b; --fall: #a3122f; /* candles: at least 3 to 1 on white, and more than 2 to 1 apart in brightness, for colour-blind eyes */
+  --up: #0b7a6e; --down: #c4392f; --sma20: #0a7be0; --sma50: #a86f00; --sma200: #b0307a;
+  --rise: #1ba193; --fall: #ad2d27; /* candles: at least 3 to 1 on white, and more than 2 to 1 apart in brightness, for colour-blind eyes */
   --ema9: #0b8f66; --ema21: #6a3fc4; --vwap: #c9540f;
   --on-fill: #ffffff; --accent-press: #053a9e; --accent-line: #a3c7fb; --tag-line: #b8d3f8; --pick: #d8ebff; --pill: #dcecff;
   --press: #dce9f7; --line-hover: #93abc7; --field-hover: #839dbb; --wait-ink: #533700; --dim: #587090; --empty: #5c6f88; --bone: #e0ebf7;
   --toast: #04234a; --toast-ink: #ffffff; --tip: rgba(255,255,255,.98); --hint: rgba(255,255,255,.96); --flash-up: #b9efd6; --flash-down: #ffc9d2;
-  --ch-line: #0a5cf0; --ch-area: rgba(10,92,240,.14); --ch-grid: #f1f6fc; --ch-axis: #d5e2f0; --ch-volume: #c9e0f8; --ch-spike: #e8590c; --ch-cross: #7d95b2;
+  --ch-line: #0a5cf0; --ch-area: rgba(10,92,240,.14); --ch-grid: #f1f6fc; --ch-axis: #d5e2f0; --ch-spike: #e8590c; --ch-cross: #7d95b2;
   --ch-label: rgba(255,255,255,.92); --ch-forming: rgba(10,92,240,.08); --ch-demand: rgba(0,122,77,.12); --ch-supply: rgba(192,31,63,.10); --ch-buy: rgba(0,122,77,.15); --ch-wait: rgba(255,201,61,.30);
   --ch-gain: rgba(0,122,77,.12); --ch-risk: rgba(192,31,63,.11); --ch-shape: rgba(10,92,240,.09); --ch-band: #7a92af; --ch-bb: rgba(76,101,133,.07); --ch-atr: rgba(10,92,240,.05);
   --ch-value: #587090; --ch-poc: #34506f; --ch-most: rgba(52,90,140,.40); --ch-inside: rgba(76,101,133,.22); --ch-outside: rgba(76,101,133,.12); --ch-heat: #c2571a;
@@ -754,26 +765,26 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   --shadow: 0 6px 20px rgba(10,70,150,.07); --shadow-up: 0 12px 32px rgba(10,70,150,.10); --shadow-pop: 0 18px 44px rgba(10,70,150,.18);
 }
 :root[data-ui=sky][data-theme=dark] {
-  color-scheme: dark; --ledger: #061427;
-  --sky: #0d3a6e; --sky-ink: #eff7ff; --sky-up: #4be0a4; --cloud: rgba(255,255,255,.06);
-  --soft: #16365e; --soft-ink: #a9d8ff; --track: #1a3a60; --amber: #ffc93d;
-  --page: #061427; --surface: #0d2340; --sunken: #0a1c34; --line: #1b3555; --line-strong: #3a5b85;
-  --ink: #eff7ff; --muted: #9db6d3;
-  --accent: #58b4ff; --accent-dark: #a9d8ff; --accent-wash: #16365e;
-  --buy: #4be0a4; --buy-wash: #0d3b33; --buy-line: #1f6a57;
+  color-scheme: dark; --ledger: #111214;
+  --sky: #24282e; --sky-ink: #eceef1; --sky-up: #4be0a4; --cloud: rgba(255,255,255,.05);
+  --soft: #262c34; --soft-ink: #a9d8ff; --track: #2b2e33; --amber: #ffc93d;
+  --page: #111214; --surface: #1a1b1e; --sunken: #151619; --line: #2c2e33; --line-strong: #4b4e55;
+  --ink: #e4e6e9; --muted: #a6aab1;
+  --accent: #58b4ff; --accent-dark: #a9d8ff; --accent-wash: #1f2c38;
+  --buy: #4be0a4; --buy-wash: #1a2e27; --buy-line: #285f50;
   --wait: #ffd97a; --wait-wash: #3b3010; --wait-line: #6d5a22;
-  --avoid: #ff8a9e; --avoid-wash: #40202f; --avoid-line: #7a3b50;
-  --none: #cfe0f2; --none-wash: #1b3555; --none-line: #38577d;
-  --up: #4be0a4; --down: #ff8a9e; --sma20: #5ab4ff; --sma50: #e8b13a; --sma200: #f07fbb;
-  --rise: #4be0a4; --fall: #e54a64; /* the same rule as in light */
+  --avoid: #ff8a9e; --avoid-wash: #382325; --avoid-line: #74404a;
+  --none: #b0b4bb; --none-wash: #25272b; --none-line: #40434a;
+  --up: #43c9b5; --down: #f5837a; --sma20: #5ab4ff; --sma50: #e8b13a; --sma200: #f07fbb;
+  --rise: #45d8c5; --fall: #e4574d; /* the same rule as in light */
   --ema9: #3fd0a0; --ema21: #b49bff; --vwap: #ff9d5c;
-  --on-fill: #03182f; --accent-press: #c9e6ff; --accent-line: #3a6ea6; --tag-line: #33608f; --pick: #1b426c; --pill: #16365e;
-  --press: #204470; --line-hover: #5d82ae; --field-hover: #6b8fb9; --wait-ink: #ffe5a3; --dim: #93acca; --empty: #93acca; --bone: #16304f;
-  --toast: #eff7ff; --toast-ink: #04234a; --tip: rgba(18,45,80,.98); --hint: rgba(18,45,80,.96); --flash-up: #17664d; --flash-down: #7a3048;
-  --ch-line: #7cc6ff; --ch-area: rgba(124,198,255,.16); --ch-grid: #12294a; --ch-axis: #2a4a72; --ch-volume: #1f4470; --ch-spike: #ffb020; --ch-cross: #7f9cbd;
-  --ch-label: rgba(13,35,64,.90); --ch-forming: rgba(88,180,255,.13); --ch-demand: rgba(75,224,164,.15); --ch-supply: rgba(255,138,158,.14); --ch-buy: rgba(75,224,164,.18); --ch-wait: rgba(255,201,61,.18);
-  --ch-gain: rgba(75,224,164,.16); --ch-risk: rgba(255,138,158,.15); --ch-shape: rgba(88,180,255,.14); --ch-band: #86a3c5; --ch-bb: rgba(157,182,211,.09); --ch-atr: rgba(88,180,255,.08);
-  --ch-value: #93acca; --ch-poc: #cfe0f2; --ch-most: rgba(157,182,211,.44); --ch-inside: rgba(157,182,211,.26); --ch-outside: rgba(157,182,211,.14); --ch-heat: #ff9d5c;
+  --on-fill: #121315; --accent-press: #c9e6ff; --accent-line: #3f6486; --tag-line: #38536c; --pick: #263544; --pill: #1f2c38;
+  --press: #34363b; --line-hover: #686c74; --field-hover: #757a83; --wait-ink: #ffe5a3; --dim: #989ca4; --empty: #989ca4; --bone: #2a2c30;
+  --toast: #e4e6e9; --toast-ink: #1a1b1e; --tip: rgba(38,40,44,.98); --hint: rgba(38,40,44,.96); --flash-up: #17664d; --flash-down: #6f3340;
+  --ch-line: #7cc6ff; --ch-area: rgba(124,198,255,.16); --ch-grid: #222427; --ch-axis: #36383d; --ch-spike: #ffb020; --ch-cross: #8b8f97;
+  --ch-label: rgba(26,27,30,.88); --ch-forming: rgba(88,180,255,.13); --ch-demand: rgba(75,224,164,.15); --ch-supply: rgba(255,138,158,.14); --ch-buy: rgba(75,224,164,.18); --ch-wait: rgba(255,201,61,.18);
+  --ch-gain: rgba(75,224,164,.16); --ch-risk: rgba(255,138,158,.15); --ch-shape: rgba(88,180,255,.14); --ch-band: #8e929a; --ch-bb: rgba(165,168,175,.08); --ch-atr: rgba(88,180,255,.08);
+  --ch-value: #989ca4; --ch-poc: #cfd1d6; --ch-most: rgba(165,168,175,.44); --ch-inside: rgba(165,168,175,.25); --ch-outside: rgba(165,168,175,.13); --ch-heat: #ff9d5c;
   --shadow: 0 6px 20px rgba(0,0,0,.22); --shadow-up: 0 12px 32px rgba(0,0,0,.28); --shadow-pop: 0 18px 44px rgba(0,0,0,.5);
 }
 
@@ -782,15 +793,15 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   --page: #edf6ff; --surface: #ffffff; --sunken: #f3f8ff; --line: #dfeaf7; --line-strong: #b4c7de; --ink: #04234a; --muted: #4c6585;
   --accent: #a34708; --accent-dark: #853805; --accent-wash: #ffecdc; --accent-press: #652a03; --accent-line: #eebd96; --tag-line: #f3d3b8; --pick: #ffe0c6; --pill: #ffe8d5;
   --none-wash: #e2e9f3; --none-line: #c6d3e3; --press: #dce9f7; --line-hover: #93abc7; --field-hover: #839dbb; --dim: #526989; --empty: #5c6f88; --sma50: #147583;
-  --tip: rgba(255,255,255,.98); --hint: rgba(255,255,255,.96); --ch-label: rgba(255,255,255,.92); --ch-grid: #f1f6fc; --ch-axis: #d5e2f0; --ch-volume: #c9e0f8; --ch-cross: #7d95b2; --ch-line: #a34708; --ch-area: rgba(163,71,8,.12);
+  --tip: rgba(255,255,255,.98); --hint: rgba(255,255,255,.96); --ch-label: rgba(255,255,255,.92); --ch-grid: #f1f6fc; --ch-axis: #d5e2f0; --ch-cross: #7d95b2; --ch-line: #a34708; --ch-area: rgba(163,71,8,.12);
   --ch-forming: rgba(163,71,8,.08); --ch-shape: rgba(163,71,8,.09); --ch-most: rgba(163,71,8,.22); --ch-outside: rgba(76,101,133,.13); --ch-heat: #2f6296;
 }
 :root[data-ui=sky][data-theme=dark] #cryptoPage {
-  --page: #061427; --surface: #0d2340; --sunken: #0a1c34; --line: #1b3555; --line-strong: #3a5b85; --ink: #eff7ff; --muted: #9db6d3;
-  --accent: #ffab66; --accent-dark: #ffc08c; --accent-wash: #3a2a20; --accent-press: #ffd6b0; --accent-line: #8a5f3a; --tag-line: #6a4a30; --pick: #4a3423; --pill: #432f21;
-  --none-wash: #1b3555; --none-line: #38577d; --press: #204470; --line-hover: #5d82ae; --field-hover: #6b8fb9; --dim: #93acca; --empty: #93acca; --sma50: #58c0d2;
-  --tip: rgba(18,45,80,.98); --hint: rgba(18,45,80,.96); --ch-label: rgba(13,35,64,.90); --ch-grid: #12294a; --ch-axis: #2a4a72; --ch-volume: #1f4470; --ch-cross: #7f9cbd; --ch-line: #ffab66; --ch-area: rgba(255,171,102,.13);
-  --ch-forming: rgba(255,171,102,.12); --ch-shape: rgba(255,171,102,.13); --ch-most: rgba(255,171,102,.26); --ch-outside: rgba(157,182,211,.15); --ch-heat: #7ea9d8;
+  --page: #111214; --surface: #1a1b1e; --sunken: #151619; --line: #2c2e33; --line-strong: #4b4e55; --ink: #e4e6e9; --muted: #a6aab1;
+  --accent: #ffab66; --accent-dark: #ffc08c; --accent-wash: #33281f; --accent-press: #ffd6b0; --accent-line: #8a5f3a; --tag-line: #6a4a30; --pick: #4a3423; --pill: #432f21;
+  --none-wash: #25272b; --none-line: #40434a; --press: #34363b; --line-hover: #686c74; --field-hover: #757a83; --dim: #989ca4; --empty: #989ca4; --sma50: #58c0d2;
+  --tip: rgba(38,40,44,.98); --hint: rgba(38,40,44,.96); --ch-label: rgba(26,27,30,.88); --ch-grid: #222427; --ch-axis: #36383d; --ch-cross: #8b8f97; --ch-line: #ffab66; --ch-area: rgba(255,171,102,.13);
+  --ch-forming: rgba(255,171,102,.12); --ch-shape: rgba(255,171,102,.13); --ch-most: rgba(255,171,102,.26); --ch-outside: rgba(165,168,175,.13); --ch-heat: #7ea9d8;
 }
 
 /* Eight candle sizes do not fit a phone at 44 px each: the row moves sideways instead of shrinking them. */
@@ -1560,28 +1571,34 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         </div>
         <div class="chart-main" id="chartMain">
         <div class="draw-rail adv" id="drawRail" role="toolbar" aria-orientation="vertical" aria-label="Drawing">
-          <div class="group" id="drawTools" role="group" aria-label="Drawing tools">
-            <button type="button" data-tool="trend" aria-label="Trend line" title="Trend line"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg></button>
-            <button type="button" data-tool="ray" aria-label="Ray" title="Ray"><svg class="icon" aria-hidden="true"><use href="#i-ray"/></svg></button>
-            <button type="button" data-tool="level" aria-label="Horizontal line" title="Horizontal line"><svg class="icon" aria-hidden="true"><use href="#i-level"/></svg></button>
-            <button type="button" data-tool="vline" aria-label="Vertical line" title="Vertical line"><svg class="icon" aria-hidden="true"><use href="#i-vline"/></svg></button>
-            <button type="button" data-tool="rect" aria-label="Rectangle zone" title="Rectangle zone"><svg class="icon" aria-hidden="true"><use href="#i-rect"/></svg></button>
-            <button type="button" data-tool="fib" aria-label="Fibonacci retracement" title="Fibonacci retracement"><svg class="icon" aria-hidden="true"><use href="#i-fib"/></svg></button>
-            <button type="button" data-tool="channel" aria-label="Parallel channel" title="Parallel channel"><svg class="icon" aria-hidden="true"><use href="#i-channel"/></svg></button>
-            <button type="button" data-tool="note" aria-label="Text note" title="Text note"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></button>
-            <button type="button" data-tool="measure" aria-label="Measure % between two points" title="Measure % between two points"><svg class="icon" aria-hidden="true"><use href="#i-measure"/></svg></button>
-            <button type="button" data-tool="long" aria-label="Long position: entry, stop, target" title="Long position: entry, stop, target"><svg class="icon" aria-hidden="true"><use href="#i-long"/></svg></button>
-            <button type="button" data-tool="short" aria-label="Short position: entry, stop, target" title="Short position: entry, stop, target"><svg class="icon" aria-hidden="true"><use href="#i-short"/></svg></button>
-            <button type="button" data-tool="anchor" aria-label="Choose the VWAP start" title="Choose the VWAP start"><svg class="icon" aria-hidden="true"><use href="#i-anchor"/></svg></button>
+          <div id="drawTools">
+            <div class="group" role="group" aria-label="Lines">
+            <button type="button" data-tool="trend" title="Trend line"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg></button>
+            <button type="button" data-tool="ray" title="Ray"><svg class="icon" aria-hidden="true"><use href="#i-ray"/></svg></button>
+            <button type="button" data-tool="level" title="Horizontal line"><svg class="icon" aria-hidden="true"><use href="#i-level"/></svg></button>
+            <button type="button" data-tool="vline" title="Vertical line"><svg class="icon" aria-hidden="true"><use href="#i-vline"/></svg></button>
+            <button type="button" data-tool="channel" title="Parallel channel"><svg class="icon" aria-hidden="true"><use href="#i-channel"/></svg></button>
+            </div>
+            <div class="group" role="group" aria-label="Zones and text">
+            <button type="button" data-tool="rect" title="Rectangle zone"><svg class="icon" aria-hidden="true"><use href="#i-rect"/></svg></button>
+            <button type="button" data-tool="fib" title="Fibonacci retracement"><svg class="icon" aria-hidden="true"><use href="#i-fib"/></svg></button>
+            <button type="button" data-tool="note" title="Text note"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></button>
+            </div>
+            <div class="group" role="group" aria-label="Measure and plan">
+            <button type="button" data-tool="measure" title="Measure % between two points"><svg class="icon" aria-hidden="true"><use href="#i-measure"/></svg></button>
+            <button type="button" data-tool="long" title="Long position: entry, stop, target"><svg class="icon" aria-hidden="true"><use href="#i-long"/></svg></button>
+            <button type="button" data-tool="short" title="Short position: entry, stop, target"><svg class="icon" aria-hidden="true"><use href="#i-short"/></svg></button>
+            <button type="button" data-tool="anchor" title="Choose the VWAP start"><svg class="icon" aria-hidden="true"><use href="#i-anchor"/></svg></button>
+            </div>
           </div>
           <div class="group" id="drawSwitches" role="group" aria-label="Drawing options">
-            <button type="button" data-draw="magnet" aria-label="Magnet: snap to open, high, low or close" title="Magnet: snap to open, high, low or close"><svg class="icon" aria-hidden="true"><use href="#i-magnet"/></svg></button>
-            <button type="button" data-draw="locked" aria-label="Lock all drawings" title="Lock all drawings"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></button>
-            <button type="button" data-draw="hidden" aria-label="Hide all drawings" title="Hide all drawings"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            <button type="button" data-draw="magnet" title="Magnet: snap to open, high, low or close"><svg class="icon" aria-hidden="true"><use href="#i-magnet"/></svg></button>
+            <button type="button" data-draw="locked" title="Lock all drawings"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></button>
+            <button type="button" data-draw="hidden" title="Hide all drawings"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
           </div>
           <div class="group" role="group" aria-label="Remove drawings">
-            <button type="button" id="drawUndo" aria-label="Remove the last drawing" title="Remove the last drawing"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
-            <button type="button" id="drawClear" aria-label="Clear all drawings of this stock" title="Clear all drawings of this stock"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+            <button type="button" id="drawUndo" title="Remove the last drawing"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+            <button type="button" id="drawClear" title="Clear all drawings of this stock"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
           </div>
         </div>
         <div class="chart-box" id="chartBox">
@@ -3067,19 +3084,6 @@ const Logic = (() => {
   // How far a price is above the entry area (%) and above the level it starts from (ATR). over: buying there is chasing.
   const chaseOf = (plan, price, atr, over) => ({ over, pct: Math.max(0, (price / plan.high - 1) * 100), atr: (price - (plan.level || plan.low)) / atr });
   const chaseText = c => "Price is " + c.pct.toFixed(1) + "% above the entry area (" + c.atr.toFixed(1) + " ATR above the level). Buying here is chasing.";
-  // Intraday entry/stop/target reference (stock, crypto and forex charts): the last 30 completed
-  // candles, swing high/low and ATR. Untested, paper only. cols are columns {h, l, c}; end is the
-  // first candle not counted (a forming one); scale turns the columns into rupees (100 for paise).
-  // This is the one place these levels are worked out (LevelTests).
-  function intradayLevels(cols, end, scale = 100) {
-    const from = Math.max(0, end - 30);
-    if (end - from < 10) return null;
-    let hi = -Infinity, lo = Infinity, atr = 0, count = 0;
-    for (let i = from; i < end; i++) { hi = Math.max(hi, cols.h[i]); lo = Math.min(lo, cols.l[i]); if (i > from) { atr += Math.max(cols.h[i] - cols.l[i], Math.abs(cols.h[i] - cols.c[i - 1]), Math.abs(cols.l[i] - cols.c[i - 1])); count++; } }
-    atr = count ? atr / count / scale : 0; hi /= scale; lo /= scale;
-    const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
-    return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk, support: lo };
-  }
   function buildPlan({ stock, bars, zones, atr }) {
     const close = stock.facts.close, done = longest(stock, "Confirmed"), forming = longest(stock, "Forming");
     const options = [];
@@ -3513,6 +3517,38 @@ const Logic = (() => {
     return { from: qty * (entry - stop), to: qty * (top - stop * (1 - ExitsRef.SLIPPAGE / 100)) + ExitsRef.charges(qty, top) };
   }
 
+  // Intraday entry/stop/target reference (stock, crypto and forex charts): the last 30 completed
+  // candles, swing high/low and ATR. Untested, paper only. cols are columns {h, l, c}; end is the
+  // first candle not counted (a forming one); scale turns the columns into rupees (100 for paise).
+  // This is the one place these levels are worked out (LevelTests).
+  function intradayLevels(cols, end, scale = 100) {
+    const from = Math.max(0, end - 30);
+    if (end - from < 10) return null;
+    let hi = -Infinity, lo = Infinity, atr = 0, count = 0;
+    for (let i = from; i < end; i++) { hi = Math.max(hi, cols.h[i]); lo = Math.min(lo, cols.l[i]); if (i > from) { atr += Math.max(cols.h[i] - cols.l[i], Math.abs(cols.h[i] - cols.c[i - 1]), Math.abs(cols.l[i] - cols.c[i - 1])); count++; } }
+    atr = count ? atr / count / scale : 0; hi /= scale; lo /= scale;
+    const stop = lo - 0.25 * atr, risk = Math.max(hi - stop, atr);
+    return { entryLo: Math.max(lo, hi - 0.5 * atr), entry: hi, stop, target: hi + 1.5 * risk, support: lo };
+  }
+  // Option A state: WAIT/READY/IN TRADE (paper)/EXITED, real numbers only. No fill = never IN TRADE.
+  // rr/distPct counted from these levels (vs trigger, or vs filled price once entered).
+  function planState({ price, low, entry, stop, target, ready = false, record = null }) {
+    const ok = [price, entry, stop, target].every(v => typeof v === "number" && Number.isFinite(v) && v > 0) && stop < entry && target > entry;
+    if (!ok) return null;
+    const filled = record && record.filled && record.filled.price > 0 ? record.filled : null;
+    const entered = Boolean(filled), base = entered ? filled.price : entry;
+    const rr = (target - base) / (base - stop), distPct = (price / base - 1) * 100;
+    const out = { entered, entry: base, trigger: entry, low: low > 0 ? low : entry, stop, target, price,
+      rr: Number.isFinite(rr) && rr > 0 ? rr : null, distPct, filled,
+      exitPrice: record && record.done && record.price > 0 ? record.price : null,
+      exitDate: record && record.done ? record.date || null : null, ended: record ? record.ended || null : null };
+    if (record && record.split) return { ...out, state: "WAIT", why: "split" }; // on hold: nothing is claimed until the split is confirmed
+    if (entered && record.done) return { ...out, state: "EXITED", why: "closed" };
+    if (entered) return { ...out, state: "IN TRADE", why: "filled" };
+    if (record && record.done) return { ...out, state: "EXITED", why: "unfilled" }; // lapsed/cancelled: plan khatam, entry nahi hui
+    if (ready) return { ...out, state: "READY", why: "ready" };
+    return { ...out, state: "WAIT", why: price > entry ? "chase" : price <= stop ? "under-stop" : "below-trigger" };
+  }
   // ---------- today's top setups: an order of the zone answers above, not a new rule or a score ----------
   // entries: [{ stock, answer, fresh }]. Fresh data uses the zone; old data its older reading, and only
   // if nothing is fresh. Order: buy before wait, more checks passed, inside or nearest to the entry
@@ -3578,7 +3614,7 @@ const Logic = (() => {
   return { DAY, isoDay, parseDay, todayIst, freshness, nextSession, exitDate, usable, currentState, search, outsideState, topSetups, nearLists, sellingArea, setupsLabel, banners,
     parseParams, VIEWS, calculate, COST_WARNING, MIN_TURNOVER, readNumber, stopFacts, checklist, readWatch,
     sortStocks, rsRanks, triggerOf, triggerDistance, ZONES, ZONE_RULES, REFERENCE, NO_RESISTANCE, targetNote, withPrice, STEPS, ALERTS, SPIKE, candles, volumeRatio,
-    isCross, isRsi, atrSeries, intradayLevels, roundTripCost, orderBlocks, keyZones, volumeProfile, pressure, swingStep, seriesBlock, missingSessions, analyse, createAlert, readAlerts, alertSplit,
+    isCross, isRsi, atrSeries, intradayLevels, planState, roundTripCost, orderBlocks, keyZones, volumeProfile, pressure, swingStep, seriesBlock, missingSessions, analyse, createAlert, readAlerts, alertSplit,
     alertText, evaluateAlerts, evaluateQuotes, simulateAlert, notifyState, soundState, mailState, notifications, noSpaces, tidySecret, makeEvent, readHistory, eventMessage, timeIst, dayText: day, readTrades, PLAN_WAIT, readWait, newTrade, followTrade, brokerPrice, stopLoss, MISTAKES, makeReview, makeExit };
 })();
 if (typeof module !== "undefined") module.exports = Logic;
@@ -5896,9 +5932,11 @@ const ChartMath = (() => {
     const from = clamp(range.from, Math.min(0, total - span), total + span * RIGHT_ROOM - span);
     return { from, to: from + span };
   }
-  // The newest `count` candles with a small gap after them.
-  function rangeFor(count, total) {
-    const shown = Math.min(count, total), to = total + Math.max(shown, MIN_SPAN) * GAP;
+  // The newest `count` candles with a small gap after them. A plan chart asks for a wider gap
+  // (PLAN_GAP): the risk/reward shading stands in that future room, right of the newest candle.
+  const PLAN_GAP = 0.13;
+  function rangeFor(count, total, gap = GAP) {
+    const shown = Math.min(count, total), to = total + Math.max(shown, MIN_SPAN) * gap;
     return clampRange({ from: total - shown, to }, total);
   }
   // Zooming never makes the empty part at the right a bigger share of the width than it was, or than it is after a reset.
@@ -6041,7 +6079,7 @@ const ChartMath = (() => {
   const display = (series, type) => type === "ha" ? { ...heikinAshi(series), v: series.v } : series;
   // Hollow candles have the colour of the day (against the previous close), all others that of the candle (close against open).
   const risen = (s, i, type) => s.c[i] >= (type === "hollow" && i ? s.c[i - 1] : s.o[i]);
-  return { priceY, priceOf, scaleBy, slideBy, MIN_SPAN, paneHeight, paneScale, clamp, maxSpan, clampRange, rangeFor, zoomAt, panBy, pinch, visible, xOf, positionAt, candleAt, glide, heikinAshi, AXIS_WAY, display, risen, priceStep, priceDecimals, priceTicks, timeTicks, spread };
+  return { priceY, priceOf, scaleBy, slideBy, MIN_SPAN, PLAN_GAP, paneHeight, paneScale, clamp, maxSpan, clampRange, rangeFor, zoomAt, panBy, pinch, visible, xOf, positionAt, candleAt, glide, heikinAshi, AXIS_WAY, display, risen, priceStep, priceDecimals, priceTicks, timeTicks, spread };
 })();
 
 // options: base, overlay (canvases), tip, axis (strip over the prices), auto (button) (elements), colors (read at every drawing; change them in place, then draw again), formatPrice(rupees, decimals = 2),
@@ -6222,6 +6260,7 @@ function ChartView(options) {
     if (data.profile) drawProfile(data.profile, y);
     L.heat = data.heat ? data.heat(first, last, Math.max(0, low), high) : null;
     if (L.heat) drawHeat(L.heat, y);
+    drawPlanShade(y, x);
     for (const m of shown) if (m.high > m.low) drawBand(m, y, x);
     for (const b of data.bands || []) drawWash(b, first, last, x, y);
     if (data.forming && last === total() - 1) { ctx.fillStyle = C.chart.forming; ctx.fillRect(x(last) - Math.max(3, L.step / 2), L.top, Math.max(6, L.step), L.mainBase - L.top); }
@@ -6234,6 +6273,12 @@ function ChartView(options) {
       ctx.setLineDash(m.dash || []);
       ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(L.plotW, py); ctx.stroke();
       ctx.setLineDash([]);
+      if (m.tick) { // solid line + tick: entry ho gayi hai, paper record mein hai (dashed = plan hai)
+        const cx = L.plotW - 11, cy = M.clamp(py, L.top + 9, L.priceBottom - 9);
+        ctx.fillStyle = m.color; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 7); ctx.fill();
+        ctx.strokeStyle = C.onFill; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(cx - 3.5, cy); ctx.lineTo(cx - 1, cy + 2.5); ctx.lineTo(cx + 3.5, cy - 2.5); ctx.stroke();
+      }
     }
     // Clean chart (31 Dec): no breakout word or triangle on the candles; the pattern line and the answer line say it.
     drawPatterns(first, last, x, y);
@@ -6477,9 +6522,27 @@ function ChartView(options) {
     ctx.strokeStyle = C.chart.axis;
     ctx.beginPath(); ctx.moveTo(0, L.baseY + 0.5); ctx.lineTo(L.w, L.baseY + 0.5); ctx.moveTo(L.plotW + 0.5, 0); ctx.lineTo(L.plotW + 0.5, L.baseY); ctx.stroke();
   }
+  // Future room starts at the newest candle's right edge; plan shading stands there, past saaf.
+  const futureLeft = x => x(total() - 1) + L.step / 2;
+  // Green entry->target, red stop->entry, future room only (data.planShade, rupees or null).
+  function drawPlanShade(y, x) {
+    const p = data.planShade;
+    if (!p || !(p.stop < p.entry && p.entry < p.target)) return;
+    const left = futureLeft(x);
+    if (left >= L.plotW) return;
+    const from = Math.max(0, left), box = (a, b, fill) => {
+      const y1 = Math.max(L.top, Math.min(y(a * 100), y(b * 100))), y2 = Math.min(L.priceBottom, Math.max(y(a * 100), y(b * 100)));
+      if (y2 > y1) { ctx.fillStyle = fill; ctx.fillRect(from, y1, L.plotW - from, y2 - y1); }
+    };
+    box(p.entry, p.target, C.chart.gain);
+    box(p.stop, p.entry, C.chart.risk);
+    ctx.strokeStyle = C.chart.axis; ctx.lineWidth = 1; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(Math.round(from) + 0.5, L.top); ctx.lineTo(Math.round(from) + 0.5, L.priceBottom); ctx.stroke();
+  }
   function drawBand(m, y, x) {
     const y1 = Math.max(L.top, y(m.high * 100)), y2 = Math.min(L.priceBottom, y(m.low * 100)), height = Math.max(3, y2 - y1);
-    const left = m.start === undefined ? 0 : M.clamp(x(m.start) - L.step / 2, 0, L.plotW);
+    const left = m.futureOnly ? Math.max(0, futureLeft(x)) : m.start === undefined ? 0 : M.clamp(x(m.start) - L.step / 2, 0, L.plotW);
+    if (left >= L.plotW) return;
     ctx.fillStyle = m.fill;
     ctx.fillRect(left, y1, L.plotW - left, height);
     if (m.edge) { // no edge where the zone goes on outside the scale
@@ -6488,7 +6551,7 @@ function ChartView(options) {
       if (y(m.low * 100) <= L.priceBottom) ctx.fillRect(left, y1 + height - 1, L.plotW - left, 1);
     }
   }
-  const bodyWidth = () => Math.max(1, Math.min(18, Math.floor(L.step * 0.75))); // 3 px from a step of 4: hollow candles need that
+  const bodyWidth = () => Math.max(1, Math.min(18, Math.round(L.step * 0.75))); // 3 px from a step of 3.8: hollow candles need that
   // Volume ratio against the median of the 20 candles before it (never itself): the spike number the user reads.
   const volRatio = (s, i) => {
     const past = [];
@@ -6503,22 +6566,22 @@ function ChartView(options) {
     let most = 1;
     for (let i = first; i <= last; i++) if (s.v[i] > most) most = s.v[i];
     const ratio = i => data.spikes && data.spikes[i] ? Math.max(2, volRatio(s, i)) : volRatio(s, i);
-    // Clean chart: only the 2 biggest volume spikes in view (>= 2.5x normal) are orange with a triangle and number.
-    // Every other bar stays calm, so a spike still means something.
+    // Each bar has the colour of its candle, translucent. Only the 2 biggest spikes in view (>= 2.5x normal) get a triangle and number.
     const big = [];
     for (let i = first; i <= last; i++) if (ratio(i) >= 2.5) big.push([ratio(i), i]);
     big.sort((a, b) => b[0] - a[0]);
     const chosen = new Set(big.slice(0, 2).map(([, i]) => i));
-    for (const spike of [false, true]) {
-      ctx.fillStyle = spike ? C.chart.spike : C.chart.volume;
+    ctx.globalAlpha = 0.42;
+    for (const up of [true, false]) {
+      ctx.fillStyle = up ? C.rise : C.fall;
       ctx.beginPath();
-      for (let i = first; i <= last; i++) {
-        if (chosen.has(i) !== spike) continue;
-        const height = s.v[i] / most * L.volumeHeight, px = x(i);
-        ctx.rect(px - body / 2, L.mainBase - height, body, height);
+      for (let i = first; i <= last; i++) if (M.risen(s, i, data.type) === up) {
+        const height = s.v[i] / most * L.volumeHeight;
+        ctx.rect(x(i) - body / 2, L.mainBase - height, body, height);
       }
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
     ctx.fillStyle = C.chart.spike; ctx.font = "700 10px" + FONT; ctx.textAlign = "center";
     let labelEnd = -Infinity;
     for (const i of [...chosen].sort((a, b) => x(a) - x(b))) {
@@ -6608,11 +6671,10 @@ function ChartView(options) {
     // at the right end of its own line, touching the price axis, so the candles keep the whole chart.
     if (data.labels) {
       ctx.font = "700 9px" + FONT;
-      const named = marks.filter(m => m.short).map(m => ({ m, y: M.clamp(y((m.low + m.high) * 50), L.top + 8, L.priceBottom - 8) })).sort((a, b) => a.y - b.y);
-      let lastY = -Infinity;
+      // Stagger: spread() keeps a pill-height between centres (no overlap); moved pills step left.
+      const named = M.spread(marks.filter(m => m.short).map(m => ({ m, want: M.clamp(y((m.low + m.high) * 50), L.top + 8, L.priceBottom - 8), y: M.clamp(y((m.low + m.high) * 50), L.top + 8, L.priceBottom - 8) })), 17, L.top + 8, L.priceBottom - 8);
       for (const n of named) {
-        n.y = Math.max(n.y, lastY + 16); if (n.y > L.priceBottom - 8) continue; lastY = n.y;
-        const w = ctx.measureText(n.m.short).width + 10, left = L.plotW - w - 2;
+        const w = ctx.measureText(n.m.short).width + 10, step = Math.abs(n.y - n.want) > 8 ? 14 : 2, left = L.plotW - w - step;
         ctx.fillStyle = n.m.color; ctx.beginPath(); ctx.roundRect(left, n.y - 7, w, 14, 7); ctx.fill();
         ctx.fillStyle = C.onFill; ctx.textAlign = "center"; ctx.fillText(n.m.short, left + w / 2, n.y + 0.5);
       }
@@ -6678,9 +6740,9 @@ function ChartView(options) {
     }
     top.font = "600 12px" + FONT; top.textBaseline = "middle";
     const price = pane ? 0 : priceAt(py);
-    if (!pane || pane.pane.axis !== false) tag(top, pane ? pane.pane.format(pane.price(py)) : options.formatPrice(price, L.prices.decimals), L.plotW + 1, py, C.ink, C.onFill, L.w - L.plotW - 1);
+    if (!pane || pane.pane.axis !== false) tag(top, pane ? pane.pane.format(pane.price(py)) : options.formatPrice(price, L.prices.decimals), L.plotW + 1, py, C.none, C.onFill, L.w - L.plotW - 1); // calmer than the price tag
     const text = options.formatDate(data.dates[i]), w = top.measureText(text).width + 10;
-    tag(top, text, M.clamp(px - w / 2, 0, L.plotW - w), L.baseY + 14, C.ink, C.onFill);
+    tag(top, text, M.clamp(px - w / 2, 0, L.plotW - w), L.baseY + 14, C.none, C.onFill);
     const width = 176, left = px > L.plotW / 2 ? Math.max(4, px - width - 14) : Math.min(L.plotW - width - 4, px + 14);
     tip.style.transform = "translate(" + Math.round(left) + "px," + (L.top + 4) + "px)";
   }
@@ -6982,12 +7044,12 @@ function ChartView(options) {
       drawNow();
     },
     show(count, animate = false) {
-      const next = M.rangeFor(count, total());
+      const next = M.rangeFor(count, total(), data && data.planShade ? M.PLAN_GAP : undefined);
       if (animate) return moveTo(next, false);
       motion = null; range = next; options.onRange(false); drawNow();
     },
     zoom(factor) { moveTo(M.zoomAt(range, factor, anchorNow(), total())); },
-    toNewest() { const span = range.to - range.from, to = total() + span * 0.05 / 1.05; moveTo(M.clampRange({ from: to - span, to }, total())); },
+    toNewest() { const span = range.to - range.from, gap = data && data.planShade ? M.PLAN_GAP : 0.05, to = total() + span * gap / (1 + gap); moveTo(M.clampRange({ from: to - span, to }, total())); },
     pan(share) { moveTo(M.panBy(range, share * (range.to - range.from), total())); },
     limits() { const span = range.to - range.from; return { in: span <= M.MIN_SPAN + 1e-6, out: span >= M.maxSpan(total()) - 1e-6 }; },
     clearCursor() { setCursor(null); },
@@ -10073,7 +10135,7 @@ const themeKey = "stock-terminal.theme", THEME_NAMES = { light: "Light", dark: "
 const readTheme = () => { const v = readJson(themeKey); return typeof v === "string" && Object.hasOwn(THEME_NAMES, v) ? v : "auto"; }; // stored text is untrusted
 let themePick = readTheme();
 const COLORS = {}, PLAIN = ["surface", "ink", "muted", "accent", "up", "down", "buy", "wait", "avoid", "none", "rise", "fall", "sma20", "sma50", "sma200", "ema9", "ema21", "vwap"],
-  DRAWN = ["line", "area", "grid", "axis", "volume", "spike", "cross", "label", "forming", "demand", "supply", "buy", "wait", "gain", "risk", "shape", "band", "bb", "atr", "value", "poc", "most", "inside", "outside", "heat"];
+  DRAWN = ["line", "area", "grid", "axis", "spike", "cross", "label", "forming", "demand", "supply", "buy", "wait", "gain", "risk", "shape", "band", "bb", "atr", "value", "poc", "most", "inside", "outside", "heat"];
 function readColors(into = COLORS, node = document.documentElement) { // the Crypto page has colours of its own (ui_crypto.js)
   const style = getComputedStyle(node), css = name => style.getPropertyValue(name).trim();
   for (const k of PLAIN) into[k] = css("--" + k);
@@ -10143,59 +10205,102 @@ const chartPrice = (v, decimals = 2) => num(v, decimals);
 
 // What the chart marks. low === high is a line, otherwise a band. Prices in rupees.
 const blockText = (z, side) => "Major " + side + " Zone (" + (z.basis === "block" ? "order block, estimated" : "price turned here " + z.touches + "x, estimated") + ")";
-// Clean chart (31 Dec 2026, owner approved): no words inside the chart, one timeframe's plan at a time,
-// only a blue entry line and a red stop line with their two price tags. Target, support and the rest stand
-// in the one-line answer above the chart and in the plan card, not on the candles.
-function chartMarks(A) {
+// Option A (31 Dec, approved): WAIT/READY/IN TRADE/EXITED, dashed=plan, solid+tick=entered,
+// "Entry trigger" jab entry nahi hui, What next, R:R pill + distance %, shading sirf right future.
+function paperRecord(symbol) { // this share's paper record: the running/planned one, else the latest finished
+  const mine = readMyTrades().map((t, index) => ({ t, index })).filter(x => x.t.symbol === symbol);
+  if (!mine.length || !stock || stock.symbol !== symbol) return null;
+  const rows = mine.map(x => ({ ...x, now: follow(x.t, stock) }));
+  return rows.find(x => !x.now.done) || rows[rows.length - 1];
+}
+// Plan + state for this chart, or null. A paper record's own levels stand, not today's fresh plan.
+function planInfo(A) {
+  if (cardsOff || !look.plan) return null;
+  const price = priceOf(stock);
+  if (isInside()) {
+    const p = intradayPlan(); if (!p) return null;
+    return { low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, untested: true,
+      st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry }) };
+  }
+  const rec = paperRecord(stock.symbol), p = A.plan;
+  if (rec) {
+    const t = rec.t, now = rec.now;
+    return { low: t.low, entry: t.high, stop: t.stop, target: t.target, record: rec,
+      st: Logic.planState({ price, low: t.low, entry: t.high, stop: t.stop, target: t.target,
+        ready: !now.done && !now.filled && price >= t.low && price <= t.high, record: now }) };
+  }
+  if (!p || A.zone === "nodata") return null; // purana data: NO DATA saaf, trigger ka dawa nahi
+  return { low: p.low, entry: p.high, stop: p.stop, target: p.target,
+    st: Logic.planState({ price, low: p.low, entry: p.high, stop: p.stop, target: p.target, ready: A.zone === "buy" }) };
+}
+// Plan marks: dashed while entry leni hai, solid + tick once entered; band futureOnly.
+function planMarks(info, colors, fmt, note = "") {
+  if (!info || !info.st) return [];
+  const { st } = info, dash = st.entered ? [] : [7, 5], width = st.entered ? 1.9 : 1.6;
+  return [
+    { name: "entry", low: info.low, high: info.entry, color: colors.accent, fill: colors.chart.buy, futureOnly: true, text: "Buy Zone · Entry area " + fmt(info.low) + " to " + fmt(info.entry) + note, short: "Buy" },
+    { name: "entry-line", low: st.entry, high: st.entry, color: colors.accent, width, dash, tick: st.entered, tag: true,
+      text: (st.entered ? "Entry ho gayi (paper) " : "Entry trigger ") + fmt(st.entry) + note, short: st.entered ? "Entry ✓" : "Trigger" },
+    { name: "stop", low: info.stop, high: info.stop, color: colors.avoid, width, dash, tag: true, text: "Stop loss " + fmt(info.stop) + note, short: "SL" },
+    { name: "target", low: info.target, high: info.target, color: colors.buy, width, dash, tag: look.labels || undefined, text: "Target / Sell Zone " + fmt(info.target) + note, short: "Target" }];
+}
+function chartMarks(A, info = planInfo(A)) {
   const out = [], quote = quoteOf(stock.symbol);
   if (frame === "daily" && look.zones) { // zones have their own eye, apart from the plan
     const { demand, supply } = A.zones;
     if (demand) out.push({ name: "demand", low: demand.low, high: demand.high, color: COLORS.buy, fill: COLORS.chart.demand, text: "Strong Buy Zone (est.)", short: "S.Buy" });
     if (supply) out.push({ name: "supply", low: supply.low, high: supply.high, color: COLORS.avoid, fill: COLORS.chart.supply, text: "Strong Sell Zone (est.)", short: "S.Sell" });
   }
-  if (look.plan && !cardsOff) {
-    if (frame === "daily") {
-      const p = A.plan;
-      if (p) {
-        out.push({ name: "entry", low: p.low, high: p.high, color: COLORS.accent, fill: COLORS.chart.buy, text: "Buy Zone · Entry area " + num(p.low) + " to " + num(p.high), short: "Buy" });
-        out.push({ name: "entry-line", low: p.high, high: p.high, color: COLORS.accent, width: 1.6, tag: true, text: "Entry " + num(p.high), short: "Entry" });
-        out.push({ name: "stop", low: p.stop, high: p.stop, color: COLORS.avoid, width: 1.6, tag: true, text: "Stop loss " + num(p.stop), short: "SL" });
-        if (look.labels && p.target) out.push({ name: "target", low: p.target, high: p.target, color: COLORS.buy, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + num(p.target), short: "Target" });
-      }
-    } else if (isInside()) out.push(...intradayMarks());
-    // Weekly/monthly: no plan lines here; the daily plan stands on the 1D chart.
-  }
+  // Weekly/monthly: no plan lines here; the daily plan stands on the 1D chart (state card still says it).
+  if (frame === "daily" || isInside()) out.push(...planMarks(info, COLORS, v => num(v), info && info.untested ? " (untested)" : ""));
   if (look.advanced) out.push(...advancedMarks(A));
-  out.push({ name: "price", low: quote ? quote.price : stock.facts.close, high: quote ? quote.price : stock.facts.close, color: quote ? COLORS.accent : COLORS.ink, dash: [3, 3], tag: true });
+  out.push({ name: "price", low: quote ? quote.price : stock.facts.close, high: quote ? quote.price : stock.facts.close, color: quote ? COLORS.accent : COLORS.ink, dash: [1, 4], tag: true });
   const near = priceOf(stock);
   for (const m of out) m.outside = !m.loose && Math.abs((m.low > near ? m.low : m.high < near ? m.high : near) / near - 1) > FAR;
   return out;
 }
 // Intraday entry/stop from the candles on screen (1m/3m/5m...): last 30 completed candles, swing high/low
-// and ATR. Untested, paper only, no guarantee. Target reference stands in the answer line, not on the chart.
+// and ATR. Untested, paper only, no guarantee.
 function intradayPlan() { // the levels themselves: Logic.intradayLevels, the one place
   const c = colsNow();
   return Logic.intradayLevels(c, c.c.length - (chartNow().forming ? 1 : 0));
 }
-function intradayMarks() {
-  const p = intradayPlan(); if (!p) return [];
-  const name = Frames.label(frame);
-  return [
-    { name: "entry", low: p.entryLo, high: p.entry, color: COLORS.accent, fill: COLORS.chart.buy, text: "Buy Zone · " + name + " entry area (untested)", short: "Buy" },
-    { name: "entry-line", low: p.entry, high: p.entry, color: COLORS.accent, width: 1.6, tag: true, text: name + " entry (untested)", short: "Entry" },
-    { name: "stop", low: p.stop, high: p.stop, color: COLORS.avoid, width: 1.6, tag: true, text: name + " stop loss (untested)", short: "SL" },
-    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COLORS.buy, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + num(p.target) + " (untested)", short: "Target" }] : [])];
+// State card shared by stock/crypto/gold-forex; numbers from Logic.planState only.
+function stateCard(st, fmt, note = "") {
+  const pillClass = { WAIT: "wait", READY: "ready", "IN TRADE": "intrade", EXITED: "exited" }[st.state];
+  const head = st.state === "IN TRADE" ? "Entry ho gayi hai (paper) ✓"
+    : st.state === "READY" ? "Entry area mein hai — entry leni hai"
+    : st.state === "EXITED" ? (st.entered ? "Trade band ho gaya (paper)" : "Plan khatam — entry nahi hui")
+    : "Entry abhi nahi hui";
+  const sub = st.entered
+    ? "Entry " + fmt(st.filled.price) + (st.filled.date ? " par, " + niceDate(st.filled.date) : "") + " · Stop " + fmt(st.stop) + " · Target " + fmt(st.target)
+      + (st.state === "EXITED" && st.exitPrice ? " · Exit " + fmt(st.exitPrice) + (st.exitDate ? ", " + niceDate(st.exitDate) : "") : "")
+    : "Entry trigger " + fmt(st.trigger) + " · Stop " + fmt(st.stop) + " · Target " + fmt(st.target);
+  const next = st.why === "split" ? "Split/bonus check pending hai — confirm kiye bina state pakka nahi"
+    : st.state === "IN TRADE" ? fmt(st.target) + " = target ref · " + fmt(st.stop) + " neeche = exit (paper)"
+    : st.state === "EXITED" ? "Naya plan alag se banega — purani entry par kuch nahi karna"
+    : st.state === "READY" ? "Paper entry record karo · " + fmt(st.stop) + " neeche = plan cancel"
+    : st.why === "chase" ? "Price trigger se upar hai — chase mat karo, area " + fmt(st.low) + "–" + fmt(st.trigger) + " mein aaye to entry · " + fmt(st.stop) + " neeche = plan cancel"
+    : st.why === "under-stop" ? "Price stop ke neeche hai — ye plan cancel samjho, naya plan agle din"
+    : fmt(st.trigger) + " upar close = entry leni hai · " + fmt(st.stop) + " neeche = plan cancel";
+  const away = Math.abs(st.distPct) < 0.05 ? (st.entered ? "Price entry par hai" : "Price entry trigger par hai")
+    : (st.entered ? "Price entry se " : "Entry trigger se ") + num(Math.abs(st.distPct), 1) + "% " + (st.distPct > 0 ? "upar" : "neeche");
+  return [el("span", { className: "state-row" },
+      el("span", { className: "state-pill " + pillClass }, st.state), el("strong", {}, head), el("span", { className: "state-sub" }, sub + note + "  ›")),
+    el("span", { className: "state-next" }, el("b", {}, "What next: "), next),
+    el("span", { className: "state-rr" },
+      ...(st.rr ? [el("span", { className: "rr-pill" }, "R:R  1 : " + num(st.rr, 1))] : []),
+      el("span", {}, away + " · " + (st.entered ? "R:R entry se · Solid line + ✓ = entry ho gayi" : "R:R trigger se · Dashed line = plan hai, entry nahi hui")))];
 }
-// One line above the chart: the answer and the two levels. Tap opens the full plan below.
-function showChartAnswer(A) {
+// Stock state card; no plan = WAIT saaf, hidden levels stay hidden.
+function showChartAnswer(A, info = planInfo(A)) {
   const box = $("chartAnswer"); if (!box) return;
   const zone = { buy: "PAPER BUY ZONE", wait: "WAIT", avoid: "AVOID / SELL ZONE", nodata: "NO DATA / TOO OLD" }[A.zone] || "WAIT";
-  let text;
-  if (cardsOff || !look.plan) text = zone; // brake or Plan eye off: no levels anywhere
-  else if (frame === "daily" && A.plan) text = zone + " · Entry " + num(A.plan.high) + " · Stop " + num(A.plan.stop) + " · Target " + num(A.plan.target);
-  else if (isInside()) { const p = intradayPlan(); text = p ? "Daily " + zone + " · " + Frames.label(frame) + " entry " + num(p.entry) + " · Stop " + num(p.stop) + " · Target " + num(p.target) + " (untested)" : zone; }
-  else text = zone + " · Plan levels are on the 1D chart";
-  box.textContent = text + "  ›";
+  if (info && info.st) box.replaceChildren(...stateCard(info.st, v => num(v),
+    (info.untested ? " (" + Frames.label(frame) + ", untested)" : frame === "daily" ? "" : " (daily plan, levels 1D chart par)")));
+  else box.replaceChildren(el("span", { className: "state-row" }, el("span", { className: "state-pill wait" }, "WAIT"),
+    el("strong", {}, "Entry abhi nahi hui"),
+    el("span", { className: "state-sub" }, (cardsOff ? "Brake on hai, plan nahi dikh raha" : !look.plan ? "Plan eye band hai" : zone + " — is chart par entry plan nahi hai") + "  ›")));
   box.hidden = false;
   box.onclick = () => $("answer").scrollIntoView({ block: "start", behavior: "smooth" });
 }
@@ -10310,8 +10415,9 @@ function drawChart() {
     return;
   }
   showFrameNote();
-  const A = answerOf(stock), marks = chartMarks(A), now = chartNow(); showChartAnswer(A);
+  const A = answerOf(stock), info = planInfo(A), marks = chartMarks(A, info), now = chartNow(); showChartAnswer(A, info);
   priceChart.set({ id: [mode, stock.symbol, frame].join("|"), dates: now.dates, series: now.series, type: chartType(), forming: now.forming, volume: look.volume, marks, labels: look.labels,
+    planShade: info && info.st && (frame === "daily" || isInside()) ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
     close: priceOf(stock), spikes: frame === "daily" ? spikes() : null, breakout: look.zones && frame === "daily" ? A.breakout : null, trades: testMarks(),
     averages: averagesHere(), patterns: look.patterns && typeof Patterns !== "undefined" ? Patterns.detect(now.series, frame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [], ...(look.advanced ? chartStudies(A) : {}) });
   const pats = look.patterns && typeof Patterns !== "undefined" ? Patterns.detect(now.series, frame) : [];
@@ -10384,7 +10490,7 @@ $("chartType").addEventListener("change", e => {
 function showChartHelp() {
   $("chartHelp").textContent = "Drag to move, scroll or pinch to zoom, Shift and scroll to move, double-click or double-tap to reset. "
     + "Drag the prices on the right up to make candles taller, down to make them flatter; double-click or double-tap them, or press Auto, to fit again. Tap or hover to read a candle. "
-    + TYPE_HELP[chartType()] + (frame === "daily" ? " A dot over a volume bar marks 2x normal volume or more." : "")
+    + TYPE_HELP[chartType()] + (frame === "daily" ? " Volume bars have the colour of their candle; a triangle marks the biggest spikes." : "")
     + " The eye beside a name above the chart hides or shows it."
     + (look.advanced ? advancedHelp() : "")
     + (frame !== "daily" ? " The averages here count " + (isInside() ? Frames.label(frame) + " candles" : { D: "candles of " + Frames.spec(frame).n + " days", W: "weekly candles", M: "monthly candles" }[Frames.spec(frame).unit]) + "; Risk facts use daily ones." : "")
@@ -10557,7 +10663,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && isFull()) 
 // are one row under it. With a finger the strip stays narrow and scrolls instead.
 const COARSE = window.matchMedia("(pointer: coarse)"), PHONE = window.matchMedia("(max-width: 599px)");
 function fitRail() {
-  const rail = $("drawRail"), tools = rail.querySelectorAll("button"), need = tools.length * tools[0].offsetHeight + 14; // 14: lines between the groups
+  const rail = $("drawRail"), tools = rail.querySelectorAll("button"), need = tools.length * tools[0].offsetHeight + 24; // 24: lines between the groups
   $("chartMain").classList.toggle("two", !COARSE.matches && !PHONE.matches && $("chartBox").offsetHeight < need);
   rail.setAttribute("aria-orientation", PHONE.matches ? "horizontal" : "vertical");
 }
@@ -11118,12 +11224,12 @@ function showAnswer() {
   deal = p && Logic.calculate({ entry: p.entry, stop: p.stop, capital, risk, perOrder: 23.6, turnover: stock.facts.median_turnover_20d });
   const level = (name, label, value, note) => el("div", { className: name }, el("dt", {}, label), el("dd", {}, value), ...(note ? [el("dd", { className: "sub" }, note)] : []));
   $("answerPlan").replaceChildren(...(p ? [el("dl", { className: "levels" },
-    level("", old ? "Entry area on " + date : "Entry area", range(p.low, p.high), old || a.zone === "buy" ? "" : "Only if the price gets there"),
+    level("", old ? "Entry trigger area on " + date : "Entry trigger area", range(p.low, p.high), old || a.zone === "buy" ? "" : "Only if the price gets there"),
     level("stop", "Stop loss", rupees(p.stop), num((1 - p.stop / p.entry) * 100, 1) + "% below entry"),
     level("target", "First target area", rupees(p.target), p.measured ? "No prior resistance above. Reference only: 2x the risk, not a promise" : "Reference, not a promise"),
     deal.error ? level("", "Quantity", "—", deal.error)
       : level("", "Quantity (paper)", num(deal.quantity, 0) + " shares", lossRange(p, deal.quantity) + " lost if the stop hits. A gap down can cost more."),
-    level("", "Risk : Reward", "1 : " + num(p.rr, 1), p.measured ? "Always about 1 : 2 here, because the reference is made from the risk" : "")),
+    level("", "Risk : Reward (entry se)", "1 : " + num(p.rr, 1), p.measured ? "Always about 1 : 2 here, because the reference is made from the risk" : "")),
     el("p", { className: "small muted" }, "Counted from an entry at " + rupees(p.entry) + ". Target basis: " + p.targetBasis + "." + (old ? "" : " Close against the area: " + chaseWords(p.chase) + ".") + (deal.error ? "" : " The higher loss is from an entry at the top of the area, with charges and " + num(Exits.SLIPPAGE) + "% slippage on each side.")), el("p", { className: "small muted", id: "sizeFrom" }, "Quantity from " + moneyWhose() + moneyWords() + ". " + (moneyWhose() === "your " ? "" : "You have not entered yours yet. "), button("Change", openMoney, "link")), ...brokerNote(p)]
     : [el("p", { className: "note" }, cardsOff ? "Entry area: not shown while your drawdown brake is on." : a.blocks.length ? "Entry area: none. No paper plan is made for this share: see the reason above." : a.zone === "avoid" || a.chartZone === "avoid" ? "Entry area: none. There is no paper buy plan while the chart is in this zone." : "No entry, stop or target can be shown here.")]));
   $("exitCard").hidden = index;
@@ -11869,10 +11975,13 @@ const HINTS = { trend: "Trend line: click two points, or drag.", ray: "Ray: clic
   rect: "Rectangle zone: click two corners, or drag.", fib: "Fibonacci: click where the move started, then where it ended.", channel: "Parallel channel: click two points of the first line, then one on the second.",
   note: "Text note: click its place, then type below the chart.", measure: "Measure: click two points, or drag.", long: "Long position: click the entry, then the stop. The target starts at twice the risk.",
   short: "Short position: click the entry, then the stop. The target starts at twice the risk.", anchor: "VWAP start: click the candle it should start from." };
+const toolHelp = () => PHONE.matches ? " Press the tool again to cancel." : " Esc cancels. With the keyboard: Shift and arrows move, Enter places a point.";
+const toolButtons = $("drawTools").querySelectorAll("button"); // in groups
+for (const b of $("drawRail").querySelectorAll("button")) b.setAttribute("aria-label", b.title);
 function showDrawTool(tool) {
-  press($("drawTools"), b => b.dataset.tool === tool);
+  for (const b of toolButtons) b.setAttribute("aria-pressed", String(b.dataset.tool === tool));
   $("drawHint").hidden = !tool;
-  $("drawHint").textContent = tool ? HINTS[tool] + " Esc cancels. With the keyboard: Shift and arrows move, Enter places a point." : "";
+  $("drawHint").textContent = tool ? HINTS[tool] + toolHelp() : "";
 }
 function showDrawButtons() {
   const own = drawings[stock.symbol], { locked } = drawView;
@@ -11911,7 +12020,7 @@ function setDrawView(name, on) {
   drawChart(); showDrawButtons();
 }
 for (const b of $("drawSwitches").children) b.addEventListener("click", () => setDrawView(b.dataset.draw, !drawView[b.dataset.draw]));
-for (const b of $("drawTools").children) b.addEventListener("click", () => priceChart.setTool(priceChart.tool === b.dataset.tool ? null : b.dataset.tool));
+for (const b of toolButtons) b.addEventListener("click", () => priceChart.setTool(priceChart.tool === b.dataset.tool ? null : b.dataset.tool));
 $("drawPick").addEventListener("change", e => priceChart.select(e.target.value || null));
 $("drawText").addEventListener("input", e => { if (priceChart.picked) changeDrawing(priceChart.picked, null, { text: e.target.value }); });
 $("drawText").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); priceChart.select(null); $("chartTop").focus({ preventScroll: true }); } });
@@ -14961,22 +15070,21 @@ let coinLeftEnd = { id: "", t: 0 };
 function coinPlan(s) { // entry/stop/target from last 30 completed candles, untested; levels: Logic.intradayLevels
   return Logic.intradayLevels(s.cols, s.done);
 }
-function coinPlanMarks(s) { // clean chart: blue entry line + red stop line, two tags, no words inside
-  const p = coinPlan(s); if (!p) return [];
-  const f = coinLook.frame;
-  return [{ name: "entry", low: p.entryLo, high: p.entry, color: COIN_COLORS.sma20, fill: COIN_COLORS.chart.buy, text: "Buy Zone · " + f + " entry area (untested)", short: "Buy" },
-    { name: "entry-line", low: p.entry, high: p.entry, color: COIN_COLORS.sma20, width: 1.6, tag: true, text: f + " entry (untested)", short: "Entry" },
-    { name: "stop", low: p.stop, high: p.stop, color: COIN_COLORS.avoid, width: 1.6, tag: true, text: f + " stop loss (untested)", short: "SL" },
-    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COIN_COLORS.buy || COIN_COLORS.sma20, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + coinNum(p.target, 0) + " (untested)", short: "Target" }] : [])];
+// Crypto state: no paper record, so WAIT or READY (price in entry area), never IN TRADE.
+function coinPlanInfo(s) {
+  const p = coinPlan(s); if (!p) return null;
+  const price = coinLast();
+  return { low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, untested: true,
+    st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry }) };
 }
+const coinPlanColors = () => ({ accent: COIN_COLORS.sma20, avoid: COIN_COLORS.avoid, buy: COIN_COLORS.buy || COIN_COLORS.sma20, chart: COIN_COLORS.chart });
 $("coinLabelsBtn").addEventListener("click", () => { look.labels = !look.labels; saveLook(); showCoin(); });
-function showCoinAnswer(s) {
+function showCoinAnswer(s, info) {
   const box = $("coinAnswer"); if (!box) return;
   $("coinLabelsBtn").setAttribute("aria-pressed", String(look.labels));
-  const p = coinPlan(s);
-  box.hidden = !p;
-  if (!p) return;
-  box.textContent = "WAIT · " + coinLook.frame + " entry " + coinNum(p.entry, 0) + " · Stop " + coinNum(p.stop, 0) + " · Target " + coinNum(p.target, 0) + " (untested)  ›";
+  box.hidden = !(info && info.st);
+  if (!info || !info.st) return;
+  box.replaceChildren(...stateCard(info.st, v => coinNum(v, Math.abs(v) >= 100 ? 0 : 2), " (" + coinLook.frame + ", untested)"));
   box.onclick = () => $("coinPanel").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 function drawCoin() {
@@ -14999,12 +15107,13 @@ function drawCoin() {
   $("coinBox").style.setProperty("--panes", panes.length);
   const before = coinLeftEnd.id === COIN.id ? CoinDraw.placeOf(coinLeftEnd.t, s.times, s.ms) : 0;
   coinLeftEnd = { id: COIN.id, t: s.times[0] };
-  const drawn = coinHas("drawn") ? placedCoinDrawings() : [], line = coinStopLine(), live = coinStateNow() === "LIVE";
+  const drawn = coinHas("drawn") ? placedCoinDrawings() : [], line = coinStopLine(), live = coinStateNow() === "LIVE", info = coinPlanInfo(s);
   coinChart.set({ id: COIN.id, before, dates: s.dates, series: s.cols, type: coinLook.type, forming: s.forming, volume: coinLook.studies.volume, labels: look.labels, close, averages, bands, panes, heat: coinHas("heat") ? coinHeat : null, events: coinHas("events") ? coinEventMarks(s) : null,
-    marks: [...coinZoneMarks(), ...coinPlanMarks(s), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, color: d.color, dash: d.dash, width: d.width, loose: true, tag: true })), { name: "price", low: close, high: close, color: live ? COIN_COLORS.accent : COIN_COLORS.ink, dash: [3, 3], tag: true }],
+    planShade: info && info.st ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
+    marks: [...coinZoneMarks(), ...planMarks(info, coinPlanColors(), v => coinNum(v, 0), " (untested)"), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, color: d.color, dash: d.dash, width: d.width, loose: true, tag: true })), { name: "price", low: close, high: close, color: live ? COIN_COLORS.accent : COIN_COLORS.ink, dash: [1, 4], tag: true }],
     patterns: coinHas("patterns") && typeof Patterns !== "undefined" ? Patterns.detect(s.cols, coinLook.frame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [], drawings: [...drawn.map(d => ({ ...d, tagged: d.type === "level" })), ...line.drawings] });
   if (coinShownFor !== COIN.id) { coinShownFor = COIN.id; coinChart.show(coinCount()); const took = Math.round(performance.now() - coinTiming.asked); if (coinTiming.first === null) coinTiming.first = took; else coinTiming.change = took; }
-  showCoinAnswer(s); showCoinRead(coinChart.cursor);
+  showCoinAnswer(s, info); showCoinRead(coinChart.cursor);
 }
 const coinCount = () => window.innerWidth < 600 ? 60 : 150;
 function resetCoin() { coinChart.autoScale(); coinChart.show(coinCount(), true); }
@@ -15060,10 +15169,9 @@ function useCoinTool(id, hold = false) {
 }
 const coinToolButton = (id, name, press, more = {}) => { const b = button("", press, ""); setIcon(b, more.icon || id, name); if (more.id) b.id = more.id; else b.dataset.coinTool = id; return b; };
 $("coinTools").replaceChildren(
-  el("div", { className: "group" }, ...Object.keys(COIN_TOOLS).filter(id => id !== "stop").map(id => coinToolButton(id, Draw.NAMES[id], () => useCoinTool(id)))),
+  ...[["trend", "ray", "level", "vline", "channel"], ["rect", "fib", "note"], ["measure", "stop"]].map(ids => el("div", { className: "group" }, ...ids.map(id => coinToolButton(id, id === "stop" ? "Stop line, on paper" : Draw.NAMES[id] + ({ trend: " (Alt+T)", level: " (Alt+H)", vline: " (Alt+V)", fib: " (Alt+F)" }[id] || ""), () => useCoinTool(id), id === "stop" ? { icon: "risk" } : {})))),
   el("div", { className: "group" }, coinToolButton("", "Magnet: new points snap to open, high, low or close. Ctrl held turns it round", () => { coinLook.magnet = !coinLook.magnet; keepCoin("view", coinLook); showCoinTools(); }, { icon: "magnet", id: "coinMagnet" }),
     coinToolButton("", "Undo (Ctrl+Z)", () => stepCoin("undo"), { icon: "undo", id: "coinUndo" }), coinToolButton("", "Redo (Ctrl+Shift+Z)", () => stepCoin("redo"), { icon: "undo", id: "coinRedo" }), coinToolButton("", "Show hidden drawings", () => changeCoinDrawings(coinItems().map(d => ({ ...d, look: { ...d.look, hide: false } }))), { icon: "eye", id: "coinUnhide" })),
-  el("div", { className: "group" }, coinToolButton("stop", "Stop line, on paper", () => useCoinTool("stop"), { icon: "risk" })),
   el("div", { className: "group" }, coinToolButton("", "Delete the selected line or drawing", () => deleteCoinDrawing(coinChart.picked), { icon: "cross", id: "coinDelete" }), coinToolButton("", "Clear all drawings of this exchange and pair", clearCoinDrawings, { icon: "trash", id: "coinClear" })));
 for (const b of $("coinTools").querySelectorAll("[data-coin-tool]")) b.addEventListener("dblclick", () => useCoinTool(b.dataset.coinTool, true)); // stays active
 const coinItems = () => coinDrawn[coinPairKey()] || [];
@@ -15119,7 +15227,7 @@ function showCoinTools() {
   $("coinDelete").disabled = picked !== COIN_STOP && !(chosen && !chosen.look.lock);
   $("coinClear").disabled = !items.some(d => !d.look.lock);
   $("coinHint").hidden = !tool;
-  sayCoin("coinHint", tool ? COIN_TOOLS[tool] + (coinHold ? " Stays active until Esc." : "") + " Esc cancels. With the keyboard: Shift and arrows move, Enter places a point." : "");
+  sayCoin("coinHint", tool ? COIN_TOOLS[tool] + (coinHold ? " Stays active until Esc." : "") + toolHelp() : "");
   showCoinBar(chosen);
 }
 $("coinTop").addEventListener("keydown", e => {
@@ -15168,13 +15276,14 @@ function fxPlan(candles) { // entry/stop/target from last 30 completed candles, 
   const done = candles.filter(c => !c.open);
   return Logic.intradayLevels({ h: done.map(c => c.h), l: done.map(c => c.l), c: done.map(c => c.c) }, done.length, 1);
 }
-function fxMarks(candles) { // clean chart: blue entry line + red stop line, two tags, no words inside
-  const p = fxPlan(candles); if (!p) return [];
-  return [{ name: "entry", low: p.entryLo, high: p.entry, color: COIN_COLORS.sma20, fill: COIN_COLORS.chart.buy, text: "Buy Zone · " + fxFrame + " entry area (untested)", short: "Buy" },
-    { name: "entry-line", low: p.entry, high: p.entry, color: COIN_COLORS.sma20, width: 1.6, tag: true, text: fxFrame + " entry (untested)", short: "Entry" },
-    { name: "stop", low: p.stop, high: p.stop, color: COIN_COLORS.avoid, width: 1.6, tag: true, text: fxFrame + " stop loss (untested)", short: "SL" },
-    ...(look.labels ? [{ name: "target", low: p.target, high: p.target, color: COIN_COLORS.buy || COIN_COLORS.sma20, dash: [6, 4], width: 1.6, tag: true, text: "Target / Sell Zone " + p.target.toFixed(2) + " (untested)", short: "Target" }] : [])];
+// Gold/forex state: no paper record, so WAIT or READY, never IN TRADE.
+function fxPlanInfo(candles) {
+  const p = fxPlan(candles); if (!p) return null;
+  const price = candles[candles.length - 1].c;
+  return { low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, untested: true,
+    st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry }) };
 }
+let fxShownFor = "";
 async function fxLoad() {
   if (view !== "crypto" || document.hidden || !coinYes || location.protocol === "file:") { $("fxState").textContent = "Load prices above first, then Gold/Forex loads here."; return; }
   try {
@@ -15184,18 +15293,21 @@ async function fxLoad() {
     const series = { o: cols.o.map(v => v / 1000), h: cols.h.map(v => v / 1000), l: cols.l.map(v => v / 1000), c: cols.c.map(v => v / 1000), v: cols.v.map(v => v || 0) };
     const dates = bars.candles.map(c => Forex.keyOf(c.t, fxFrame));
     const last = bars.candles[bars.candles.length - 1];
+    const info = fxPlanInfo(bars.candles);
     fxChart.set({ id: fxSymbol + "|" + fxFrame, dates, series, type: "candles", forming: Boolean(last && last.open), volume: true, labels: look.labels,
-      marks: [...fxMarks(bars.candles), { name: "price", low: last.c, high: last.c, color: COIN_COLORS.accent, dash: [3, 3], tag: true }],
+      planShade: info && info.st ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
+      marks: [...planMarks(info, coinPlanColors(), v => v.toFixed(2), " (untested)"), { name: "price", low: last.c, high: last.c, color: COIN_COLORS.accent, dash: [1, 4], tag: true }],
       close: last.c, averages: [], patterns: fxPatterns && typeof Patterns !== "undefined" ? Patterns.detect(series, fxFrame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [] });
-    const info = Forex.INFO[fxSymbol];
-    $("fxTitle").textContent = info.name + " — " + info.pair;
-    $("fxPrice").textContent = fxTick ? fxTick.price.toLocaleString("en-IN", { maximumFractionDigits: 3 }) + " " + info.quote : last.c.toFixed(3);
+    if (fxShownFor !== fxSymbol + "|" + fxFrame) { fxShownFor = fxSymbol + "|" + fxFrame; fxChart.show(90); }
+    const info2 = Forex.INFO[fxSymbol];
+    $("fxTitle").textContent = info2.name + " — " + info2.pair;
+    $("fxPrice").textContent = fxTick ? fxTick.price.toLocaleString("en-IN", { maximumFractionDigits: 3 }) + " " + info2.quote : last.c.toFixed(3);
     $("fxState").textContent = fxTick ? Forex.words(fxTick, Date.now()) : "Last candle " + Forex.istText(last.t) + " IST";
     $("fxNote").textContent = Forex.SOURCE.words + " " + Forex.TICK_LABEL + ". For education purpose only.";
-    const fp = fxPlan(bars.candles), fb = $("fxAnswer");
-    fb.hidden = !fp;
-    if (fp) { fb.textContent = "WAIT · " + fxFrame + " entry " + fp.entry.toFixed(2) + " · Stop " + fp.stop.toFixed(2) + " · Target ref " + fp.target.toFixed(2) + " (untested)  ›"; fb.onclick = () => $("fxNote").scrollIntoView({ block: "center", behavior: "smooth" }); }
-    $("fxError").hidden = true; $("fxChartWrap").hidden = false;
+    const fb = $("fxAnswer");
+    fb.hidden = !(info && info.st);
+    if (info && info.st) { fb.replaceChildren(...stateCard(info.st, v => v.toFixed(2), " (" + fxFrame + ", untested)")); fb.onclick = () => $("fxNote").scrollIntoView({ block: "center", behavior: "smooth" }); }
+    $("fxError").hidden = true; $("fxChartWrap").hidden = false; fxChart.resize(); // pehli baar wrap hidden tha: canvas 0 size par bana tha, ab asal size par banao
   } catch (e) {
     $("fxAnswer").hidden = true; // never leave the last symbol's levels standing
     $("fxError").hidden = false;
@@ -15213,6 +15325,7 @@ $("fxFrames").replaceChildren(...Object.keys(Forex.FRAMES).map(f => { const b = 
 $("fxPatternBtn").addEventListener("click", () => { fxPatterns = !fxPatterns; fxButtons(); fxLoad(); });
 $("fxLabelsBtn").addEventListener("click", () => { look.labels = !look.labels; saveLook(); fxButtons(); fxLoad(); });
 fxButtons();
+new ResizeObserver(() => fxChart.resize()).observe($("fxBox"));
 setInterval(() => { if (view === "crypto" && !document.hidden) fxLoad(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "crypto") fxLoad(); });
 
