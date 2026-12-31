@@ -5408,7 +5408,7 @@ const DJ = (() => {
   const OPEN = 555, LIST = 560, MARK = 565, CUT = 630, END = 930, STEP = 5; // minutes of the day: 9:15, 9:20, 9:25, 10:30, 15:30. END is CHOSEN
   const WATCH = 20, KEEP = 60, DAYS = 120; // CHOSEN: shares watched, movers kept in a record, days kept
   const IST = 5.5 * 3600000, DAY = 86400000;
-  const LABELS = { paper: "PAPER", noOi: "OI not checked \u2014 no OI snapshot in this browser. This does not block the rank or the setup; no share is counted as OI-passed.", past: "Past performance is no guarantee of future results.", small: "Small sample. It proves nothing.",
+  const LABELS = { paper: "PAPER", noOi: "OI not checked \u2014 Upstox gave no usable OI for this share against the trading day before. This does not block the rank or the setup; no share is counted as OI-passed.", past: "Past performance is no guarantee of future results.", small: "Small sample. It proves nothing.",
     rankBasis: "Rank basis, real numbers only, no score and no probability: 1) the 9:25 level already broken in the move's direction first, 2) the bigger move at 9:20, 3) the smaller distance still left to the 9:25 level, 4) the bigger volume of the first 10 minutes against the same 10 minutes on the previous days in the data. OI not checked never blocks a rank and is labelled on every share. Paper and education only; a rank is not a guarantee and not a recommendation." };
   const real = v => typeof v === "number" && Number.isFinite(v), good = v => real(v) && v > 0, neat = v => Math.round(v * 1e6) / 1e6;
   const change = (now, was) => good(now) && good(was) ? neat((now / was - 1) * 100) : null; // rounded, so that exactly 2% is 2%
@@ -14004,7 +14004,7 @@ function tickSectors() { if (view === "home" && isLive()) { showSectors(); fillS
 // The page "DJ Strategies" (Home > DJ Strategies): the Morning Momentum Filter, the DJ Stocks of a chosen day, and the backtest of a range.
 // The rules are in ui_dj.js. Paper only: nothing here can place an order, and no zone, plan or alert of the page reads anything from it.
 // It works in Live mode with Upstox, while the page is open: 9:20 list, 9:25 levels, breaks until 10:30, exits, end of the day. The records
-// (one for each day) are saved with the profile and synced like paper trades. OI snapshots stay in this browser.
+// (one for each day) are saved with the profile and synced like paper trades. OI totals fetched for a day are kept in this browser only to save requests.
 const djKey = "stock-terminal.dj.live", djOiKey = "stock-terminal.djoi", DJ_OI = "current_month", DJ_LANES = 4, DJ_FIRST = "2022-02-01", DJ_RANGE = 160; // Upstox has minutes from January 2022; DJ_RANGE: calendar days in one run (about 5 months)
 let djShares = DATA.fno.shares, djGap = 150; // ms between the requests of a backtest: under 500 a minute
 let djText, djRev = 0, djList = [], djBusy = "", djJob = null, djWork = null, djPick = "", djSeen = "", djDaily = new Map(), djProgress = "";
@@ -14076,14 +14076,28 @@ async function djOi(symbol, day, price, by) {
   const s = Morning.summary(await by.marketOi({ key: itemOf(symbol).key, expiry: DJ_OI }, day));
   return s.expiry && s.calls + s.puts > 0 && !missing(price) && Morning.fits(s, price) ? { total: s.calls + s.puts, expiry: s.expiry } : null;
 }
+// OI change of a day against the trading day before it. Upstox's OI answer takes a date, so yesterday's OI is
+// asked for today: no snapshot had to be saved yesterday and the browser did not have to be open after 15:45.
+// A snapshot already in this browser is used first, and a base total fetched here is kept as one, to save requests.
+// -> % or null (not checked, never counted as passed).
+async function djOiChange(symbol, day, base, price, by) {
+  const store = DJ.readOi(readJson(djOiKey));
+  let was = DJ.oiOf(store, base, symbol);
+  if (!was) {
+    was = await djOi(symbol, base, price, by).catch(() => null);
+    if (was) { store.days[base] = store.days[base] || { at: Date.now(), rows: {} }; store.days[base].rows[symbol] = [was.total, was.expiry]; save(djOiKey, DJ.readOi(store)); }
+  }
+  if (!was) return null;
+  return DJ.oiChange(await djOi(symbol, day, price, by).catch(() => null), was);
+}
 async function djMakeList(day, job) {
   const items = djShares.map(itemOf).filter(Boolean), got = await djQuotes(items, job);
   if (!got) return;
   const m = DJ.movers(djShares.map(symbol => { const q = got.quotes[symbol]; return { symbol, price: q && q.volume !== 0 ? q.price : null, previous: q ? q.previous : null }; })); // no trade today: no price of today
   if (!m.known) throw new Live.LiveError("empty", "No prices");
-  const base = Morning.previousSession(day, CAL), store = DJ.readOi(readJson(djOiKey)), known = m.rows.filter(s => DJ.oiOf(store, base, s.symbol));
+  const base = Morning.previousSession(day, CAL);
   let any = false;
-  if (known.length) await djEach(known, async s => { const pct = DJ.oiChange(await djOi(s.symbol, day, s.price, job.client), DJ.oiOf(store, base, s.symbol)); if (pct !== null) { s.oi = pct; any = true; } }).catch(() => 0); // without it the check is skipped, and said
+  await djEach(m.rows, async s => { const pct = await djOiChange(s.symbol, day, base, s.price, job.client); if (pct !== null) { s.oi = pct; any = true; } }).catch(() => 0); // without it the check is skipped, and said
   if (djOn(job)) djStore({ day, made: "live", at: got.at, total: m.total, known: m.known, more: m.more, nifty: null, expiry: DJ.nearExpiry(day, DATA.fno.expiries, CAL), base: any ? base : null, done: false, stocks: m.rows });
 }
 // Today, opened after 9:25: the same list, worked out from today's own candles (the 9:20 price is the close of the first
@@ -14131,11 +14145,11 @@ async function djBuildToday(day, job, slot) {
   try { nifty = DJ.completed(await job.client.barsToday(Live.NIFTY, 5), day, Date.now()); } catch (e) { if (["token", "rate", "budget"].includes(djError(e).kind)) throw e; }
   if (!DJ.first(nifty, day) && ++job.tries < 4 && !found.length) { job.retryAt = Date.now() + 15000; return; } // a candle can come late; the list is not held for it
   job.tries = 0;
-  const base = Morning.previousSession(day, CAL), store = DJ.readOi(readJson(djOiKey));
+  const base = Morning.previousSession(day, CAL);
   let anyOi = false;
   const shares = found.map(s => ({ ...s, bars: bars.get(s.symbol) || [] }));
-  await djEach(shares.filter(s => DJ.oiOf(store, base, s.symbol)), async s => {
-    const first = s.bars.find(c => c.date === day), pct = first ? DJ.oiChange(await djOi(s.symbol, day, first.close, job.client), DJ.oiOf(store, base, s.symbol)) : null;
+  await djEach(shares, async s => {
+    const first = s.bars.find(c => c.date === day), pct = first ? await djOiChange(s.symbol, day, base, first.close, job.client) : null;
     if (pct !== null) { s.oi = pct; anyOi = true; }
   }, { on: () => djOn(job) }).catch(() => 0); // without it the check is skipped, and said
   if (!djOn(job)) return;
@@ -14276,7 +14290,13 @@ async function djRunRange(from, to) {
     const made = [], empty = [];
     for (const [day, d] of days) {
       if (!d.known || !DJ.first(nifty, day)) { empty.push(day); continue; }
-      made.push(DJ.rebuild(day, { shares: d.found.map(s => ({ ...s, bars: bars.get(s.symbol) || [] })), total: djShares.length, known: d.known, nifty, expiry: DJ.nearExpiry(day, DATA.fno.expiries, CAL), now: Date.now() }));
+      // OI of that day against the trading day before it, asked from Upstox by date, only for the shares that may
+      // have moved. Where Upstox gives none, the check is skipped and said, never counted as passed.
+      const base = Morning.previousSession(day, CAL), shares = d.found.map(s => ({ ...s, bars: bars.get(s.symbol) || [] }));
+      let anyOi = false;
+      await djEach(shares, async s => { const c = s.bars.find(x => x.date === day), pct = c ? await djOiChange(s.symbol, day, base, c.close, mine) : null; if (pct !== null) { s.oi = pct; anyOi = true; } }, { on }).catch(() => 0);
+      if (!on()) return;
+      made.push(DJ.rebuild(day, { shares, total: djShares.length, known: d.known, nifty, expiry: DJ.nearExpiry(day, DATA.fno.expiries, CAL), now: Date.now(), base: anyOi ? base : null }));
     }
     if (made.length) djStore(...made);
     work.note = counted(made.length, "day") + " worked out and saved." + (empty.length ? " No usable candles for " + empty.map(niceDate).join(", ") + ", so nothing was saved for " + (empty.length === 1 ? "it" : "them") + "." : "") + (saveFailed ? " The browser did not save this." : "");
@@ -14364,8 +14384,7 @@ function djStateNow() {
   return { tag, rec: rec || null, nodes: [el("p", {}, el("strong", {}, words)), ...(p.known ? [] : [warnNote("The holiday list of this page has ended, so today may be a holiday.")]),
     ...(p.phase === "watch" && rec && rec.stocks.some(s => s.out === "" && !s.entry) ? [djSmall(next === null ? "New prices wait, because this app's own limit of requests is near. Candles are still read every 5 minutes." : "Not a stream: prices are asked for about every " + next / 1000 + " s, so a break can be seen that much late, plus the time of the request. Every 5 minutes the finished candles are checked too.")] : []),
     ...(djProgress ? [el("p", { className: "small", role: "status" }, djProgress + ".")] : []), ...(rec && rec.skipped ? [djSmall(rec.skipped + " share(s) were skipped: no usable price came back for them. The rest of the list is below.")] : []), ...(djJob && djJob.error ? [warnNote(Live.explain(djJob.error).join(". ") + (rec ? " What was found before stays below." : " No list is shown in its place. It is tried again by itself."))] : []),
-    djSmall(off && off !== "done" ? "OI data not available: Upstox gave no usable open interest for single shares (" + Live.explain(off)[0].toLowerCase() + "). It is tried again tomorrow." : today ? "OI snapshot of today: " + today + " of " + djShares.length + " shares saved, for the next trading day."
-      : oi ? "OI snapshot of " + niceDate(p.previous) + ": " + oi + " of " + djShares.length + " shares saved in this browser." : "No OI snapshot of " + niceDate(p.previous) + " in this browser, so the OI check is skipped for today. The list below is still shown, and no share is counted as having passed the OI check. A snapshot is saved after 15:45 or before the next 9:15, if this page is open in Live mode.")] };
+    djSmall(off && off !== "done" ? "OI data not available: Upstox gave no usable open interest for single shares (" + Live.explain(off)[0].toLowerCase() + "). It is tried again tomorrow." : "OI check: today's open interest against " + niceDate(p.previous) + " (the trading day before), asked from Upstox by date for the shares in the list. No snapshot had to be saved yesterday. Where Upstox gives no OI for a share, it says OI not checked and is never counted as passed.")] };
 }
 function djWorkNodes(from, to) {
   const w = djWork;
@@ -14411,13 +14430,13 @@ function djRangeNodes() {
 function djRuleNodes() {
   const li = text => el("li", {}, text);
   return [el("ul", { className: "list small" },
-    li("9:20: NSE shares with futures that are 2% or more above or below the close before. Where an OI snapshot of the trading day before is in this browser, open interest must also have risen 7% or more (all calls and puts of the nearest monthly expiry together). Where there is no snapshot, the OI check is not done: the share is still ranked and can still be a PAPER setup, labelled \u201cOI not checked\u201d and never counted as OI-passed."),
+    li("9:20: NSE shares with futures that are 2% or more above or below the close before. Open interest must also have risen 7% or more against the trading day before (all calls and puts of the nearest monthly expiry together, asked from Upstox by date, so nothing had to be saved yesterday). Where Upstox gives no OI for a share, the OI check is not done: the share is still ranked and can still be a PAPER setup, labelled \u201cOI not checked\u201d and never counted as OI-passed."),
     li("9:25: Nifty's first 10 minutes, 9:15 to 9:25. Green: gainers and losers. Red: losers only. Unchanged: nothing. A share that has given back half of its move is left out."),
     li("Entry, PAPER: until 10:30, the first price above the 9:25 high (long) or below the 9:25 low (short). One entry for a share and day. None within 2 trading days of a monthly expiry."),
     li("Exit, PAPER: two 5-minute candles in a row close beyond the 8 SMA against the position. The average of the last 8 closes is the 8 SMA.")),
     el("p", { className: "small" }, el("strong", {}, "Top 5 rank. "), DJ.LABELS.rankBasis + " Shares below the Top 5 and shares left out are shown without a rank, as information only. Top Gainers are the 5 biggest gainers at 9:20, ranked 1 to 5 as information."),
     el("p", { className: "small" }, el("strong", {}, "Chosen here, untested: "), "5-minute candles for the exit, closes of the day before in the average, counting from the candle after the entry, an exit at 15:30 at the latest, at most " + DJ.WATCH + " watched shares, trading days for the expiry rule, what happens with an unchanged Nifty, and the rank order above. A share whose OI could not be checked is still followed and ranked, but marked and never counted as passed."),
-    el("p", { className: "small" }, "The filter comes from a public video that gave no test, no costs and no losses in full. Its claims were not checked and are not repeated here. The newest " + DJ.DAYS + " days are kept. They are saved with your profile, in the backup and in the cloud if you use it. OI snapshots stay in this browser. Shares with futures: " + djShares.length + ", from Upstox's public list of " + niceDate(DATA.fno.as_of) + ".")];
+    el("p", { className: "small" }, "The filter comes from a public video that gave no test, no costs and no losses in full. Its claims were not checked and are not repeated here. The newest " + DJ.DAYS + " days are kept. They are saved with your profile, in the backup and in the cloud if you use it. OI totals fetched for a day are kept in this browser only to save requests. Shares with futures: " + djShares.length + ", from Upstox's public list of " + niceDate(DATA.fno.as_of) + ".")];
 }
 
 // ---------- drawing: only while it can be seen, and only what changed ----------
