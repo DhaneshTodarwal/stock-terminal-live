@@ -73,7 +73,7 @@ showTheme(themeOf(savedHere("theme")));
   --ch-line: #3c3a36; --ch-area: rgba(60,58,54,.1); --ch-grid: #f4f0e9; --ch-axis: #ddd5c8; --ch-spike: #5e5a52; --ch-cross: #8f877a;
   --ch-label: rgba(255,255,255,.9); --ch-forming: rgba(94,90,82,.09); --ch-demand: rgba(8,115,74,.12); --ch-supply: rgba(173,31,54,.1); --ch-buy: rgba(230,198,162,.85); --ch-wait: rgba(94,90,82,.16);
   --ch-gain: rgba(8,115,74,.13); --ch-risk: rgba(173,31,54,.12); --ch-shape: rgba(94,90,82,.09); --ch-band: #857d70; --ch-bb: rgba(94,90,82,.07); --ch-atr: rgba(94,90,82,.05);
-  --ch-value: #6b665d; --ch-poc: #45423c; --ch-most: rgba(94,90,82,.42); --ch-inside: rgba(94,90,82,.24); --ch-outside: rgba(94,90,82,.12); --ch-heat: #8a4a72;
+  --ch-value: #6b665d; --ch-poc: #45423c; --ch-most: rgba(94,90,82,.42); --ch-inside: rgba(94,90,82,.24); --ch-outside: rgba(94,90,82,.12); --ch-heat: #5e5a52;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
   --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px; --t-xl: 22px; --t-2xl: 28px;
   --r: 6px; --r-card: 12px; --control: 32px;
@@ -101,7 +101,7 @@ showTheme(themeOf(savedHere("theme")));
   --ch-line: #d3d0ca; --ch-area: rgba(211,208,202,.1); --ch-grid: #262a2f; --ch-axis: #3a3d43; --ch-spike: #aba8a1; --ch-cross: #8f8d88;
   --ch-label: rgba(30,33,38,.88); --ch-forming: rgba(211,208,202,.1); --ch-demand: rgba(79,203,149,.16); --ch-supply: rgba(255,143,148,.14); --ch-buy: rgba(119,89,47,.85); --ch-wait: rgba(171,168,161,.2);
   --ch-gain: rgba(79,203,149,.17); --ch-risk: rgba(255,143,148,.15); --ch-shape: rgba(211,208,202,.1); --ch-band: #94918b; --ch-bb: rgba(171,168,161,.08); --ch-atr: rgba(171,168,161,.08);
-  --ch-value: #9f9c96; --ch-poc: #d3d0ca; --ch-most: rgba(171,168,161,.44); --ch-inside: rgba(171,168,161,.25); --ch-outside: rgba(171,168,161,.13); --ch-heat: #d79abf;
+  --ch-value: #9f9c96; --ch-poc: #d3d0ca; --ch-most: rgba(171,168,161,.44); --ch-inside: rgba(171,168,161,.25); --ch-outside: rgba(171,168,161,.13); --ch-heat: #aba8a1;
 }
 /* While the theme changes, one animation moves the colours above for the whole page; the own transitions of the parts would lag behind it. */
 .theming *, .theming *::before, .theming *::after { transition: none !important; }
@@ -321,15 +321,15 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 .readout { min-height: 18px; font-size: 12px; line-height: 18px; }
 .chart-answer { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sunken); border: 1px solid var(--line, #ccc); border-radius: 10px; padding: 8px 12px; margin: 4px 0; cursor: pointer; line-height: 1.35; }
 /* Option A state card: WAIT/READY/IN TRADE/EXITED, What next, R:R pill + distance. */
-.state-row, .state-next, .state-rr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.state-row, .state-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .state-next { margin-top: 6px; padding: 6px 8px; border-radius: var(--r); background: var(--wait-wash); font-weight: 500; font-size: 13px; }
-.state-rr { margin-top: 6px; font-weight: 500; font-size: 13px; color: var(--muted); }
+.state-rr { display: block; margin-top: 6px; font-weight: 500; font-size: 13px; color: var(--muted); }
 .state-sub { font-weight: 500; font-size: 13px; color: var(--muted); }
 .state-pill, .rr-pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
 .state-pill.wait { background: var(--wait-wash); color: var(--wait); border: 1px solid var(--wait-line); }
 .state-pill.ready, .state-pill.intrade { background: var(--buy-wash); color: var(--buy); border: 1px solid var(--buy-line); }
 .state-pill.exited { background: var(--none-wash); color: var(--none); border: 1px solid var(--none-line); }
-.rr-pill { background: var(--buy); color: var(--on-fill); }
+.rr-pill { margin-right: 6px; background: var(--buy); color: var(--on-fill); }
 .readout div { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .readout span { color: var(--muted); } .readout strong { color: var(--ink); font-weight: 500; } .readout strong.gain { color: var(--buy); } .readout strong.loss { color: var(--avoid); }
 .swatch { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
@@ -340,7 +340,7 @@ body[data-mode=live] .tag { border-color: var(--tag-line); background: var(--acc
 @media (hover: hover) { .eye:hover { background: var(--none-wash); } }
 .eye:focus-visible { outline-offset: -2px; }
 .eye .swatch { margin: 0; height: 3px; } .eye-icon { display: inline-flex; color: var(--muted); }
-:is(.eye, .coin-eyes .btn)[aria-pressed=true] .icon:last-child, :is(.eye, .coin-eyes .btn)[aria-pressed=false] .icon:first-child { display: none; }
+.eye[aria-pressed=true] .icon:last-child, .eye[aria-pressed=false] .icon:first-child { display: none; }
 .legend-item.off .eye { color: var(--dim); } .legend-item.off .eye > span:last-child { text-decoration: line-through; } .legend-item.off .swatch { opacity: .35; }
 .chart-box { --base: clamp(390px, calc(100vh - 354px), 680px); position: relative; height: calc(var(--chart-h, var(--base)) + var(--panes, 0) * 84px); overflow: hidden; }
 /* Drawing tools in a strip at the left. It takes its place from the width, never from the height, and never makes the chart taller. */
@@ -415,8 +415,8 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
 .line-facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--s3); margin: var(--s2) 0; font-size: var(--t-sm); } .line-facts dt { color: var(--muted); }
 #coinDesk { display: grid; gap: var(--s4); align-items: start; } #coinDesk > * { min-width: 0; }
 #coinChart .chart-head { flex-wrap: wrap; gap: var(--s2); } #coinChart .chart-head h2 { order: -1; }
-.coin-layers { margin: 0; } #coinPresetRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding-bottom: var(--s2); } #coinOwn:empty { display: none; }
-#coinPresetRow > * { min-width: 0; max-width: 100%; } #coinLayerBox { margin: 0; } #coinLayerBox[open] { flex-basis: 100%; }
+:is(#coinPresetRow, .layer-row) { position: relative; } #coinPresetRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding-bottom: var(--s2); } #coinOwn:empty { display: none; }
+#coinPresetRow > * { min-width: 0; max-width: 100%; }
 #coinRead { overflow: hidden; } #coinRead div { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .coin-bar { position: absolute; z-index: 1; left: 6px; top: 6px; max-width: calc(100% - 76px); display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); } .coin-bar::-webkit-scrollbar { display: none; }
 .coin-bar .btn { flex: none; border-color: transparent; padding: 0 6px; font-size: var(--t-sm); } .coin-bar .btn[aria-pressed=true] { background: var(--accent-wash); border-color: var(--accent-line); } .coin-bar input { width: 170px; flex: none; } .ink-dot { width: 14px; height: 14px; border-radius: 50%; }
@@ -434,26 +434,36 @@ body[data-view=crypto][data-mode] .strip { background: var(--none-wash); border-
 #coinEventList li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s2); padding: 8px 0; border-bottom: 1px solid var(--line); } #coinEventList li > :nth-child(n+3) { grid-column: 1 / -1; } .event-left { color: var(--link); white-space: nowrap; }
 #coinPanel a { color: var(--link); }
 @media (min-width: 1010px) { #coinDesk { grid-template-columns: minmax(0, 1fr) 320px; } }
-#coinChart.full .chart-head { position: static; padding: 6px var(--s2) 0; } #coinChart.full .tools { margin-right: 0; } #coinChart.full #coinPresetRow { padding: 0 var(--s2) 4px; } #coinChart.full #coinLayerBox[open] { max-height: 40vh; overflow: auto; }
+#coinChart.full .chart-head { position: static; padding: 6px var(--s2) 0; } #coinChart.full .tools { margin-right: 0; } #coinChart.full #coinPresetRow { padding: 0 var(--s2) 4px; }
 @media (max-width: 599px) {
   body[data-view=crypto] .page-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .coin-row { gap: 2px var(--s3); } #coinPrice { font-size: 24px; line-height: 30px; } #coinLeft { margin-left: 0; } #coinWhen { order: 1; }
   #coinChart .chart-head { flex-wrap: nowrap; padding: 6px var(--s2) 4px; } #coinChart .chart-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #coinChart .chart-head > .group { flex: 1; } #coinFrames { min-width: 0; overflow-x: auto; scrollbar-width: none; } #coinFrames::-webkit-scrollbar { display: none; } #coinFrames button { flex: 1 0 46px; padding: 0 2px; } /* eight sizes scroll sideways at finger width, as in the New look */
-  #coinChart .chart-body { display: flex; flex-direction: column; } #coinChart .chart-body > :is(.tools, #coinPresetRow, #coinTakerNote, #coinAnswer, .chips) { order: 1; } /* phone: state card chart ke neeche, pehli screen par chart */ #coinChart .chart-foot { order: 2; } #coinChart.full .chart-body > .chart-main { order: 0; }
+  #coinChart .chart-body { display: flex; flex-direction: column; } #coinChart .chart-body > :is(.tools, #coinAnswer) { order: 1; } /* phone: state card chart ke neeche, pehli screen par chart */ #coinChart .chart-foot { order: 2; } #coinAnswer .state-next { min-height: 95px; align-content: flex-start; } #coinChart:not(.full) #coinMain { order: -1; } #coinChart:not(.full) #coinPresetRow { order: 0; padding: var(--s2) 0; } #coinChart.full .chart-body > .chart-main { order: 0; }
   #coinBox { --base: clamp(396px, 52vh, 540px); } #coinRead div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; } #coinRead div::-webkit-scrollbar { display: none; }
   .coin-tabs { margin: 0 calc(-1 * var(--s3)) var(--s3); } .coin-tabs button { min-height: 44px; }
 }
 @media (max-width: 599px), (pointer: coarse) { .level-row, .coin-bar .btn { min-height: 44px; } .level-tell, .coin-bar .btn { min-width: 44px; } }
 #coinBox { margin-left: var(--rail); }
-.coin-eyes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: var(--s2); }
-.coin-eyes .swatch { margin: 0; height: 3px; } .coin-eyes .block { width: 12px; height: 10px; margin: 0; border-radius: 2px; background: var(--c); } .coin-eyes .btn { font-size: var(--t-sm); padding: 0 9px; }
+/* The panel of layers (ui_layers.js) and the key under a chart. */
+.layers { position: absolute; z-index: 6; inset: calc(100% + 4px) auto auto 0; width: 360px; max-width: calc(100vw - 24px); max-height: min(560px, 70vh); margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--ink); text-align: left; }
+.layers::backdrop { background: rgba(0, 0, 0, .2); } .layers > :not(.layers-head, section) { margin: var(--s2) var(--s3); }
+.layers-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: var(--s1) var(--s2) var(--s1) var(--s3); border-bottom: 1px solid var(--line); background: var(--surface); } .layers h2 { font-size: var(--t-md); }
+.layers section { padding-bottom: var(--s2); } .layers h3 { margin: 0; padding: var(--s2) var(--s3) 0; color: var(--muted); font-size: var(--t-xs); } .layers section > p { padding: var(--s2) var(--s3) 0; }
+.layer { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 52px; padding: var(--s1) var(--s3); border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font-size: var(--t-sm); text-align: left; cursor: pointer; } .layer > span { flex: 1; min-width: 0; }
+.layer strong, .layer-line { display: block; } .layer-line { color: var(--muted); font-size: var(--t-xs); line-height: 16px; } .layer b { min-width: 24px; color: var(--muted); } .layer[aria-pressed=true] b { color: var(--ink); } .layer .swatch { height: 3px; } .layer .block { height: 10px; border-radius: 2px; } .layer:focus-visible { outline-offset: -2px; } .layer:disabled { cursor: default; opacity: 1; }
+.track { position: relative; flex: none; width: 36px; height: 20px; border: 1px solid var(--muted); border-radius: 10px; } .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+.layer[aria-pressed=true] .track { border-color: var(--accent); background: var(--accent); } .layer[aria-pressed=true] .track::after { background: var(--on-accent); transform: translateX(16px); } .layer:disabled .track { visibility: hidden; }
+@media (max-width: 599px) { .layers { position: fixed; inset: auto 0 0; z-index: 40; width: 100%; max-width: none; max-height: 56vh; border-width: 1px 0 0; border-radius: var(--r) var(--r) 0 0; padding-bottom: env(safe-area-inset-bottom); } }
+@media (max-height: 500px) { #coinChart.full #coinPresetRow { position: absolute; top: 6px; right: var(--s2); padding: 0; } #coinChart.full #coinPresetRow > :not(#coinLayersBtn, .layers) { display: none; } .layers { position: fixed; inset: 0 0 0 auto; z-index: 40; width: min(360px, 60vw); height: 100%; max-height: none; border-width: 0 0 0 1px; border-radius: 0; } }
+@media (max-width: 599px), (pointer: coarse) { :is(#coinPresetRow, .layer-row, .layers) :is(.btn, .group button) { min-height: 44px; } }
+.chart-key { display: flex; flex-wrap: wrap; gap: 2px var(--s3); margin: 0; padding: var(--s1) var(--s3); color: var(--muted); font-size: var(--t-xs); line-height: 18px; } .chart-key[hidden] { display: none; } @media (min-width: 600px) { .chart-card:not(.full) > .chart-body > .chart-main { display: grid; grid-template: auto auto / minmax(0, 1fr); } .draw-rail { grid-row: 1 / 2; } .chart-main > .chart-key { margin-left: var(--rail); } } .chart-key i { display: inline-block; width: 12px; height: 10px; margin-right: 4px; border: 1px solid; vertical-align: -1px; }
+.key-gain { background: var(--ch-gain); border-color: var(--buy); } .key-risk { background: var(--ch-risk); border-color: var(--avoid); } .key-buy { background: var(--ch-buy); border-color: var(--accent); } .key-zone { background: var(--ch-demand); border-color: var(--buy); } .key-sell { background: var(--ch-supply); border-color: var(--avoid); } .key-area { background: var(--ch-outside); } .key-block { background: var(--ch-shape); } .key-fvg { background: var(--ch-wait); border-color: var(--wait); } .key-heat { background: var(--ch-heat); border-color: var(--ch-heat); } .full .chart-key { display: none; }
 .stop-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); margin: var(--s2) 0; max-width: 520px; } .stop-form input { width: 100%; }
 .news { margin: var(--s2) 0; padding: 0; list-style: none; } .news li { padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } #coinNews a { color: var(--link); } .news a { font-weight: 500; } #coinNewsList > * { margin-top: var(--s2); } #coinSetupState { margin: var(--s3) 0 var(--s2); } .news .small { display: block; }
-#coinTakerNote { padding-bottom: var(--s2); }
 .coin-law { margin: 0; } .coin-law > summary { font-weight: 600; font-size: var(--t-lg); padding: 0; } .coin-law[open] > summary { margin-bottom: var(--s2); } .coin-law .scroll { margin: var(--s2) 0; } .coin-law h3 { margin-top: var(--s4); }
 @media (max-width: 599px), (pointer: coarse) { .coin-law > summary { min-height: 44px; padding: 10px 0; } .coin-law { margin: calc(-1 * var(--s2)) 0; } }
 @media (max-width: 599px) { #coinStats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .coin-eyes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s3)); padding: 2px var(--s3) var(--s2); } .coin-eyes::-webkit-scrollbar { display: none; } .coin-eyes > * { flex: none; }
   #coinTools button { flex: none; width: 48px; } .coin-folds { margin: 0 0 -12px; gap: 0 var(--s2); flex-wrap: nowrap; } .coin-folds:has(> details[open]) { flex-wrap: wrap; } .coin-folds > details { min-width: 0; } .coin-folds > details > summary { white-space: nowrap; font-size: 14px; } /* both folds on one row: the chart starts higher on the first screen */ .news a { display: inline-block; min-height: 44px; }
   #coinChart .tools { margin: 0; padding: var(--s2) 0; flex-wrap: wrap; overflow: visible; } }
 
@@ -723,7 +733,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   .chart-card.full .readout div { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
   .chart-card.full .chart-main { margin: 0; }
   .chart-card.full .studies { max-height: 45vh; overflow: auto; }
-  #coinChart.full .coin-eyes, #coinChart.full #coinTakerNote, #coinChart.full #coinRead > :not(:first-child) { display: none; } #coinChart.full .tools { padding: 4px 8px; }
+  #coinChart.full #coinRead > :not(:first-child) { display: none; } #coinChart.full .tools { padding: 4px 8px; }
 }
 /* Less motion: nothing moves or flashes. Opening and changing the page is a short fade, all at once. */
 @media (prefers-reduced-motion: reduce) {
@@ -736,8 +746,10 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 /* The New look: shape, type and arrangement. Colours are NOT here: both looks share one graphite and copper palette, in ui_template.html. build_ui.py puts this file
    into the page after the rules of the Old look. EVERY rule here starts with :root[data-ui=sky], so Old never matches one (tests/test_sky.py). */
 :root[data-ui=sky] { --font: "Anek Latin", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; --tabs: 0px; --r: 8px; --r-card: 12px;
-  --t-xs: 13px; --t-sm: 14px; --t-md: 15px; --t-lg: 18px; --t-xl: 24px; --t-2xl: 30px; --shadow: none; --shadow-up: none; }
+  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 24px; --t-2xl: 32px; --shadow: none; --shadow-up: none; }
+/* Six text sizes: 12 14 16 20 24 32, always by name (--t-xs to --t-2xl). Gaps: 4 8 12 16 24 (--s1 to --s5). tests/test_sky.py and the browser part "look_scale" check both. */
 :root[data-ui=sky] :is(#skySearch, #skyPages) { display: contents; }
+:root[data-ui=sky] body { font-size: var(--t-md); }
 :root[data-ui=sky] h2 { font-weight: 700; letter-spacing: -.005em; }
 :root[data-ui=sky] .card { border-color: var(--line); }
 
@@ -747,49 +759,53 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 /* ---------- header: one quiet line, then the data label. Which parts are shown, and where they stand, is in ui_shell.js ---------- */
 :root[data-ui=sky] .bar { background: var(--page); border-bottom: 1px solid var(--line-strong); }
 :root[data-ui=sky] .bar-row { height: auto; min-height: 56px; gap: var(--s3); }
-:root[data-ui=sky] .brand { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+:root[data-ui=sky] .brand { font-size: var(--t-lg); font-weight: 700; letter-spacing: -.01em; }
 :root[data-ui=sky] .brand .icon { width: 22px; height: 22px; }
 :root[data-ui=sky] .search input { min-height: 44px; border-color: var(--line-strong); background: var(--surface); text-overflow: ellipsis; }
-:root[data-ui=sky] .search > .icon { top: 13px; }
-:root[data-ui=sky] body .bar .strip { justify-content: flex-start; max-width: 1680px; min-height: 32px; margin: 0 auto; padding: 3px var(--s4) 6px; background: none; border: 0; color: var(--muted); }
-:root[data-ui=sky] body:is([data-mode=sample], [data-mode=real]):not([data-view=crypto]) #sourceLabel { padding: 1px 8px; border-radius: 4px; background: var(--wait-wash); color: var(--wait-ink); }
+:root[data-ui=sky] .search > .icon { top: 13px; left: 12px; }
+:root[data-ui=sky] body .bar .strip { justify-content: flex-start; max-width: 1680px; min-height: 32px; margin: 0 auto; padding: var(--s1) var(--s4) var(--s2); background: none; border: 0; color: var(--muted); }
+:root[data-ui=sky] body:is([data-mode=sample], [data-mode=real]):not([data-view=crypto]) #sourceLabel { padding: 0 var(--s2); border-radius: 4px; background: var(--wait-wash); color: var(--wait-ink); }
 :root[data-ui=sky] #themeSwitch { width: 44px; min-height: 44px; margin-left: 0; border-color: transparent; background: none; }
 :root[data-ui=sky] #themeSwitch:hover { background: var(--wait-wash); }
 :root[data-ui=sky] #lookPick { margin-left: auto; background: none; }
 :root[data-ui=sky] #lookPick button { min-height: 42px; }
 :root[data-ui=sky] .nav { align-self: stretch; align-items: stretch; margin-left: var(--s2); }
-:root[data-ui=sky] .nav button { min-height: 44px; padding: 0 10px; color: var(--muted); font-size: 15px; font-weight: 500; }
+:root[data-ui=sky] .nav button { min-height: 44px; padding: 0 var(--s2); color: var(--muted); font-size: var(--t-sm); font-weight: 500; }
 :root[data-ui=sky] body:not(.advanced) .nav .adv { display: flex !important; }
 :root[data-ui=sky] .nav button :is(.icon, .sr) { display: none; }
-:root[data-ui=sky] .nav button::after { left: 10px; right: 10px; }
+:root[data-ui=sky] .nav button::after { left: 8px; right: 8px; }
 :root[data-ui=sky] .nav button[aria-current=page] { color: var(--ink); } /* no bolder type: the menu must not move */
-:root[data-ui=sky] :is(.nav, #skyTabs, #morePage) .count { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+:root[data-ui=sky] :is(.nav, #skyTabs, #morePage) .count { min-width: 20px; padding: 0 var(--s1); border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: var(--t-xs); font-weight: 700; line-height: 20px; text-align: center; }
 
 /* Title and page tabs: words with a line under the open one, no boxes. */
-:root[data-ui=sky] .page-head h1 { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+:root[data-ui=sky] .page-head h1 { font-size: var(--t-xl); font-weight: 700; letter-spacing: -.01em; }
 :root[data-ui=sky] .wide-tabs { display: flex; gap: var(--s4); justify-self: stretch; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; overflow-x: auto; scrollbar-width: none; }
 :root[data-ui=sky] .wide-tabs::-webkit-scrollbar { display: none; }
-:root[data-ui=sky] .wide-tabs button { flex: none; min-height: 44px; min-width: 44px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; font-size: 15px; }
+:root[data-ui=sky] .wide-tabs button { flex: none; min-height: 44px; min-width: 44px; padding: 0; border: 0; border-bottom: 3px solid transparent; font-size: var(--t-sm); }
 :root[data-ui=sky] .wide-tabs button:hover:not(:disabled) { background: none; }
 :root[data-ui=sky] .wide-tabs button[aria-pressed=true] { border-bottom-color: var(--accent); background: none; color: var(--ink); font-weight: 700; }
-:root[data-ui=sky] .page-head .sync { min-height: 32px; background: none; }
+:root[data-ui=sky] .page-head .sync { min-height: 32px; padding: 0 var(--s3); background: none; }
 
 /* ---------- Home: one answer first ---------- */
 :root[data-ui=sky] #homeAnswer { padding: var(--s2) 0 0; border: 0; border-radius: 0; background: none; }
-:root[data-ui=sky] #homeAnswer h2 { margin: 0; font-size: 36px; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
-:root[data-ui=sky] #homeAnswer h2 span { display: block; margin-top: 6px; color: var(--muted); font-size: 18px; font-weight: 500; line-height: 1.35; letter-spacing: 0; }
+:root[data-ui=sky] #homeAnswer h2 { margin: 0; font-size: var(--t-2xl); line-height: 36px; letter-spacing: -.02em; text-wrap: balance; }
+:root[data-ui=sky] #homeAnswer h2 span { display: block; margin-top: var(--s1); color: var(--muted); font-size: var(--t-md); font-weight: 500; line-height: 24px; letter-spacing: 0; }
 :root[data-ui=sky] .one-words > * + * { margin-top: var(--s2); }
-:root[data-ui=sky] .one-bar { display: flex; gap: 3px; margin: var(--s4) 0 0; padding: 0; list-style: none; }
+:root[data-ui=sky] .one-bar { display: flex; gap: var(--s1); margin: var(--s4) 0 0; padding: 0; list-style: none; }
 :root[data-ui=sky] .one-bar li { flex: 1 1 0; min-width: 92px; color: var(--muted); font-size: var(--t-sm); } :root[data-ui=sky] .one-bar li.zero { flex: 0 0 92px; }
-:root[data-ui=sky] .one-bar i { display: block; height: 10px; margin-bottom: 6px; background: var(--none); } :root[data-ui=sky] .one-bar .buy i { background: var(--buy); } :root[data-ui=sky] .one-bar .avoid i { background: var(--avoid); } :root[data-ui=sky] .one-bar .zero i { background: none; border: 1px dashed var(--line-strong); }
-:root[data-ui=sky] .one-bar strong { margin-right: 5px; color: var(--ink); font-size: 18px; font-weight: 700; }
-:root[data-ui=sky] :is(.home-cols, .home-lists, .home-rest) { display: grid; gap: var(--s4); align-items: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+:root[data-ui=sky] .one-bar i { display: block; height: 8px; margin-bottom: var(--s1); background: var(--none); } :root[data-ui=sky] .one-bar .buy i { background: var(--buy); } :root[data-ui=sky] .one-bar .avoid i { background: var(--avoid); } :root[data-ui=sky] .one-bar .zero i { background: none; border: 1px dashed var(--line-strong); }
+:root[data-ui=sky] .one-bar strong { margin-right: var(--s1); color: var(--ink); font-size: var(--t-md); font-weight: 700; }
+:root[data-ui=sky] :is(.home-lists, .home-rest) { display: grid; gap: var(--s4); align-items: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 :root[data-ui=sky] .near-pick { display: none; }
 :root[data-ui=sky] .near-far { margin-left: 0; font-weight: 400; } :root[data-ui=sky] .near-top > .near-price { margin-left: auto; font-weight: 700; } :root[data-ui=sky] .near-top > .near-more { margin-left: 0; }
 :root[data-ui=sky] :is(.tag, .pill) { border-radius: 4px; }
 :root[data-ui=sky] .near-more { display: none; }
-:root[data-ui=sky] .near-list li { padding: 12px 0; }
-:root[data-ui=sky] .near-list .link { font-size: 16px; }
+:root[data-ui=sky] .near-list li { padding: var(--s3) 0; }
+:root[data-ui=sky] .near-list .link { font-size: var(--t-md); } :root[data-ui=sky] .near-entry { display: none; }
+/* Stocks first: the list, then its key and what it is (and is not). Nothing of it is a control, so the order of reading and of the keyboard stay one. */
+:root[data-ui=sky] :is(#nearEntry, #nearSell):has(.near-list) { display: flex; flex-direction: column; } :root[data-ui=sky] :is(#nearEntry, #nearSell) .near-list { order: -1; margin: 0 0 var(--s2); }
+/* On Home the notices are quiet lines; a warning keeps its box. */
+:root[data-ui=sky] body[data-view=home] .notes { gap: var(--s1); } :root[data-ui=sky] body[data-view=home] .notes .notice:not(.amber, .red) { padding: 0; border: 0; background: none; }
 
 /* ---------- Chart: the answer, then the chart; the full plan beside it or below it ---------- */
 :root[data-ui=sky] #headCard { border-color: var(--line-strong); }
@@ -798,10 +814,10 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 :root[data-ui=sky] body[data-view=detail] #notes { display: none; } /* on the Trade plan card */
 :root[data-ui=sky] .now { --z: var(--none); }
 :root[data-ui=sky] .now.buy { --z: var(--buy); } :root[data-ui=sky] .now.wait { --z: var(--wait); } :root[data-ui=sky] .now.avoid { --z: var(--avoid); }
-:root[data-ui=sky] .now-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); } :root[data-ui=sky] .now-word strong { color: var(--z); font-size: 24px; font-weight: 800; line-height: 30px; letter-spacing: -.01em; } :root[data-ui=sky] .now-word span { color: var(--muted); font-weight: 500; }
-:root[data-ui=sky] .now-next { font-weight: 500; line-height: 1.4; }
-:root[data-ui=sky] .now-trade { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s3); } :root[data-ui=sky] .now-trade h2 { font-size: 15px; line-height: 20px; }
-:root[data-ui=sky] .now .rail { margin-top: 2px; margin-bottom: 2px; }
+:root[data-ui=sky] .now-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); } :root[data-ui=sky] .now-word strong { color: var(--z); padding: var(--s1) var(--s3); border-radius: var(--r); background: var(--z-wash, var(--none-wash)); font-size: var(--t-xl); font-weight: 800; line-height: 32px; letter-spacing: -.01em; } :root[data-ui=sky] .now-word span { color: var(--muted); font-weight: 500; }
+:root[data-ui=sky] .now-next { margin-top: var(--s2); font-weight: 500; line-height: 24px; } :root[data-ui=sky] .now > .now-trade { margin-top: var(--s4); } :root[data-ui=sky] .now > .now-basis { margin-top: var(--s2); }
+:root[data-ui=sky] .now-trade { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s3); } :root[data-ui=sky] .now-trade h2 { font-size: var(--t-md); line-height: 24px; }
+:root[data-ui=sky] .now .rail { margin-top: var(--s1); margin-bottom: var(--s1); }
 :root[data-ui=sky] .now-steps { display: grid; grid-template-columns: auto 1fr auto; gap: 0 var(--s3); margin: 0; padding: 0; list-style: none; } :root[data-ui=sky] .now-steps span { display: block; color: var(--muted); font-size: var(--t-xs); line-height: 16px; } :root[data-ui=sky] .now-steps strong { font-weight: 700; line-height: 20px; }
 :root[data-ui=sky] .now-steps .entry { text-align: center; } :root[data-ui=sky] .now-steps .target { text-align: right; } :root[data-ui=sky] .now-steps .stop strong { color: var(--avoid); } :root[data-ui=sky] .now-steps .target strong { color: var(--buy); }
 :root[data-ui=sky] .now-basis { color: var(--muted); }
@@ -813,31 +829,60 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 /* ---------- More, folds, lessons ---------- */
 :root[data-ui=sky] .more-list { margin: 0; padding: 0; list-style: none; }
 :root[data-ui=sky] .more-list li + li { border-top: 1px solid var(--line); }
-:root[data-ui=sky] .more-list button { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 60px; padding: 8px 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; transition: transform var(--fast) var(--ease); }
+:root[data-ui=sky] .more-list button { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 60px; padding: var(--s2) 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; transition: transform var(--fast) var(--ease); }
 :root[data-ui=sky] .more-list button:active { transform: scale(.98); }
 :root[data-ui=sky] .more-list button:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 :root[data-ui=sky] .more-tile { flex: none; display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted); }
 :root[data-ui=sky] .more-tile .icon { width: 22px; height: 22px; }
 :root[data-ui=sky] .more-list span:not(.sr) { flex: 1; min-width: 0; }
-:root[data-ui=sky] .more-list strong { display: block; font-size: 16px; line-height: 22px; }
-:root[data-ui=sky] .more-list small { display: block; color: var(--muted); font-size: 14px; line-height: 18px; }
+:root[data-ui=sky] .more-list strong { display: block; font-size: var(--t-md); line-height: 24px; }
+:root[data-ui=sky] .more-list small { display: block; color: var(--muted); font-size: var(--t-sm); line-height: 20px; }
 :root[data-ui=sky] .more-list button > .icon { color: var(--muted); }
 :root[data-ui=sky] .org-more-groups { display: grid; gap: var(--s4); align-items: start; }
 @media (min-width: 1000px) { :root[data-ui=sky] .org-more-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-:root[data-ui=sky] .org-more-search input { width: 100%; min-height: 48px; margin-top: var(--s2); font-size: 16px; }
-:root[data-ui=sky] :is(.org-dj, .org-tools) .btn { min-height: 44px; margin-top: var(--s3); padding: 0 18px; }
+:root[data-ui=sky] .org-more-search input { width: 100%; min-height: 48px; margin-top: var(--s2); font-size: var(--t-md); }
+:root[data-ui=sky] :is(.org-dj, .org-tools) .btn { min-height: 44px; margin-top: var(--s3); padding: 0 var(--s4); }
 :root[data-ui=sky] .org-fold { padding-top: 0; padding-bottom: 0; }
-:root[data-ui=sky] .org-fold > summary { position: relative; min-height: 56px; display: flex; align-items: center; flex-wrap: wrap; align-content: center; gap: 0 var(--s2); padding: 6px 32px 6px 0; cursor: pointer; font-size: 16px; list-style: none; }
+:root[data-ui=sky] .org-fold > summary { position: relative; min-height: 56px; display: flex; align-items: center; flex-wrap: wrap; align-content: center; gap: 0 var(--s2); padding: var(--s2) 32px var(--s2) 0; cursor: pointer; font-size: var(--t-md); list-style: none; }
 :root[data-ui=sky] .org-fold > summary::-webkit-details-marker { display: none; }
 :root[data-ui=sky] .org-fold > summary::after { content: ""; position: absolute; right: 6px; top: calc(50% - 7px); width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); } :root[data-ui=sky] .org-fold[open] > summary::after { top: calc(50% - 2px); transform: rotate(225deg); }
 :root[data-ui=sky] .org-fold-body { padding-bottom: var(--s4); }
 :root[data-ui=sky] .org-fold.lesson .card { padding: 0; border: 0; } :root[data-ui=sky] .org-fold.lesson .card > h2 { display: none; }
-:root[data-ui=sky] .org-set-head { margin: var(--s2) 0 0; font-size: 20px; }
+:root[data-ui=sky] .org-set-head { margin: var(--s2) 0 0; }
 :root[data-ui=sky] #fxCard { padding: var(--s4); } :root[data-ui=sky] .note + .btn { margin-top: var(--s2); } :root[data-ui=sky] #optionInputs .leg { max-width: 560px; }
 
+/* ---------- Pro tools: the one switch of Simple and Pro, in the head of the chart ---------- */
+:root[data-ui=sky] :is(#levels, #chartModes) { display: none; }
+:root[data-ui=sky] #proTools { gap: var(--s2); min-height: 44px; padding: 0 var(--s2); color: var(--muted); font-size: var(--t-sm); }
+:root[data-ui=sky] #proTools i { position: relative; flex: none; width: 36px; height: 20px; border: 1px solid var(--muted); border-radius: 10px; }
+:root[data-ui=sky] #proTools i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: transform var(--fast) var(--ease); }
+:root[data-ui=sky] #proTools[aria-checked=true] { color: var(--ink); } :root[data-ui=sky] #proTools[aria-checked=true] i { border-color: var(--accent); background: var(--accent); } :root[data-ui=sky] #proTools[aria-checked=true] i::after { background: var(--on-accent); transform: translateX(16px); }
+:root[data-ui=sky] .pro-state { min-width: 24px; font-weight: 700; text-align: left; }
+:root[data-ui=sky] .advanced .pro-note { display: none; }
+@media (min-width: 600px) { :root[data-ui=sky] #chartCard.full .tool-rows { margin-right: calc(2 * var(--control) + 168px); } } /* the switch stands there too */
+
+/* ---------- parts of both looks, on the sizes and gaps of New ---------- */
+:root[data-ui=sky] :is(code, .state-next, .state-rr, .state-sub) { font-size: var(--t-sm); }
+:root[data-ui=sky] .tag { padding: 0 var(--s1); font-size: var(--t-xs); }
+:root[data-ui=sky] .reason, :root[data-ui=sky] .levels dd:not(.sub) { font-size: var(--t-md); line-height: 24px; }
+:root[data-ui=sky] .stats dd:not(.sub), :root[data-ui=sky] :is(.big, #djPage .near-list li.dj-top .link, #djPage .near-list li.dj-top strong) { font-size: var(--t-lg); line-height: 24px; }
+:root[data-ui=sky] :is(.btn, .eye, .nav button, .live, .sync, .tool-pair, .studies .set, .check span, .target-inside) { gap: var(--s2); }
+:root[data-ui=sky] .btn:not(.square) { padding-left: var(--s3); padding-right: var(--s3); } :root[data-ui=sky] .card > .btn.quiet.small-btn { margin-left: -13px; }
+:root[data-ui=sky] .group:not(.wide-tabs) button { padding-left: var(--s2); padding-right: var(--s2); }
+:root[data-ui=sky] :is(.steps li, .tip, .coin-soon, .chips .btn, #askText, #brakeText) { padding: var(--s2) var(--s3); }
+:root[data-ui=sky] select, :root[data-ui=sky] input:not([type=radio], [type=checkbox], [type=file]) { padding-left: var(--s3); padding-right: var(--s3); } :root[data-ui=sky] .type-pick select { padding-left: var(--s2); padding-right: var(--s2); }
+:root[data-ui=sky] :is(.list, .steps-list) { padding-left: var(--s5); } :root[data-ui=sky] :is(.more, .groups > details) > summary { padding-top: var(--s2); padding-bottom: var(--s2); }
+:root[data-ui=sky] :is(.eye, .level-row) { padding-left: var(--s2); padding-right: var(--s2); } :root[data-ui=sky] .chart-legend { gap: 0; margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); }
+:root[data-ui=sky] :is(.rail-key span, .zone-key.zone-key) { gap: var(--s1); } :root[data-ui=sky] .zone-key.zone-key { margin-top: var(--s2); } :root[data-ui=sky] .choice input { margin-top: var(--s1); }
+:root[data-ui=sky] :is(th, td) { padding: var(--s2); } :root[data-ui=sky] :is(th, td):first-child { padding-left: 0; }
+:root[data-ui=sky] :is(.side-row, .level-row) { padding-top: var(--s2); padding-bottom: var(--s2); }
+:root[data-ui=sky] :is(.meter, .gauge) { margin-bottom: var(--s2); } :root[data-ui=sky] .bars { gap: var(--s2) var(--s3); }
+:root[data-ui=sky] :is(.pill, .est) { padding: 0 var(--s2); } :root[data-ui=sky] .state-pill, :root[data-ui=sky] .rr-pill { padding: 0 var(--s2); }
+:root[data-ui=sky] :is(.state-next, .state-rr) { margin-top: var(--s2); } :root[data-ui=sky] .state-next { padding: var(--s2); }
+
 /* ---------- phone tabs ---------- */
-:root[data-ui=sky] #skyTabs { position: fixed; z-index: 12; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 0 4px env(safe-area-inset-bottom); border-top: 1px solid var(--line-strong); background: var(--page); }
-:root[data-ui=sky] #skyTabs button { position: relative; flex: 1 1 0; min-width: 44px; max-width: 150px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border: 0; border-top: 3px solid transparent; background: none; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 16px; cursor: pointer; transition: transform var(--fast) var(--ease); }
+:root[data-ui=sky] #skyTabs { position: fixed; z-index: 12; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 0 var(--s1) env(safe-area-inset-bottom); border-top: 1px solid var(--line-strong); background: var(--page); }
+:root[data-ui=sky] #skyTabs button { position: relative; flex: 1 1 0; min-width: 44px; max-width: 150px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); padding: 0; border: 0; border-top: 3px solid transparent; background: none; color: var(--muted); font-size: var(--t-xs); font-weight: 500; line-height: 16px; cursor: pointer; transition: transform var(--fast) var(--ease); }
 :root[data-ui=sky] #skyTabs button:active { transform: scale(.96); }
 :root[data-ui=sky] #skyTabs button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui=sky] #skyTabs .icon { width: 22px; height: 22px; }
@@ -846,8 +891,11 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
 :root[data-ui=sky] #skyTabs .count { position: absolute; top: 2px; left: calc(50% + 6px); }
 
 @media (min-width: 1000px) {
-  :root[data-ui=sky] .home-cols { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); }
-  :root[data-ui=sky] #homeAnswer { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: var(--s4); align-items: end; } :root[data-ui=sky] #homeAnswer:not(:has(.one-bar)) { grid-template-columns: 1fr; }
+  /* Home: the lists at the left from the answer down; beside them title, data switch, page tabs, notices and the other cards. */
+  :root[data-ui=sky] body[data-view=home] main { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); grid-template-rows: repeat(6, auto) 1fr; }
+  :root[data-ui=sky] body[data-view=home] main > * { grid-column: 2; } :root[data-ui=sky] body[data-view=home] main > :is(#homeAnswer, #orgHomeFold) { grid-column: 1 / -1; } :root[data-ui=sky] body[data-view=home] main > .home-lists { grid-column: 1; grid-row: 2 / span 6; } :root[data-ui=sky] body[data-view=home] main > #orgHomeFold { grid-row: 8; }
+  :root[data-ui=sky] body[data-view=home] main > #skyPages > * { grid-column: 2; } :root[data-ui=sky] body[data-view=home] main > .notes { grid-template-columns: minmax(0, 1fr); }
+  :root[data-ui=sky] #homeAnswer { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: var(--s4); align-items: end; } :root[data-ui=sky] #homeAnswer:not(:has(.one-bar)) { grid-template-columns: 1fr; }
   :root[data-ui=sky] .one-bar { margin: 0; }
   :root[data-ui=sky] .duo.detail { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto auto 1fr; }
   :root[data-ui=sky] .duo.detail > #headCard { position: static; grid-column: 1 / -1; max-height: none; overflow: visible; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 0 var(--s5); align-items: start; }
@@ -861,10 +909,10 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   :root[data-ui=sky] .duo.detail #orgDeeper { grid-column: 1; grid-row: 3; align-self: start; }
 }
 @media (min-width: 1000px) and (max-width: 1399px) {
-  :root[data-ui=sky] .bar-row { gap: 0 10px; flex-wrap: wrap; }
+  :root[data-ui=sky] .bar-row { gap: 0 var(--s2); flex-wrap: wrap; }
   :root[data-ui=sky] .nav { flex: 1 1 calc(100% - 130px); margin-left: 0; } /* the menu has the first row for itself, the search box begins the second */
-  :root[data-ui=sky] .nav button { padding: 0 9px; } :root[data-ui=sky] .nav button::after { left: 9px; right: 9px; }
   :root[data-ui=sky] .search { flex: 1 1 200px; }
+  :root[data-ui=sky] .home-rest .sector-head { grid-template-columns: 1em minmax(0, 1fr) auto; } :root[data-ui=sky] .home-rest .sector-head > strong { order: 0; } :root[data-ui=sky] .home-rest .sector-head > .small { grid-column: 2 / -1; } /* two lines, as on a phone */
 }
 @media (max-width: 999px) {
   :root[data-ui=sky] { --tabs: calc(62px + env(safe-area-inset-bottom)); }
@@ -874,32 +922,33 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
   :root[data-ui=sky] #themeSwitch { margin-left: auto; }
   :root[data-ui=sky] .page-head .group button, :root[data-ui=sky] .page-head .sync { min-height: 44px; min-width: 44px; }
   :root[data-ui=sky] body[data-view] .brand span { display: inline; }
-  :root[data-ui=sky] .toast { bottom: calc(var(--tabs) + 10px); }
-  :root[data-ui=sky] footer { padding-bottom: calc(var(--tabs) + 20px); }
-  :root[data-ui=sky] .home-cols, :root[data-ui=sky] .home-rest { display: contents; } :root[data-ui=sky] .home-lists { order: 0; }
+  :root[data-ui=sky] .toast { bottom: calc(var(--tabs) + 8px); }
+  :root[data-ui=sky] footer { padding-bottom: calc(var(--tabs) + 24px); }
+  :root[data-ui=sky] .home-rest { display: contents; }
 }
 @media (max-width: 599px) {
   :root[data-ui=sky] main { gap: var(--s2); padding: var(--s2) 0 var(--s4); }
   :root[data-ui=sky] :is(main > .card, main .stack > .card, main .pair > .card, main .duo > .card, .home-rest > .card, #coinDesk > .card, .org-more-groups > .card) { border-width: 1px 0; border-radius: 0; } /* sheets from edge to edge, not boxes in a box */
   :root[data-ui=sky] :is(.stack, .duo, .pair, .home-lists) { gap: var(--s2); }
   :root[data-ui=sky] main .card:not(.chart-card, .org-fold) { padding: var(--s4); } :root[data-ui=sky] main .card.org-fold { padding: 0 var(--s4); } :root[data-ui=sky] .org-fold .card.card { padding-left: 0; padding-right: 0; border-bottom: 0; } :root[data-ui=sky] .org-fold.lesson .card.card { padding: 0; }
-  :root[data-ui=sky] .wide-tabs { justify-content: space-between; gap: 6px; } :root[data-ui=sky] .wide-tabs button { font-size: 14px; } :root[data-ui=sky] .page-head { padding: 0 var(--s4); } :root[data-ui=sky] .page-head h1 { font-size: 20px; } :root[data-ui=sky] .wide-tabs { padding: 0 var(--s4); }
+  :root[data-ui=sky] .wide-tabs { justify-content: space-between; gap: var(--s2); } :root[data-ui=sky] .page-head { padding: 0 var(--s4); } :root[data-ui=sky] .page-head h1 { font-size: var(--t-lg); } :root[data-ui=sky] .wide-tabs { padding: 0 var(--s4); }
   :root[data-ui=sky] main > :is(.notes, .notice, .note, .org-set-head) { margin-left: var(--s4); margin-right: var(--s4); }
-  :root[data-ui=sky] .page-head .sync { padding: 0 8px; }
+  :root[data-ui=sky] .page-head .sync { padding: 0 var(--s2); } :root[data-ui=sky] #modes { order: 1; flex-basis: 100%; }
+  :root[data-ui=sky] .chart-legend { margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s1); } :root[data-ui=sky] #coinChart .chart-head { padding-top: var(--s2); }
   :root[data-ui=sky] .strip { gap: 0 var(--s2); } :root[data-ui=sky] .edge::before { margin-right: var(--s2); }
-  :root[data-ui=sky] main #homeAnswer.card { padding: var(--s3) var(--s4) var(--s1); } :root[data-ui=sky] #homeAnswer h2 { font-size: 30px; } :root[data-ui=sky] #homeAnswer h2 span { font-size: 17px; }
+  :root[data-ui=sky] main #homeAnswer.card { padding: var(--s3) var(--s4) var(--s2); }
   :root[data-ui=sky] .near-pick { display: flex; margin: 0 var(--s4); } :root[data-ui=sky] .near-pick button { flex: 1; min-height: 44px; }
   :root[data-ui=sky] .home-lists[data-show=entry] .pair > :last-child, :root[data-ui=sky] .home-lists[data-show=sell] .pair > :first-child { display: none; }
-  :root[data-ui=sky] .near-list li { position: relative; padding: 10px 0 8px; } :root[data-ui=sky] .near-list .near-top { padding-right: 40px; min-height: 28px; }
-  :root[data-ui=sky] .near-more { position: absolute; right: -10px; top: 6px; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; } :root[data-ui=sky] .near-list li.open .near-more .icon { transform: rotate(180deg); }
-  :root[data-ui=sky] .near-list li:not(.open) .near-detail { display: none; }
-  :root[data-ui=sky] .duo.detail > #headCard.card { padding: var(--s2) var(--s4); border-top: 0; }
-  :root[data-ui=sky] .duo.detail .head { align-items: baseline; } :root[data-ui=sky] .duo.detail #name { font-size: 18px; line-height: 22px; } :root[data-ui=sky] .duo.detail .price { font-size: 20px; line-height: 24px; } :root[data-ui=sky] .duo.detail .head p.small { font-size: 13px; line-height: 17px; }
-  :root[data-ui=sky] .now-word strong { font-size: 20px; line-height: 26px; }
-  :root[data-ui=sky] .chart-card:not(.full) .chart-body { display: flex; flex-direction: column; } :root[data-ui=sky] .chart-card:not(.full) .chart-body > * { order: 1; } :root[data-ui=sky] .chart-card:not(.full) #chartMain, :root[data-ui=sky] .chart-card:not(.full) #coinMain { order: 0; } :root[data-ui=sky] .chart-card:not(.full) #chartAnswer, :root[data-ui=sky] #coinChart.chart-card:not(.full) #coinAnswer { order: -1; } /* the state card above the chart, as everywhere */ :root[data-ui=sky] #coinAnswer, :root[data-ui=sky] #chartAnswer { margin-bottom: var(--s2); } /* tools below the candles */
-  :root[data-ui=sky] .chart-card:not(.full) .chart-head { padding-top: 2px; } :root[data-ui=sky] .chart-card:not(.full) .chart-head h2 { font-size: 15px; }
+  :root[data-ui=sky] .near-list li { position: relative; padding: var(--s2) 0; } :root[data-ui=sky] .near-list .near-top { padding-right: 40px; min-height: 28px; }
+  :root[data-ui=sky] .near-more { position: absolute; right: -12px; top: var(--s2); display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; } :root[data-ui=sky] .near-list li.open .near-more .icon { transform: rotate(180deg); }
+  :root[data-ui=sky] .near-list li:not(.open) .near-detail { display: none; } :root[data-ui=sky] .near-list li:not(.open) .near-entry { display: block; }
+  :root[data-ui=sky] .duo.detail > #headCard.card { padding: var(--s3) var(--s4) var(--s4); border-top: 0; }
+  :root[data-ui=sky] .duo.detail .head { align-items: baseline; } :root[data-ui=sky] .duo.detail #name { font-size: var(--t-md); line-height: 24px; } :root[data-ui=sky] .duo.detail .price { font-size: var(--t-xl); line-height: 32px; } :root[data-ui=sky] .duo.detail .head p.small { line-height: 20px; }
+  :root[data-ui=sky] .now > .now-word { margin-top: var(--s4); }
+  :root[data-ui=sky] .chart-card:not(.full) .chart-body { display: flex; flex-direction: column; } :root[data-ui=sky] .chart-card:not(.full) .chart-body > * { order: 1; } :root[data-ui=sky] .chart-card:not(.full) #chartMain, :root[data-ui=sky] .chart-card:not(.full) #coinMain { order: 0; } :root[data-ui=sky] .chart-card:not(.full) #chartAnswer, :root[data-ui=sky] #coinChart.chart-card:not(.full) #coinAnswer { order: -2; } /* the state card above the chart, as everywhere */ :root[data-ui=sky] #coinAnswer, :root[data-ui=sky] #chartAnswer { margin-bottom: var(--s2); } /* tools below the candles */
+  :root[data-ui=sky] #chartCard .chart-head { gap: var(--s1); padding: var(--s1) var(--s2) var(--s1) var(--s4); } :root[data-ui=sky] #proTools { gap: var(--s1); padding: 0 var(--s1); } :root[data-ui=sky] .chart-head h2 { font-size: var(--t-md); }
 }
-@media (max-width: 389px) { :root[data-ui=sky] .near-list .near-top { gap: 0 6px; padding-right: 30px; } :root[data-ui=sky] .near-list .near-top .small { font-size: 13px; } :root[data-ui=sky] .near-list .link { font-size: 15px; } :root[data-ui=sky] #homeAnswer h2 { font-size: 27px; } :root[data-ui=sky] #modes button { padding: 0 8px; } :root[data-ui=sky] .wide-tabs { gap: 2px; padding: 0 var(--s3); } :root[data-ui=sky] .wide-tabs button { padding: 0; font-size: 13px; } }
+@media (max-width: 389px) { :root[data-ui=sky] .near-list .near-top { gap: 0 var(--s1); padding-right: 32px; } :root[data-ui=sky] .wide-tabs { gap: var(--s1); padding: 0 var(--s3); } :root[data-ui=sky] #homeTabs button { padding: 0; font-size: var(--t-xs); } }
 
 /* While the page is still loading, ui_shell.js has not run: what is painted first already looks like the finished frame. */
 :root[data-ui=sky] .booting .strip [data-in] { display: none; } /* the label of the Crypto page */
@@ -1216,14 +1265,8 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
             <button type="button" id="coinReset" aria-label="Reset the view" title="Reset the view"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
           </div>
         </div>
-        <div id="coinPresetRow"><div class="group" id="coinPresets" role="group" aria-label="What the chart shows"><button type="button" data-preset="clean">Clean</button><button type="button" data-preset="zones">Zones</button><button type="button" data-preset="flow">Flow</button></div><span class="small muted" id="coinOwn"></span>
-          <details class="more" id="coinLayerBox"><summary>Layers</summary>
-            <div id="coinLayers" class="coin-eyes" role="group" aria-label="On the chart: show or hide"></div>
-            <div id="coinStudies" class="coin-eyes" role="group" aria-label="Indicators: show or hide"></div>
-            <button type="button" class="btn quiet" id="coinOldView" hidden>Put my old view back</button></details></div>
-        <p class="small muted" id="coinTakerNote" hidden></p>
-        <div class="chips"><button type="button" class="btn small-btn" id="coinLabelsBtn" aria-pressed="false">Zone labels on/off</button></div>
         <button type="button" class="chart-answer" id="coinAnswer" hidden></button>
+        <div id="coinPresetRow"><button type="button" class="btn" id="coinLayersBtn">Layers</button><div class="group" id="coinPresets" role="group" aria-label="What the chart shows"><button type="button" data-preset="clean">Clean</button><button type="button" data-preset="zones">Zones</button><button type="button" data-preset="flow">Flow</button></div><span class="small muted" id="coinOwn"></span></div>
         <div class="readout" id="coinRead"></div>
         <div class="chart-main" id="coinMain"><div class="draw-rail" id="coinTools" role="toolbar" aria-orientation="vertical" aria-label="Drawing tools"></div><div class="chart-box" id="coinBox">
           <canvas id="coinCanvas" aria-hidden="true"></canvas>
@@ -1236,7 +1279,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           <button type="button" class="btn small-btn" id="coinNewest" hidden>To the newest candle</button>
           <p class="draw-hint" id="coinHint" role="status" hidden></p>
           <div class="frame-empty" id="coinEmpty" role="status" hidden></div>
-        </div></div>
+        </div><p class="chart-key" id="coinKey" hidden></p></div>
         <div class="chart-foot">
           <p class="small muted" id="coinOlder" role="status"></p>
           <p class="small" id="coinTimes"></p>
@@ -1249,7 +1292,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
               <li><strong>Support and resistance:</strong> areas where the price turned at least twice within 0.75 ATR, in the last 250 candles. ATR is the usual size of one candle.</li>
               <li><strong>Order block (estimated):</strong> the last opposite candle before a strong move, with a turning point or unusual volume there. The name suggests large orders. Candles cannot show whose orders they were. It goes away when a candle closes beyond its far side.</li>
               <li><strong>Fair value gap (FVG):</strong> three candles in a row where the first and the third do not touch. Only the part that later candles have not traded through is drawn. Gaps can stay open for good.</li>
-              <li><strong>Volume by price (estimated):</strong> the colour strip at the right edge. The stronger the colour, the more volume near that price in the last 150 completed candles, wherever you scroll. It is built from smaller candles where the exchange gives them. The volume of each small candle is real; it is spread evenly over its low to high, because a candle does not say where inside it traded.</li>
+              <li><strong>Volume by price (estimated):</strong> the grey bars at the right edge. The longer the bar, the more volume near that price in the last 150 completed candles, wherever you scroll. It is built from smaller candles where the exchange gives them. The volume of each small candle is real; it is spread evenly over its low to high, because a candle does not say where inside it traded.</li>
               <li><strong>Candle split:</strong> the volume of each candle in two bars, as Binance reports it: taker buy volume above the line, the rest below. <strong>It is not a tick footprint:</strong> it does not show at which prices inside the candle the trades took place.</li></ul>
             <p class="note"><strong>Why there is no liquidation heatmap here:</strong> for Binance nobody outside can see where positions would be closed by force, so such a map would be guessed. Some other exchanges publish positions; maps of those can be real, but only for that exchange and only for that moment. The Levels panel has links to two of them.</p></details>
           <details class="more" id="coinTakerHelp"><summary>What taker delta and CVD mean</summary>
@@ -1260,7 +1303,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
               <li><strong>CVD:</strong> the running total of taker delta. It starts at 0 at the first candle on the screen, so its level means nothing, only its change does.</li></ul>
             <p class="note"><strong>A real example:</strong> BTC/USDT on Binance, week of 21 to 27 Dec 2026. The price went up 6.1%, and still the taker delta was −1,020 BTC, with a taker buy share of 49.68%. Price and delta went different ways. That is a description of one week. It does not say what comes next, and no rule in this app uses it.</p>
             <p class="small muted">One exchange and one pair only: not the whole market. Volume is what Binance reports. This is not the same as the delta on the stock pages, which is an estimate from the shape of the candles, so do not compare the two.</p></details>
-          <p class="small muted" id="coinHelp">Drag to move, scroll or pinch to zoom, double-click or double-tap to reset. Drag the prices on the right to make candles taller or flatter. Tap or hover to read a candle. With the mouse, drag a line of yours to move it; with a finger, tap it first, then drag. Double-press a drawing tool to keep it active (not the stop line). Shift keeps a line straight; Shift and drag measures. Ctrl turns the magnet round. Keys: arrows move, Shift and arrows move the crosshair, plus and minus zoom, 0 resets, Ctrl+Z undoes, Alt+T trend line, Alt+H horizontal, Alt+V vertical, Alt+F Fibonacci.</p>
+          <p class="small muted" id="coinHelp">Drag to move, also to the left for the time to come, scroll or pinch to zoom, double-click or double-tap to reset. Tap the coloured areas or grey bars at the right to read what they are. Drag the prices on the right to make candles taller or flatter. Tap or hover to read a candle. With the mouse, drag a line of yours to move it; with a finger, tap it first, then drag. Double-press a drawing tool to keep it active (not the stop line). Shift keeps a line straight; Shift and drag measures. Ctrl turns the magnet round. Keys: arrows move, Shift and arrows move the crosshair, plus and minus zoom, 0 resets, Ctrl+Z undoes, Alt+T trend line, Alt+H horizontal, Alt+V vertical, Alt+F Fibonacci.</p>
         </div>
       </div>
     </section>
@@ -1316,7 +1359,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
       <div class="chips" id="fxSymbols" role="group" aria-label="Gold silver forex symbol"></div>
       <div class="coin-row"><h3 id="fxTitle"></h3><p class="price" id="fxPrice"></p><span class="live" id="fxState" role="status"></span></div>
       <div class="chips" id="fxFrames" role="group" aria-label="Gold forex timeframe"></div>
-      <div class="chips"><button type="button" class="btn small-btn" id="fxPatternBtn" aria-pressed="true">Patterns on/off</button><button type="button" class="btn small-btn" id="fxLabelsBtn" aria-pressed="false">Zone labels on/off</button></div>
+      <div class="chips"><div class="layer-row"><button type="button" class="btn" id="fxLayersBtn">Layers</button></div></div>
       <div class="notice red" id="fxError" role="alert" hidden></div>
       <button type="button" class="chart-answer" id="fxAnswer" hidden></button>
       <div class="chart-main" id="fxChartWrap" hidden><div class="chart-box" id="fxBox">
@@ -1325,7 +1368,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
         <div class="price-axis" id="fxAxis" aria-hidden="true"></div>
         <button type="button" class="auto-scale" id="fxAuto" hidden>Auto</button>
         <div class="tip" id="fxTip" aria-hidden="true" hidden></div>
-      </div></div>
+      </div><p class="chart-key" id="fxKey" hidden></p></div>
       <p class="small muted" id="fxNote"></p>
     </section>
     <section class="card"><details class="more coin-law" id="coinIndia"><summary>Crypto in India: tax and rules</summary>
@@ -1491,6 +1534,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           <button type="button" class="btn" id="frameOwn" aria-expanded="false" aria-controls="frameForm">Custom</button>
         </div>
         <div class="tools" role="toolbar" aria-label="Chart tools">
+          <div class="layer-row"><button type="button" class="btn" id="layersBtn">Layers</button></div>
           <div class="type-pick"><label class="sr" for="chartType">Chart type</label><select id="chartType" title="Chart type"></select></div>
           <div class="tool-pair"><span class="tool-name" aria-hidden="true">Show</span><div class="group" id="ranges" role="group" aria-label="Time range shown"></div></div>
           <div class="group" id="chartModes" role="group" aria-label="Chart detail">
@@ -1570,7 +1614,7 @@ kbd { display: inline-block; min-width: 24px; padding: 0 6px; border: 1px solid 
           <p class="draw-hint adv" id="drawHint" role="status" hidden></p>
           <div class="frame-empty" id="frameEmpty" role="status" hidden></div>
         </div>
-        </div>
+        <p class="chart-key" id="chartKey" hidden></p></div>
         <div class="grip" id="chartGrip" role="separator" aria-orientation="horizontal" aria-label="Chart height. Drag, or use the up and down arrows." tabindex="0"></div>
         <div class="draw-box adv" id="drawBox" hidden>
           <select id="drawPick" aria-label="Select a drawing"></select>
@@ -2243,6 +2287,33 @@ const Frames = (() => {
     return { rows: older.length ? [...older, ...candles.filter(c => of(c.date) > start)] : candles, older: older.length, doubt };
   }
 
+  // The next n candle keys after the last of `keys`, for the empty room of the chart. next(day): the next session, or null after the
+  // end of the holiday calendar; then the list ends, nothing is guessed. past: the days loaded, for candles of several days.
+  function ahead(keys, id, n, next, past = []) {
+    const s = spec(id), last = keys[keys.length - 1], out = [];
+    if (s.intraday) {
+      const day = last.slice(0, 10), before = keys.findLast(k => k.slice(0, 10) !== day), full = before ? minuteOf(before) : LAST; // a day ends where the day before ended
+      const end = full < LAST ? full : 929; // 15:29
+      let date = day, at = minuteOf(last);
+      while (out.length < n) {
+        at += s.minutes;
+        if (at > end) { date = next(date); at = OPEN; if (!date) break; }
+        out.push(stamp(date, at));
+      }
+      return out;
+    }
+    if (s.unit === "W") for (let g = Math.floor(weekOf(last) / s.n); out.length < n;) out.push(new Date(((++g + 1) * s.n * 7 - 6) * DAY).toISOString().slice(0, 10)); // the Friday
+    else if (s.unit === "M") for (let g = Math.floor(monthOf(last) / s.n); out.length < n;) { const m = (++g + 1) * s.n; out.push(new Date(Date.UTC(Math.floor(m / 12), m % 12, 0)).toISOString().slice(0, 10)); }
+    else {
+      const coming = [];
+      for (let d = last; coming.length < n * s.n && (d = next(d));) coming.push(d);
+      if (s.n === 1) return coming;
+      const row = date => ({ date }), have = days(past.map(row), id).rows.length; // counted as the loaded candles are
+      out.push(...days([...past, ...coming].map(row), id).rows.slice(have).map(c => c.date));
+    }
+    return out.slice(0, n);
+  }
+
   // ---------- today's candle, from live prices ----------
   // state: { done, now, seen }: completed candles, the one in progress or null, and the day's volume at the last price.
   // Returns the same object if nothing changed.
@@ -2326,7 +2397,7 @@ const Frames = (() => {
     return intraday ? small ? 63 : 126 : unit === "D" ? Math.max(40, Math.ceil((small ? 63 : 126) / n)) : unit === "W" && n === 1 ? small ? 26 : 52 : small ? 24 : 48;
   }
 
-  return { PRESETS, MOST, LIMITS, parse, clean, spec, label, words, intraday, isForming, minutes, aligned, merge, days, isPartial, olderPeriods, settle, split, tick, refresh, plans, spans, pace,
+  return { ahead, PRESETS, MOST, LIMITS, parse, clean, spec, label, words, intraday, isForming, minutes, aligned, merge, days, isPartial, olderPeriods, settle, split, tick, refresh, plans, spans, pace,
     indexOf, ranges, normal, clock };
 })();
 if (typeof module !== "undefined") module.exports = Frames;
@@ -3492,7 +3563,8 @@ const Logic = (() => {
   }
   // Option A state: WAIT/READY/IN TRADE (paper)/EXITED, real numbers only. No fill = never IN TRADE.
   // rr/distPct counted from these levels (vs trigger, or vs filled price once entered).
-  function planState({ price, low, entry, stop, target, ready = false, record = null }) {
+  // fresh: false when the price is too old to say READY. candle: { low, high } of the candle in progress, if there is one; then `touched` says whether it was inside the area.
+  function planState({ price, low, entry, stop, target, ready = false, record = null, fresh = true, candle = null }) {
     const ok = [price, entry, stop, target].every(v => typeof v === "number" && Number.isFinite(v) && v > 0) && stop < entry && target > entry;
     if (!ok) return null;
     const filled = record && record.filled && record.filled.price > 0 ? record.filled : null;
@@ -3506,7 +3578,9 @@ const Logic = (() => {
     if (entered && record.done) return { ...out, state: "EXITED", why: "closed" };
     if (entered) return { ...out, state: "IN TRADE", why: "filled" };
     if (record && record.done) return { ...out, state: "EXITED", why: "unfilled" }; // lapsed/cancelled: plan khatam, entry nahi hui
+    if (!fresh && !record) return { ...out, state: "WAIT", why: "old-price" };
     if (ready) return { ...out, state: "READY", why: "ready" };
+    if (candle) out.touched = candle.low <= entry && candle.high >= out.low;
     return { ...out, state: "WAIT", why: price > entry ? "chase" : price <= stop ? "under-stop" : "below-trigger" };
   }
   // Reward against risk of a plan, from the top of its entry area (the worst entry it allows) and from the plan's own entry. inside: the target is not above the area.
@@ -5887,14 +5961,15 @@ if (typeof module !== "undefined") module.exports = Draw;
 // covers i to i + 1, so its middle is i + 0.5.
 "use strict";
 const ChartMath = (() => {
-  const MIN_SPAN = 8, RIGHT_ROOM = 0.15, GAP = 0.05, GLIDE = 325;
+  const MIN_SPAN = 8, AHEAD = 0.8, KEEP = 5, GAP = 0.05, GLIDE = 325;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const maxSpan = total => Math.max(MIN_SPAN, total * (1 + GAP));
   // Keeps the width allowed and the position between the oldest candle and some empty room
-  // after the newest. A short history sits at the right with empty room at its left.
+  // after the newest: at most AHEAD of the width, and KEEP candles always stay in view, so the chart is never lost.
+  // A short history sits at the right with empty room at its left.
   function clampRange(range, total) {
-    const span = clamp(range.to - range.from, MIN_SPAN, maxSpan(total));
-    const from = clamp(range.from, Math.min(0, total - span), total + span * RIGHT_ROOM - span);
+    const span = clamp(range.to - range.from, MIN_SPAN, maxSpan(total)), least = Math.min(0, total - span);
+    const from = clamp(range.from, least, Math.max(least, total - Math.min(total, Math.max(KEEP, span * (1 - AHEAD)))));
     return { from, to: from + span };
   }
   // The newest `count` candles with a small gap after them. A plan chart asks for a wider gap
@@ -6044,9 +6119,10 @@ const ChartMath = (() => {
   const display = (series, type) => type === "ha" ? { ...heikinAshi(series), v: series.v } : series;
   // Hollow candles have the colour of the day (against the previous close), all others that of the candle (close against open).
   const risen = (s, i, type) => s.c[i] >= (type === "hollow" && i ? s.c[i - 1] : s.o[i]);
-  return { priceY, priceOf, scaleBy, slideBy, MIN_SPAN, PLAN_GAP, paneHeight, paneScale, clamp, maxSpan, clampRange, rangeFor, zoomAt, panBy, pinch, visible, xOf, positionAt, candleAt, glide, heikinAshi, AXIS_WAY, display, risen, priceStep, priceDecimals, priceTicks, timeTicks, spread };
+  return { priceY, priceOf, scaleBy, slideBy, MIN_SPAN, PLAN_GAP, AHEAD, paneHeight, paneScale, clamp, maxSpan, clampRange, rangeFor, zoomAt, panBy, pinch, visible, xOf, positionAt, candleAt, glide, heikinAshi, AXIS_WAY, display, risen, priceStep, priceDecimals, priceTicks, timeTicks, spread };
 })();
 
+// tipAhead({ price, bar }): rows for the room after the newest candle or for a bar of `heat` (its number, else null), or null.
 // options: base, overlay (canvases), tip, axis (strip over the prices), auto (button) (elements), colors (read at every drawing; change them in place, then draw again), formatPrice(rupees, decimals = 2),
 // formatDate(iso), tipContent(i), onRange(byUser), onCursor(i or null), onReset(),
 // onDraw(shape) with shape from Draw.complete(), onTool(tool or null), onSelect(id or null), onEdit(id, shape),
@@ -6060,12 +6136,14 @@ const ChartMath = (() => {
 //   bands    [{ upper, lower, color, fill }]       two lines with a wash between them
 //   panes    [{ id, label, bars, lines, guides, fixed, zero, format, axis, rebase }]  rebase: `base` is set to the first visible value   sub-charts under the volume
 //   profile  { from, size, volume[], low, high }   volume by price, rupees
-//   heat     (first, last, low, high) -> { from, size, volume[], most }   volume by price of the visible candles as a strip at the right, paise
+//   heat     (first, last, low, high) -> { from, size, volume[], most }   volume by price as bars at the right, paise
 //   (panes)  split: [null or { up, down }]         two bars per candle, up above and down below 0, with numbers where there is room
 //   flags    [null or { side, absorbed }]          marks beside single candles
 //   drawings [{ id, type, a: { i, price }, b, c, text, tagged, locked }]   see ui_draw.js, rupees; tagged: the line is a mark
 //   events   [{ i, text }]                         marks on the time axis; i may lie after the newest candle
 //   A drawing may have width, dash, more (Fibonacci above 1) and fixed (it can be chosen but not moved).
+//   ahead(n) -> up to n keys after the newest date, in the form of `dates`; fewer where nobody knows them, then there is no label
+//   aheadDays: true -> of those only whole days are named, not hours
 //   before: n = as many candles were added at the left since the last set() with this id; the view stays on the same candles
 // More options, all off unless given: free (points may lie beside the loaded candles), straight() -> true while a second point stays on a straight
 // line, handlePrices (prices of a chosen drawing at the axis).
@@ -6076,11 +6154,12 @@ function ChartView(options) {
   const HA_ROOM = 26; // px at the top, for the label that says these prices are averaged
   const OWN_FONT = ' system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   let FONT = OWN_FONT; // the New look puts its own in front, see setFont()
+  const fontOf = (px, weight = "") => weight + (FONT === OWN_FONT ? px : 12) + "px" + FONT; // New has no text under 12 px
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const inkOn = color => color === C.accent ? C.onAccent : C.onFill; // words on copper are near-black in both themes
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   let data = null, range = { from: 0, to: 1 }, size = { w: 0, h: 0, ratio: 1 }, L = null;
-  let frame = 0, dirtyBase = false, dirtyTop = false, scale = null, ticks = null, ticksFor = "";
+  let frame = 0, dirtyBase = false, dirtyTop = false, scale = null, ticks = null, ticksFor = "", days = []; // days: data.dates and the ones to come, as far as the zoom can show them
   let motion = null, cursor = null, tipFor = null; // motion: running glide or tween; cursor: { i, x, y }
   let tool = null, draft = null; // drawing tool in use; draft: { points, now, x, y, first }
   let picked = null, grab = null; // id of the selected drawing; grab: { id, key, from, shape, now, moved } while it is moved
@@ -6223,11 +6302,11 @@ function ChartView(options) {
     ctx.beginPath(); ctx.rect(0, 0, L.plotW, L.mainBase); ctx.clip();
     if (L.hasVolume) drawVolume(s, first, last, x);
     ctx.beginPath(); ctx.rect(0, 0, L.plotW, L.drawBottom); ctx.clip();
-    if (data.profile) drawProfile(data.profile, y);
-    L.heat = data.heat ? data.heat(first, last, Math.max(0, low), high) : null;
-    if (L.heat) drawHeat(L.heat, y);
     drawPlanShade(y, x);
     for (const m of shown) if (m.high > m.low) drawBand(m, y, x);
+    if (data.profile) drawProfile(data.profile, y); // after the shading, so that nothing tints the bars
+    L.heat = data.heat ? data.heat(first, last, Math.max(0, low), high) : null;
+    if (L.heat) drawHeat(L.heat, y);
     for (const b of data.bands || []) drawWash(b, first, last, x, y);
     if (data.forming && last === total() - 1) { ctx.fillStyle = C.chart.forming; ctx.fillRect(x(last) - Math.max(3, L.step / 2), L.top, Math.max(6, L.step), L.mainBase - L.top); }
     drawPrices(s, first, last, x, y);
@@ -6259,7 +6338,7 @@ function ChartView(options) {
   }
   // Scheduled events: a short mark and a word on the time axis, never on the candles. Where two would lie on each other only the first has its word.
   function drawEvents(x) {
-    ctx.font = "600 10px" + FONT; ctx.textAlign = "center";
+    ctx.font = fontOf(10, "600 "); ctx.textAlign = "center";
     let end = -Infinity;
     for (const e of data.events) {
       const px = x(e.i), w = ctx.measureText(e.text).width + 6;
@@ -6277,7 +6356,7 @@ function ChartView(options) {
   const inside = (s, i, y) => y(s.l[i]) >= L.top && y(s.h[i]) <= L.priceBottom;
   // Backtest: B = bought (triangle below the candle), S = sold (above it, green after a profit, red after a loss).
   function drawTrades(s, first, last, x, y) {
-    ctx.font = "600 11px" + FONT; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = C.surface;
+    ctx.font = fontOf(11, "600 "); ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = C.surface;
     for (const t of data.trades) {
       if (t.i < first || t.i > last || !inside(s, t.i, y)) continue;
       const px = x(t.i), bought = t.kind === "in", d = bought ? 1 : -1;
@@ -6324,17 +6403,18 @@ function ChartView(options) {
       ctx.fillRect(L.plotW - w, y1, w, Math.max(1, Math.min(y2, L.priceBottom) - y1 - 1));
     });
   }
-  // Volume by price as a strip of colour: the stronger, the more volume.
+  // Volume by price as bars from the right edge: the longer, the more volume. The busiest price is the strongest.
   function drawHeat(h, y) {
     if (!(h.most > 0)) return;
-    const width = L.heat.width = L.w < 520 ? 14 : 22;
+    const room = L.heat.width = Math.min(72, L.plotW * 0.18);
     ctx.fillStyle = C.chart.heat;
     h.volume.forEach((v, k) => {
       if (!(v > 0)) return;
       const y1 = Math.max(L.top, y(h.from + (k + 1) * h.size)), y2 = Math.min(L.priceBottom, y(h.from + k * h.size));
       if (y2 <= y1) return;
-      ctx.globalAlpha = 0.06 + 0.84 * v / h.most;
-      ctx.fillRect(L.plotW - width, y1, width, y2 - y1);
+      const w = v / h.most * room;
+      ctx.globalAlpha = v === h.most ? 0.8 : 0.45;
+      ctx.fillRect(L.plotW - w, y1, w, Math.max(1, y2 - y1 - 1));
     });
     ctx.globalAlpha = 1;
   }
@@ -6381,7 +6461,7 @@ function ChartView(options) {
       const [entry, stop, target] = lines, m = Draw.position(d), pct = (v, up) => (up ? "+" : "\u2212") + v.toFixed(1) + "%", long = d.type === "long";
       box(entry[0], entry[1], entry[2], target[1], C.chart.gain); box(entry[0], entry[1], entry[2], stop[1], C.chart.risk);
       for (const [l, color] of [[entry, C.ink], [stop, C.down], [target, C.up]]) { c.strokeStyle = color; stroke(l); }
-      c.font = "600 11px" + FONT;
+      c.font = fontOf(11, "600 ");
       const put = (text, y, color) => { const w = c.measureText(text).width + 10; tag(c, text, M.clamp((entry[0] + entry[2] - w) / 2, 0, Math.max(0, L.plotW - w)), y, color, inkOn(color)); };
       put("Target " + price(m.target) + "  " + pct(m.rewardPct, long), target[1] + (long ? -11 : 11), C.up);
       put("Stop " + price(m.stop) + "  " + pct(m.riskPct, !long), stop[1] + (long ? 11 : -11), C.down);
@@ -6391,14 +6471,14 @@ function ChartView(options) {
         const l = lines[n], whole = f.ratio === 0 || f.ratio === 1, text = f.ratio + "  " + price(f.price);
         c.strokeStyle = whole ? d.color || C.ink : f.ratio === 0.5 || f.ratio === 0.618 ? C.wait : C.muted;
         stroke(l);
-        c.font = "600 11px" + FONT; c.lineWidth = 3; c.strokeStyle = C.surface; c.strokeText(text, l[0] + 4, l[1] - 7); // readable over candles
+        c.font = fontOf(11, "600 "); c.lineWidth = 3; c.strokeStyle = C.surface; c.strokeText(text, l[0] + 4, l[1] - 7); // readable over candles
         c.lineWidth = (d.width || 1.5) + (chosen ? 0.75 : 0); c.fillStyle = C.ink; c.fillText(text, l[0] + 4, l[1] - 7);
       });
       c.strokeStyle = d.color || C.ink; c.setLineDash([3, 4]); stroke([x1, y1, x2, y2]); c.setLineDash([]);
     } else { c.setLineDash(d.dash || []); for (const l of lines) stroke(l); c.setLineDash([]); }
     if (d.type === "measure" && Math.max(y1, y2) >= L.top && Math.min(y1, y2) <= L.priceBottom) {
       const m = Draw.measure(d.a, d.b), n = Math.abs(m.candles), sign = m.by >= 0 ? "+" : "\u2212", text = sign + Math.abs(m.pct).toFixed(2) + "%  " + sign + price(Math.abs(m.by)) + "  " + n + (n === 1 ? " candle" : " candles");
-      c.font = "600 11px" + FONT;
+      c.font = fontOf(11, "600 ");
       const w = c.measureText(text).width + 10, py = M.clamp(Math.min(y1, y2) - 14, L.top + 9, L.priceBottom - 9);
       tag(c, text, M.clamp((x1 + x2) / 2 - w / 2, 0, Math.max(0, L.plotW - w)), py, C.ink, C.onFill);
     }
@@ -6411,13 +6491,13 @@ function ChartView(options) {
     ctx.strokeStyle = C.chart.axis; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, Math.round(y1) + 0.5); ctx.lineTo(L.w, Math.round(y1) + 0.5); ctx.stroke();
     p.y = null;
-    ctx.font = "600 11px" + FONT; ctx.textAlign = "left";
+    ctx.font = fontOf(11, "600 "); ctx.textAlign = "left";
     p.labelEnd = 8 + ctx.measureText(pane.label).width + 8;
     if (range) {
       const y = p.y = v => y2 - 4 - (v - range.low) / (range.high - range.low) * (y2 - y1 - 22);
       p.price = py => range.low + (y2 - 4 - py) / (y2 - y1 - 22) * (range.high - range.low);
       const guides = pane.rebase ? [pane.base] : pane.guides || (pane.zero ? [0] : []);
-      ctx.strokeStyle = C.chart.grid; ctx.fillStyle = C.muted; ctx.font = "11px" + FONT;
+      ctx.strokeStyle = C.chart.grid; ctx.fillStyle = C.muted; ctx.font = fontOf(11);
       ctx.beginPath();
       for (const g of guides) { const py = Math.round(y(g)) + 0.5; ctx.moveTo(0, py); ctx.lineTo(L.plotW, py); ctx.fillText(pane.format(g), L.plotW + 8, py); }
       ctx.stroke();
@@ -6436,7 +6516,7 @@ function ChartView(options) {
       for (const l of pane.lines || []) line(l, first, last, x, y);
       ctx.restore();
     }
-    ctx.font = "600 11px" + FONT; ctx.textAlign = "left";
+    ctx.font = fontOf(11, "600 "); ctx.textAlign = "left";
     ctx.fillStyle = C.chart.label; ctx.fillRect(2, y1 + 2, p.labelEnd - 6, 14);
     ctx.fillStyle = C.ink; ctx.fillText(pane.label, 6, y1 + 9.5);
   }
@@ -6449,7 +6529,7 @@ function ChartView(options) {
       ctx.fill();
     }
     if (body < 38) return;
-    ctx.font = "600 10px" + FONT; ctx.textAlign = "center"; ctx.fillStyle = C.onFill;
+    ctx.font = fontOf(10, "600 "); ctx.textAlign = "center"; ctx.fillStyle = C.onFill;
     for (let i = first; i <= last; i++) { const s = pane.split[i]; if (!s) continue; for (const [v, py] of [[s.up, y(s.up)], [s.down, y(-s.down)]]) if (Math.abs(py - zero) >= 12) ctx.fillText(pane.format(v), x(i), (py + zero) / 2 + 0.5); }
     ctx.textAlign = "left";
   }
@@ -6466,15 +6546,18 @@ function ChartView(options) {
       prices.push({ price, y: py, free });
     }
     ctx.stroke();
-    const room = Math.ceil(76 / L.step), key = data.id + "|" + room;
-    if (ticksFor !== key) { ticks = M.timeTicks(data.dates, room); ticksFor = key; }
+    const room = Math.ceil(76 / L.step), key = [data.id, room, Math.ceil(Math.log2((range.to - range.from) * M.AHEAD + 1))].join("|");
+    if (ticksFor !== key) { // the number of days to come depends on the zoom only, so the labels do not jump while moving
+      days = data.ahead ? data.dates.concat(data.ahead(2 ** Math.ceil(Math.log2((range.to - range.from) * M.AHEAD + 1)))) : data.dates;
+      ticks = M.timeTicks(days, room); ticksFor = key;
+    }
     ctx.textAlign = "center";
     ctx.beginPath();
     let labels = 0;
     for (const t of ticks) {
-      const px = x(t.i), d = data.dates[t.i], month = MONTHS[+d.slice(5, 7) - 1], clock = ["hour", "half", "time"].includes(t.kind),
+      const px = x(t.i), d = days[t.i], month = MONTHS[+d.slice(5, 7) - 1], clock = ["hour", "half", "time"].includes(t.kind),
         text = clock ? d.slice(11, 16) : d.length > 10 ? +d.slice(8, 10) + " " + month : t.kind === "year" ? d.slice(0, 4) : t.kind === "month" ? month : String(+d.slice(8));
-      if (px < 0 || px > L.plotW) continue;
+      if (px < 0 || px > L.plotW || (clock && data.aheadDays && t.i >= total())) continue;
       ctx.moveTo(Math.round(px) + 0.5, L.top); ctx.lineTo(Math.round(px) + 0.5, L.baseY);
       const half = ctx.measureText(text).width / 2 + 4;
       if (px < half || px > L.plotW - half) continue;
@@ -6548,7 +6631,7 @@ function ChartView(options) {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = C.chart.spike; ctx.font = "700 10px" + FONT; ctx.textAlign = "center";
+    ctx.fillStyle = C.chart.spike; ctx.font = fontOf(10, "700 "); ctx.textAlign = "center";
     let labelEnd = -Infinity;
     for (const i of [...chosen].sort((a, b) => x(a) - x(b))) {
       const px = x(i), top = L.mainBase - s.v[i] / most * L.volumeHeight, py = Math.max(L.priceBottom + 12, top - 4), r = ratio(i);
@@ -6563,7 +6646,7 @@ function ChartView(options) {
   // Chart patterns (data.patterns from ui_patterns.js): outline lines + name. A shape in the past, never a forecast.
   function drawPatterns(first, last, x, y) {
     if (!data.patterns || !data.patterns.length) return;
-    ctx.font = "600 10px" + FONT; ctx.textAlign = "left";
+    ctx.font = fontOf(10, "600 "); ctx.textAlign = "left";
     let corner = L.top + 9;
     for (const p of data.patterns) {
       if (p.to < first || p.from > last) continue;
@@ -6636,7 +6719,7 @@ function ChartView(options) {
     // Clean chart by default: no words inside. Zone labels toggle ON: one short pill (Entry/SL/Target/Buy/Sell)
     // at the right end of its own line, touching the price axis, so the candles keep the whole chart.
     if (data.labels) {
-      ctx.font = "700 9px" + FONT;
+      ctx.font = fontOf(9, "700 ");
       // Stagger: spread() keeps a pill-height between centres (no overlap); moved pills step left.
       const named = M.spread(marks.filter(m => m.short).map(m => ({ m, want: M.clamp(y((m.low + m.high) * 50), L.top + 8, L.priceBottom - 8), y: M.clamp(y((m.low + m.high) * 50), L.top + 8, L.priceBottom - 8) })), 17, L.top + 8, L.priceBottom - 8);
       for (const n of named) {
@@ -6658,7 +6741,7 @@ function ChartView(options) {
     top.clearRect(0, 0, size.w, size.h);
     if (!L || !L.y) return;
     const { first, last } = M.visible(range, total());
-    top.textBaseline = "middle"; top.textAlign = "left"; top.font = "11px" + FONT; top.fillStyle = C.muted;
+    top.textBaseline = "middle"; top.textAlign = "left"; top.font = fontOf(11); top.fillStyle = C.muted;
     // Each sub-chart names its value for the candle under the cursor, else for the newest visible one.
     const at = cursor && cursor.i >= first && cursor.i <= last ? cursor.i : last;
     for (const p of L.panes) if (p.pane.value) top.fillText(p.pane.value(at), p.labelEnd, p.top + 9.5);
@@ -6670,7 +6753,7 @@ function ChartView(options) {
       top.restore();
       top.textAlign = "left"; top.textBaseline = "middle";
       if (chosen && options.handlePrices && !chosen.tagged) { // the prices of the handles, at the axis
-        top.font = "600 11px" + FONT;
+        top.font = fontOf(11, "600 ");
         const at = [...new Set(Draw.KEYS[chosen.type].split("").map(k => chosen[k].price))].filter(v => L.y(v * 100) >= L.top && L.y(v * 100) <= L.priceBottom);
         const taken = L.prices.tags.map(t => t.y), lowest = L.priceBottom - 9; // the live price and the marks stay where they are: a handle's price takes the nearest free place
         for (const price of at) {
@@ -6687,28 +6770,29 @@ function ChartView(options) {
       }
     }
     const on = cursor && L && L.x && cursor.i >= first && cursor.i <= last;
-    const i = on ? cursor.i : null;
-    if (i !== tipFor) {
-      tipFor = i;
-      tip.hidden = !on;
-      if (on) tip.replaceChildren(...options.tipContent(i));
-      options.onCursor(i);
+    const i = on ? cursor.i : null, next = on ? aheadAt(cursor.x) : null, bar = on && (next !== null || cursor.mouse) ? barAt(cursor) : null, side = next !== null || bar !== null;
+    if (i !== tipFor || side) {
+      const rows = !on ? null : side ? options.tipAhead ? options.tipAhead({ price: priceAt(cursor.y), bar }) : null : options.tipContent(i);
+      tip.hidden = !rows;
+      if (rows) tip.replaceChildren(...rows);
+      if (i !== tipFor && !(side && tipFor === "side" + i)) options.onCursor(i);
+      tipFor = side ? "side" + i : i;
     }
     if (!on) return;
     const pane = L.panes.find(p => p.y && cursor.y > p.top && cursor.y <= p.bottom);
-    const px = Math.round(L.x(i) - 0.5) + 0.5, py = Math.round(pane ? cursor.y : M.clamp(cursor.y, L.top, L.priceBottom)) + 0.5;
+    const px = Math.round(L.x(next ?? i) - 0.5) + 0.5, py = Math.round(pane ? cursor.y : M.clamp(cursor.y, L.top, L.priceBottom)) + 0.5;
     top.strokeStyle = C.chart.cross; top.lineWidth = 1; top.setLineDash([4, 4]);
     top.beginPath(); top.moveTo(px, 0); top.lineTo(px, L.baseY); top.moveTo(0, py); top.lineTo(L.plotW, py); top.stroke();
     top.setLineDash([]);
-    if (stats.shape && stats.shape.line) { // a line does not show where its days are
+    if (next === null && stats.shape && stats.shape.line) { // a line does not show where its days are
       const cy = L.y(data.series.c[i]);
       if (cy >= L.top && cy <= L.priceBottom) { top.fillStyle = C.surface; top.strokeStyle = C.chart.line; top.lineWidth = 2; top.beginPath(); top.arc(L.x(i), cy, 4, 0, 7); top.fill(); top.stroke(); }
     }
     top.font = "600 12px" + FONT; top.textBaseline = "middle";
     const price = pane ? 0 : priceAt(py);
     if (!pane || pane.pane.axis !== false) tag(top, pane ? pane.pane.format(pane.price(py)) : options.formatPrice(price, L.prices.decimals), L.plotW + 1, py, C.none, C.onFill, L.w - L.plotW - 1); // calmer than the price tag
-    const text = options.formatDate(data.dates[i]), w = top.measureText(text).width + 10;
-    tag(top, text, M.clamp(px - w / 2, 0, L.plotW - w), L.baseY + 14, C.none, C.onFill);
+    const day = next === null ? data.dates[i] : days[next], text = day && options.formatDate(next !== null && data.aheadDays ? day.slice(0, 10) : day), w = text && top.measureText(text).width + 10;
+    if (text) tag(top, text, M.clamp(px - w / 2, 0, L.plotW - w), L.baseY + 14, C.none, C.onFill);
     const width = 176, left = px > L.plotW / 2 ? Math.max(4, px - width - 14) : Math.min(L.plotW - width - 4, px + 14);
     tip.style.transform = "translate(" + Math.round(left) + "px," + (L.top + 4) + "px)";
   }
@@ -6719,7 +6803,13 @@ function ChartView(options) {
   }
   const priceAt = y => M.priceOf(M.clamp(y, L.top, L.priceBottom), scale, L.top, L.priceBottom) / 100;
   function setCursor(next) { cursor = next; request(false); }
-  const cursorAt = (x, y) => setCursor({ x, y, i: M.candleAt(x, range, L.plotW, total()) });
+  const cursorAt = (x, y, mouse = false) => setCursor({ x, y, mouse, i: M.candleAt(x, range, L.plotW, total()) });
+  const aheadAt = x => { const i = Math.floor(M.positionAt(x, range, L.plotW)); return i >= total() ? i : null; }; // the place after the newest candle, else null
+  function barAt(p) { // the bar of volume by price under the pointer; a finger gets 44 px
+    const h = L.heat; if (!h || !(h.most > 0) || p.y < L.top || p.y > L.priceBottom) return null;
+    const k = Math.floor((priceAt(p.y) * 100 - h.from) / h.size), v = h.volume[k];
+    return v > 0 && p.x >= L.plotW - (p.mouse ? v / h.most * h.width : 44) ? k : null;
+  }
 
   // ---------- input ----------
   const pointers = new Map();
@@ -6833,7 +6923,7 @@ function ChartView(options) {
     }
     if (tool && L && scale) { if (draft) draft.now = pointAt(p); return cursorAt(p.x, p.y); }
     if (grab) return drag(p);
-    if (!press) { if (e.pointerType === "mouse" && L) { overlay.classList.toggle("over", Boolean(under(p, 6))); cursorAt(p.x, p.y); } return; }
+    if (!press) { if (e.pointerType === "mouse" && L) { overlay.classList.toggle("over", Boolean(under(p, 6))); cursorAt(p.x, p.y, true); } return; }
     if (e.pointerId !== press.id) return;
     if (press.cross) return cursorAt(p.x, p.y);
     const dx = p.x - press.x, dy = p.y - press.y;
@@ -6895,7 +6985,7 @@ function ChartView(options) {
     }
     lastTap = { t: now, x: p.x, y: p.y };
     const i = M.candleAt(p.x, range, L.plotW, total());
-    if (cursor && cursor.i === i) setCursor(null); else cursorAt(p.x, p.y);
+    if (cursor && cursor.i === i && (aheadAt(p.x) === null ? aheadAt(cursor.x) === null : Math.hypot(p.x - cursor.x, p.y - cursor.y) < 12)) setCursor(null); else cursorAt(p.x, p.y);
   }
   overlay.addEventListener("pointerup", release);
   overlay.addEventListener("pointercancel", release);
@@ -8877,6 +8967,12 @@ const Forex = (() => {
   const utcDay = t => new Date(t).toISOString().slice(0, 10);
   const istText = t => new Date(t + IST).toISOString().slice(0, 16).replace("T", " "); // "2026-12-29 05:30"
   const keyOf = (t, frame) => FRAMES[frame].ms >= DAY ? utcDay(t) : istText(t);
+  // The next n candle keys. Saturday and Sunday (UTC) are left out; the exact opening hour of the feed is not known.
+  function ahead(t, frame, n) {
+    const { ms } = FRAMES[frame], out = [];
+    while (out.length < n) { t += ms; if (ms > DAY || ![0, 6].includes(new Date(t).getUTCDay())) out.push(keyOf(t, frame)); }
+    return out;
+  }
   // Whole candles missing between the newest one and now. 0 is right: the newest is the candle in progress.
   // Over a weekend this grows while the market is closed; that alone does not mean the feed is broken.
   const behind = (newest, now, frame) => Math.max(0, Math.round((startOf(now, frame) - newest) / FRAMES[frame].ms));
@@ -9042,7 +9138,7 @@ const Forex = (() => {
       latest: async (symbols = SYMBOLS) => readLatest(await get(latestUrl(symbols)), now(), symbols) };
   }
 
-  return { MINUTE, HOUR, DAY, WEEK, BASE, SOURCE, CHECKED, TICK_LABEL, PRICE_SCALE, SYMBOLS, INFO, FRAMES, NATIVE,
+  return { ahead, MINUTE, HOUR, DAY, WEEK, BASE, SOURCE, CHECKED, TICK_LABEL, PRICE_SCALE, SYMBOLS, INFO, FRAMES, NATIVE,
     ALLOWED_HOSTS, PLACES, ForexError, allowed, pairOf, title, candlesUrl, latestUrl, startOf, utcDay, istText,
     keyOf, behind, gaps, aggregate, readBars, readTick, readLatest, freshness, words, columns, pauseFor, createClient };
 })();
@@ -9456,9 +9552,9 @@ const Coin = (() => {
   }
 
   // ---------- what this device keeps. Stored text is untrusted ----------
-  const STUDIES = ["volume", "taker", "cvd", "sma20", "sma50", "sma200", "ema9", "ema21", "bb", "vwap", "rsi", "macd", "areas", "blocks", "fvg", "heat", "split", "stop", "drawn", "events", "patterns"];
-  const SHOWN = ["volume", "sma50", "sma200", "areas", "heat", "stop", "drawn", "events", "patterns"], SHOWN_BEFORE = [...SHOWN, "sma20", "blocks", "fvg"]; // on until switched off; before: what version 1 had on
-  const PRESETS = Object.freeze({ clean: SHOWN, zones: [...SHOWN, "blocks", "fvg"], flow: [...SHOWN, "taker", "cvd"] });
+  const STUDIES = ["volume", "taker", "cvd", "sma20", "sma50", "sma200", "ema9", "ema21", "bb", "vwap", "rsi", "macd", "areas", "blocks", "fvg", "heat", "split", "stop", "drawn", "events", "patterns", "plan"];
+  const SHOWN = ["volume", "sma50", "sma200", "areas", "stop", "drawn", "events", "patterns", "plan"], SHOWN_BEFORE = [...SHOWN, "heat", "sma20", "blocks", "fvg"]; // on until switched off; before: what version 1 had on
+  const PRESETS = Object.freeze({ clean: SHOWN, zones: [...SHOWN, "blocks", "fvg"], flow: [...SHOWN, "heat", "taker", "cvd"] });
   const cleanStudies = (s, shown = SHOWN) => Object.fromEntries(STUDIES.map(k => [k, s && typeof s === "object" && typeof s[k] === "boolean" ? s[k] : shown.includes(k)]));
   const presetViews = name => cleanStudies(null, PRESETS[name]), presetOf = studies => Object.keys(PRESETS).find(name => STUDIES.every(k => studies[k] === PRESETS[name].includes(k))) || null;
   const TABS = ["levels", "events", "checks", "stop", "news"];
@@ -9466,11 +9562,12 @@ const Coin = (() => {
   function cleanView(raw) {
     const r = raw && typeof raw === "object" ? raw : {}, kept = r.sets && typeof r.sets === "object" ? r.sets : {}, coin = COINS.includes(r.coin) ? r.coin : "BTC";
     // Version 2 shows less at first. A view saved before it is moved once to that; what was on is kept as `was`, so it can be put back.
-    const read = shown => Object.fromEntries(COINS.map(c => [c, cleanStudies(Object.hasOwn(kept, c) ? kept[c] : r.studies, shown)])), older = r.v !== 2 && Boolean(r.sets || r.studies);
+    const read = shown => Object.fromEntries(COINS.map(c => [c, cleanStudies(Object.hasOwn(kept, c) ? kept[c] : r.studies, shown)])), older = r.v !== 2 && r.v !== 3 && Boolean(r.sets || r.studies);
     const sets = older ? Object.fromEntries(COINS.map(c => [c, cleanStudies(null)])) : read(SHOWN), old = !older && r.was && typeof r.was === "object" ? r.was : null;
     const was = older ? read(SHOWN_BEFORE) : old && Object.fromEntries(COINS.map(c => [c, cleanStudies(old[c], SHOWN_BEFORE)]));
+    if (r.v === 2) for (const c of COINS) sets[c].heat = false; // version 3: volume by price is off once; the page says so and can put it back
     const source = SOURCES.includes(r.source) ? r.source : "binance", wanted = typeof r.frame === "string" && Object.hasOwn(FRAMES, r.frame) ? r.frame : "1D";
-    return { v: 2, was, source, coin, frame: FRAMES[wanted][source] === null ? "5m" : wanted, type: StudyRef.chartType(r.type), magnet: r.magnet === true, tab: TABS.includes(r.tab) ? r.tab : "levels", sets, studies: sets[coin] }; // Kraken has no 3m: the nearest it makes
+    return { v: 3, was, source, coin, frame: FRAMES[wanted][source] === null ? "5m" : wanted, type: StudyRef.chartType(r.type), magnet: r.magnet === true, tab: TABS.includes(r.tab) ? r.tab : "levels", sets, studies: sets[coin] }; // Kraken has no 3m: the nearest it makes
   }
   const agreed = raw => Boolean(raw) && typeof raw === "object" && raw.ok === true;
   const cleanPauses = (raw, now) => Object.fromEntries(SOURCES.flatMap(k => raw && Number.isSafeInteger(raw[k]) && raw[k] > now && raw[k] <= now + MAX_PAUSE ? [[k, raw[k]]] : []));
@@ -10131,7 +10228,8 @@ function readLook(saved) {
   }
 }
 readLook(readJson(chartKey));
-const saveLook = () => save(chartKey, look);
+let lentPro = false; // New: a Scanner page needs Pro and turned it on by itself. It goes off again there, and is never saved
+const saveLook = () => save(chartKey, lentPro && uiNow() === "sky" ? { ...look, advanced: false } : look);
 let frame = look.frame, shownCount = 126, readoutFor = ""; // frame: the timeframe on the chart (names in ui_frames.js)
 const isInside = () => Frames.intraday(frame);
 const niceKey = key => niceDate(key.slice(0, 10)) + (key.length > 10 ? ", " + key.slice(11, 16) : ""); // a date, or the start of a candle inside a day
@@ -10173,13 +10271,16 @@ const chartPrice = (v, decimals = 2) => num(v, decimals);
 // What the chart marks. low === high is a line, otherwise a band. Prices in rupees.
 const blockText = (z, side) => "Major " + side + " Zone (" + (z.basis === "block" ? "order block, estimated" : "price turned here " + z.touches + "x, estimated") + ")";
 // Option A (31 Dec, approved): WAIT/READY/IN TRADE/EXITED, dashed=plan, solid+tick=entered,
-// "Entry trigger" jab entry nahi hui, What next, R:R pill + distance %, shading sirf right future.
+// "Highest entry price" jab entry nahi hui, What next, R:R pill + distance %, shading sirf right future.
 function paperRecord(symbol) { // this share's paper record: the running/planned one, else the latest finished
   const mine = readMyTrades().map((t, index) => ({ t, index })).filter(x => x.t.symbol === symbol);
   if (!mine.length || !stock || stock.symbol !== symbol) return null;
   const rows = mine.map(x => ({ ...x, now: follow(x.t, stock) }));
   return rows.find(x => !x.now.done) || rows[rows.length - 1];
 }
+// Inside a day READY needs a live price: not one that stopped coming, and not the last one after the close.
+const freshQuote = () => Live.quoteState(quoteOf(stock.symbol), Date.now(), CAL, heardAt()).state === "live";
+let freshShown = false;
 // Plan + state for this chart, or null. A paper record's own levels stand, not today's fresh plan.
 function planInfo(A) {
   if (cardsOff || !look.plan) return null;
@@ -10187,7 +10288,8 @@ function planInfo(A) {
   if (isInside()) {
     const p = intradayPlan(); if (!p) return null;
     return { low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, untested: true,
-      st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry }) };
+      st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry,
+        fresh: freshShown = freshQuote(), candle: chartNow().forming && barsNow().now }) };
   }
   return dailyPlan(A);
 }
@@ -10198,7 +10300,7 @@ function planMarks(info, colors, fmt, note = "") {
   return [
     { name: "entry", low: info.low, high: info.entry, color: colors.accent, fill: colors.chart.buy, futureOnly: true, text: "Buy Zone · Entry area " + fmt(info.low) + " to " + fmt(info.entry) + note, short: "Buy" },
     { name: "entry-line", low: st.entry, high: st.entry, color: colors.accent, width, dash, tick: st.entered, tag: true,
-      text: (st.entered ? "Entered " : "Entry trigger ") + fmt(st.entry) + note, short: st.entered ? "Entry ✓" : "Trigger" },
+      text: (st.entered ? "Entered " : "Highest entry price ") + fmt(st.entry) + note, short: st.entered ? "Entry ✓" : "Max entry" },
     { name: "stop", low: info.stop, high: info.stop, color: colors.avoid, width, dash, tag: true, text: "Stop loss " + fmt(info.stop) + note, short: "SL" },
     { name: "target", low: info.target, high: info.target, color: colors.buy, width, dash, tag: look.labels || undefined, text: "Target / Sell Zone " + fmt(info.target) + note, short: "Target" }];
 }
@@ -10223,9 +10325,30 @@ function intradayPlan() { // the levels themselves: Logic.intradayLevels, the on
   const c = colsNow();
   return Logic.intradayLevels(c, c.c.length - (chartNow().forming ? 1 : 0));
 }
+// What has to happen for READY: the newest price decides, never a close.
+function triggerWords(st, fmt) {
+  const area = fmt(st.low) + " to " + fmt(st.trigger), again = st.touched ? " It was there in this candle and left again." : "";
+  return st.why === "old-price" ? "No fresh price. The last one is too old to say READY. It is checked again when a new price comes."
+    : st.state === "READY" ? "Price is inside the entry area now. If it goes above " + fmt(st.trigger) + " this changes back to WAIT. Below " + fmt(st.stop) + " do not use this plan."
+    : st.why === "under-stop" ? "Price is at or below the stop " + fmt(st.stop) + ". Do not use this plan."
+    : awayWords(st) + (st.why === "chase" ? ". Do not chase. READY shows when it comes back to " + area : ". READY shows when it rises to " + area) + "." + (again || " A touch is enough, no candle has to close there.");
+}
+// The colours in words: only what is drawn now.
+function showKey(box, info, bars = "", more = []) {
+  const items = [...(info && info.st && info.stop < info.st.entry ? [["gain", "Entry to target"], ["risk", "Entry to stop"]] : []), ...(info && (info.st || info.inside) ? [["buy", "Entry area"]] : []), ...more, ...(bars ? [["heat", bars]] : [])], of = items.join();
+  if (box.dataset.of === of) return;
+  box.dataset.of = of; box.hidden = !items.length;
+  box.replaceChildren(...items.map(([name, text]) => el("span", {}, el("i", { className: "key-" + name }), text)));
+}
+const tipRow = (label, value) => el("div", {}, el("span", {}, label), el("b", {}, value));
+function planTip(info, price, fmt) {
+  if (!info || !(info.st || info.inside)) return null;
+  const from = info.st ? info.st.entry : NaN, [name, a, b] = price >= info.low && price <= info.entry ? ["Entry area", info.low, info.entry] : price > from && price <= info.target ? ["Entry to target", from, info.target] : price < from && price >= info.stop ? ["Entry to stop", from, info.stop] : [];
+  return name ? [el("div", {}, el("b", {}, name)), tipRow("From", fmt(a)), tipRow("To", fmt(b)), tipRow("Distance", num(Math.abs(b / a - 1) * 100) + "%")] : null;
+}
 // State card shared by stock/crypto/gold-forex; numbers from Logic.planState only.
-// next: the one instruction of the share (tradeNow in ui_rail.js). Crypto and gold have no daily answer, so their text is made here.
-function stateCard(st, fmt, note = "", next = "") {
+// next: the one instruction of the share (tradeNow in ui_rail.js). own: the levels come from the candles on the screen, so triggerWords() says what has to happen.
+function stateCard(st, fmt, note = "", next = "", own = !next) {
   const pillClass = { WAIT: "wait", READY: "ready", "IN TRADE": "intrade", EXITED: "exited" }[st.state];
   const head = st.state === "IN TRADE" ? "Entered ✓"
     : st.state === "READY" ? "In the entry area — ready for an entry"
@@ -10235,16 +10358,13 @@ function stateCard(st, fmt, note = "", next = "") {
     ? "Entry " + fmt(st.filled.price) + (st.filled.date ? " on " + niceDate(st.filled.date) : "") + " · Stop " + fmt(st.stop) + " · Target " + fmt(st.target)
       + (st.state === "EXITED" && st.exitPrice ? " · Exit " + fmt(st.exitPrice) + (st.exitDate ? ", " + niceDate(st.exitDate) : "") : "")
     : "Entry area " + fmt(st.low) + " – " + fmt(st.trigger) + " · Stop " + fmt(st.stop) + " · Target " + fmt(st.target);
-  const say = next || (st.state === "READY" ? "Price is in the entry area · Below " + fmt(st.stop) + " = plan cancelled"
-    : st.why === "chase" ? "Price is above the entry area — do not chase. Entry only if it comes back to " + fmt(st.low) + "–" + fmt(st.trigger) + " · Below " + fmt(st.stop) + " = plan cancelled"
-    : st.why === "under-stop" ? "Price is below the stop — treat this plan as cancelled, new plan next day"
-    : "Close above " + fmt(st.low) + " = entry area reached · Below " + fmt(st.stop) + " = plan cancelled");
   return [el("span", { className: "state-row" },
       el("span", { className: "state-pill " + pillClass }, st.state), el("strong", {}, head), el("span", { className: "state-sub" }, sub + note + "  ›")),
-    el("span", { className: "state-next" }, el("b", {}, "What next: "), say),
+    ...(own ? [el("span", { className: "state-next state-own" }, el("b", {}, next ? "On this chart: " : "What next: "), triggerWords(st, fmt))] : []),
+    ...(next ? [el("span", { className: "state-next" }, el("b", {}, "What next: "), next)] : []),
     el("span", { className: "state-rr" },
       ...(st.rr ? [el("span", { className: "rr-pill" }, "R:R  1 : " + num(st.rr, 1))] : []),
-      el("span", {}, awayWords(st) + " · " + (st.entered ? "R:R from the entry · Solid line + ✓ = entered" : "R:R from the top of the area · Dashed line = plan, not entered")))];
+      el("span", {}, (own ? "" : awayWords(st) + " · ") + (st.entered ? "R:R from the entry · Solid line + ✓ = entered" : "Dashed line = plan, not entered") + (own ? " · Levels are worked out again after each candle" : "")))];
 }
 // Stock state card. Inside a day the levels are those of the candles on the screen, and the instruction stays the daily one.
 function showChartAnswer(A, info = planInfo(A)) {
@@ -10252,7 +10372,7 @@ function showChartAnswer(A, info = planInfo(A)) {
   const now = tradeNow(A), own = Boolean(info && info.untested);
   box.dataset.daily = String(!own);
   if (info && info.st) box.replaceChildren(...stateCard(info.st, v => num(v),
-    (own ? " (" + Frames.label(frame) + " levels, untested)" : frame === "daily" ? "" : " (daily plan, levels on the 1D chart)"), own ? "Daily plan first: " + now.next : now.next));
+    (own ? " (" + Frames.label(frame) + " levels, untested)" : frame === "daily" ? "" : " (daily plan, levels on the 1D chart)"), own ? "Daily plan first: " + now.next : now.next, own));
   else box.replaceChildren(el("span", { className: "state-row" }, el("span", { className: "state-pill wait" }, "WAIT"),
       el("strong", {}, "Not entered yet"),
       el("span", { className: "state-sub" }, (cardsOff ? "A brake is on, the plan is hidden" : !look.plan ? "The plan is hidden by its eye button" : info && info.inside ? insideWords({ target: info.target, high: info.entry }) : now.word + " — no entry plan on this chart") + "  ›")),
@@ -10291,9 +10411,10 @@ function tipContent(i) {
 const HA_NAMES = [["open", "o"], ["high", "h"], ["low", "l"], ["close", "c"]];
 const haValues = i => { const s = priceChart.shown; return s && i < s.c.length ? HA_NAMES.map(([name, k]) => [name, num(s[k][i] / 100)]) : []; };
 
+let chartPlan = null; // the plan whose shading is on the chart
 const priceChart = ChartView({ base: $("chart"), overlay: $("chartTop"), tip: $("chartTip"), axis: $("chartAxis"), auto: $("chartAuto"),
   colors: COLORS,
-  formatPrice: chartPrice, formatDate: niceKey, tipContent,
+  formatPrice: chartPrice, formatDate: niceKey, tipContent, tipAhead: ({ price }) => planTip(chartPlan, price, v => num(v)),
   onRange: byUser => { showRangeState(byUser); showReadout(priceChart.cursor); },
   onCursor: i => showReadout(i), onReset: () => resetView(), onDraw: shape => addDrawing(shape), onTool: tool => showDrawTool(tool),
   onSelect: () => showDrawBox(), onEdit: (id, shape) => changeDrawing(id, shape), magnet: () => drawView.magnet });
@@ -10372,8 +10493,12 @@ function drawChart() {
   }
   showFrameNote();
   const A = answerOf(stock), info = planInfo(A), marks = chartMarks(A, info), now = chartNow(); showChartAnswer(A, info);
+  chartPlan = frame === "daily" || isInside() ? info : null;
+  showKey($("chartKey"), chartPlan, look.advanced && hasStudy("profile") && A.profile ? "Volume profile (est.): longer bar, more traded. Last 120 days" : "",
+    marks.flatMap(m => m.outside ? [] : m.name === "demand" ? [["zone", "Strong buy zone (est.)"]] : m.name === "supply" ? [["sell", "Strong sell zone (est.)"]] : []));
   priceChart.set({ id: [mode, stock.symbol, frame].join("|"), dates: now.dates, series: now.series, type: chartType(), forming: now.forming, volume: look.volume, marks, labels: look.labels,
-    planShade: info && info.st && (frame === "daily" || isInside()) ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
+    planShade: chartPlan && chartPlan.st ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
+    ahead: n => Frames.ahead(now.dates, frame, n, day => Logic.nextSession(day, CAL), stock.dates || SET.dates),
     close: priceOf(stock), spikes: frame === "daily" ? spikes() : null, breakout: look.zones && frame === "daily" ? A.breakout : null, trades: testMarks(),
     averages: averagesHere(), patterns: look.patterns && typeof Patterns !== "undefined" ? Patterns.detect(now.series, frame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [], ...(look.advanced ? chartStudies(A) : {}) });
   const pats = look.patterns && typeof Patterns !== "undefined" ? Patterns.detect(now.series, frame) : [];
@@ -10444,7 +10569,7 @@ $("chartType").addEventListener("change", e => {
   showChartHelp(); drawChart(); showReadout(priceChart.cursor);
 });
 function showChartHelp() {
-  $("chartHelp").textContent = "Drag to move, scroll or pinch to zoom, Shift and scroll to move, double-click or double-tap to reset. "
+  $("chartHelp").textContent = "Drag to move, also to the left for the days to come, scroll or pinch to zoom, Shift and scroll to move, double-click or double-tap to reset. "
     + "Drag the prices on the right up to make candles taller, down to make them flatter; double-click or double-tap them, or press Auto, to fit again. Tap or hover to read a candle. "
     + TYPE_HELP[chartType()] + (frame === "daily" ? " Volume bars have the colour of their candle; a triangle marks the biggest spikes." : "")
     + " The eye beside a name above the chart hides or shows it."
@@ -10521,6 +10646,7 @@ function setChartMode(name) {
   look.advanced = name === "advanced";
   press($("chartModes"), b => b.dataset.chart === name);
   press($("levels"), b => b.dataset.chart === name);
+  showPro();
   showType();
   document.body.classList.toggle("advanced", look.advanced); // everything with class adv follows this
   $("simpleRead").hidden = look.advanced;
@@ -10535,6 +10661,7 @@ function setChartMode(name) {
   showAdvanced();
 }
 function chooseMode(name) { // by the user
+  lentPro = false;
   setChartMode(name);
   saveLook();
   if (WIDE.includes(view) && !look.advanced) go("home"); else if (view !== "detail") showLists();
@@ -10595,6 +10722,7 @@ $("chartFold").addEventListener("click", () => { look.folded = !look.folded; sho
 const isFull = () => Boolean(document.querySelector(".chart-card.full"));
 function setFull(on) {
   if (on === isFull()) return;
+  closeLayers();
   const card = on ? $(view === "crypto" ? "coinChart" : "chartCard") : document.querySelector(".chart-card.full"), coin = card.id === "coinChart", knob = $(coin ? "coinFull" : "chartFull");
   if (on && !coin && look.folded) { look.folded = false; showFold(); }
   card.classList.toggle("full", on);
@@ -10831,7 +10959,7 @@ function showNear() {
   const line = (r, name) => {
     const p = r.plan, word = Logic.ZONES[r.zone].label.split(/ \(| — /)[0];
     const row = el("li", {}, el("div", { className: "near-top" }, opener(r.stock), ...(r.old ? [el("span", { className: "small" }, "Then:")] : []), pill(r.zone, r.old), ...eventTags(r.stock.symbol), el("span", { className: "small near-far" }, isLive() ? "At the close: " + farWords(r.gap).replace(/^[IU]/, c => c.toLowerCase()) : farWords(r.gap)), el("span", { className: "near-price only-sky" }, rupees(r.close)), nearMore(r.stock.symbol)),
-      ...(p || name ? [el("div", { className: "only-sky" }, priceRail({ ...(p || {}), price: r.close, sell: name ? r.area : null }))] : []), ...insideNote(p),
+      ...(p || name ? [el("div", { className: "only-sky" }, priceRail({ ...(p || {}), price: r.close, sell: name ? r.area : null }))] : []), ...(p || name ? [el("p", { className: "near-entry only-sky small muted" }, name ? name[0].toUpperCase() + name.slice(1) + " " + (r.area.low === r.area.high ? rupees(r.area.low) : range(r.area.low, r.area.high)) : "Entry area " + range(p.low, p.high))] : []), ...insideNote(p),
       el("div", { className: "near-detail" }, el("dl", {}, fact("Close, " + niceDate(r.date), rupees(r.close)), ...(name ? [fact(name[0].toUpperCase() + name.slice(1), r.area.low === r.area.high ? rupees(r.area.low) : range(r.area.low, r.area.high))] : []),
         ...(p ? [fact("Entry area", range(p.low, p.high)), fact("Stop loss", rupees(p.stop)), fact("First target (reference)", rupees(p.target) + (p.measured ? ", " + Logic.NO_RESISTANCE : ""), p.measured)] : [fact("Entry area, stop, target", "None, no trade plan")])),
       ...nowLine(r.stock), el("p", { className: "small muted" }, "Why " + word + ": " + r.reason)));
@@ -11536,6 +11664,7 @@ function setView(name) {
   if (name !== "settings") settleMoney();
   view = name = shellView(name); // ui_shell.js: "more" is a page of the New look only
   if (isFull()) setFull(false);
+  closeLayers();
   document.body.dataset.view = name;
   $("pageTitle").textContent = TITLES[name] || "";
   for (const node of document.querySelectorAll("[data-in]")) node.hidden = !node.dataset.in.split(" ").includes(name);
@@ -11544,7 +11673,10 @@ function setView(name) {
   showTabs();
   closeResults();
   showStage();
-  if (WIDE.includes(name) && !look.advanced) setChartMode("advanced");
+  if (WIDE.includes(name) ? !look.advanced : lentPro) {
+    lentPro = WIDE.includes(name);
+    if (lentPro || uiNow() === "sky") setChartMode(lentPro ? "advanced" : "simple");
+  }
   press($("wideTabs"), b => b.dataset.wide === name);
   press($("homeTabs"), b => b.dataset.home === name);
   if (name === "detail" && stock) { showFrameRow(); startBars(); showIntraday(); if (isLive()) fillMinutes(); }
@@ -11682,15 +11814,16 @@ function tradeNow(A) {
         : st.why === "under-stop" ? "Price is at or below the stop. Treat this plan as cancelled." : "Wait until the price enters your saved area " + area + "." + cancel };
   }
   const strong = A.zone === "buy" && stock.series !== "INDEX" && eventsOf(stock.symbol).strong.length > 0;
-  return { info, kind: strong ? "wait" : A.zone, word: strong ? "WAIT" : label[0], more: strong ? "A red caution stands above" : (label[1] || "").replace(/^./, c => c.toUpperCase()),
-    next: (strong ? "Wait. The chart fits the rules, but clear the red caution above first." : A.next) + (info ? " Below " + rupees(info.stop) + " the plan is cancelled." : "") };
+  const early = !strong && A.zone === "wait" && st && !info.record && st.price >= st.low && st.price <= st.trigger; // the price alone is not enough on 1D
+  return { info, kind: strong ? "wait" : A.zone, word: strong ? "WAIT" : label[0], more: strong ? "A red caution stands above" : early ? "Price is inside the area, but not every check has passed" : (label[1] || "").replace(/^./, c => c.toUpperCase()),
+    next: (strong ? "Wait. The chart fits the rules, but clear the red caution above first." : (early ? "The price is right, but the chart is not ready yet. " : "") + A.next) + (info ? " Below " + rupees(info.stop) + " the plan is cancelled." : "") };
 }
 // How far the price is from the entry area, or from the entry that was made.
 function awayWords(st) {
-  if (st.entered) return Math.abs(st.distPct) < 0.05 ? "Price is at the entry" : "Price is " + num(Math.abs(st.distPct), 1) + "% " + (st.distPct > 0 ? "above" : "below") + " the entry";
+  const far = from => { const pct = Math.abs(st.price / from - 1) * 100; return num(Math.max(0.01, Math.abs(st.price - from))) + " (" + (pct < 0.01 ? "less than 0.01" : num(pct, pct < 1 ? 2 : 1)) + "%) " + (st.price > from ? "above" : "below"); };
+  if (st.entered) return Math.abs(st.distPct) < 0.05 ? "Price is at the entry" : "Price is " + far(st.entry) + " the entry";
   if (st.price >= st.low && st.price <= st.trigger) return "Price is inside the entry area";
-  const edge = st.price > st.trigger ? st.trigger : st.low;
-  return "Price is " + num(Math.abs(st.price / edge - 1) * 100, 1) + "% " + (st.price > edge ? "above" : "below") + " the entry area";
+  return "Price is " + far(st.price > st.trigger ? st.trigger : st.low) + " the entry area";
 }
 // The head of the Chart page in New: state, the one instruction, rail and the three steps of the trade.
 function showTradeNow(A, date) {
@@ -11707,6 +11840,62 @@ function showTradeNow(A, date) {
     ...(info && info.inside && !info.record ? insideNote({ target: info.target, high: info.entry, low: info.low, stop: info.stop, entry: info.entry }) : []),
     el("p", { className: "now-basis small" }, "Based on the " + date + " close (" + SET.tag + ")" + (st ? ". " + awayWords(st) : "") + "."));
 }
+
+// One panel for everything that can be shown or hidden on a chart: a sheet from the bottom on a phone, a list beside the button elsewhere.
+// It keeps no state of its own; rows are made once, so the focus stays.
+const LAYER_WORDS = { // id -> [name, what it is]
+  plan: ["Entry, stop and target", "The dashed lines and the shading at the right."], stop: ["Your stop line", "A line you place yourself."], labels: ["Names on the lines", "Writes a short name on each plan line."],
+  zones: ["Zones", "Areas with strong buying or selling before (est.)."], areas: ["Support and resistance", "Areas where the price turned at least twice."], blocks: ["Order blocks (est.)", "The last candle before a strong move."], fvg: ["Price gaps (FVG)", "Prices that were jumped over and not traded since."],
+  volume: ["Volume bars", "How much was traded in each candle."], heat: ["Volume by price (est.)", "At which prices most was traded."], profile: ["Volume profile (est.)", "At which prices most was traded, last 120 days."], taker: ["Taker delta", "Which side was in a hurry, candle by candle."], cvd: ["Running taker delta (CVD)", "Adds up taker delta across the screen."], split: ["Candle volume in two parts", "Taker volume above the line, the rest below."],
+  delta: ["Delta (est.)", "Buying minus selling in each candle, estimated."], flags: ["Flow marks (est.)", "Candles with one-sided volume."],
+  sma20: ["SMA 20", "Average close of the last 20 candles."], sma50: ["SMA 50", "Average close of the last 50 candles."], sma200: ["SMA 200", "Average close of the last 200 candles."], ema9: ["EMA 9", "Like SMA, but new candles count more."], ema21: ["EMA 21", "Like SMA, but new candles count more."],
+  vwap: ["VWAP", "Average price, weighted by volume."], bb: ["Bollinger 20, 2", "The usual distance from the 20 candle average."], atrb: ["ATR bands", "A band as wide as the usual candle."],
+  rsi: ["RSI 14", "How strong the rises were against the falls, 0 to 100."], macd: ["MACD", "The distance between two averages."], rsline: ["Against Nifty", "The share divided by Nifty."],
+  patterns: ["Patterns", "Shapes found in past candles. Not a forecast."], events: ["Events", "Fed, US data and options expiry days."], drawn: ["Your drawings", "Lines and notes you made."] };
+const layerBoxes = [], SHEET = window.matchMedia("(max-width: 599px), (max-height: 500px)");
+const closeLayers = () => { for (const box of layerBoxes) if (box.open) box.close(); };
+// groups: [[title, [{ id, name, line, color, block }]]]. reason(id): why it cannot be used, or "".
+function layerPanel({ open, chart, title, groups, isOn, toggle, mark = () => {}, reason = () => "", hidden = () => false, head = [], foot = [] }) {
+  const all = [], box = el("dialog", { className: "layers", ariaLabel: title }), parts = groups.map(([name, rows, ...notes]) => el("section", { ariaLabel: name }, el("h3", {}, name), ...rows.map(r => {
+    const [word, text] = LAYER_WORDS[r.id] || [], line = el("span", { className: "layer-line" }), state = el("b", {}), swatch = r.color ? [el("i", { className: r.block ? "swatch block" : "swatch" })] : [];
+    if (r.color) swatch[0].style.setProperty("--c", "var(--" + r.color + ")");
+    const row = button("", () => { toggle(r.id); show(); }, "layer");
+    row.append(el("span", {}, el("strong", {}, ...swatch, r.name || word), line), state, el("i", { className: "track", ariaHidden: "true" }));
+    mark(row, r.id);
+    all.push({ id: r.id, row, line, state, text: r.line || text });
+    return row;
+  }), ...notes));
+  function show() {
+    let count = 0;
+    for (const { id, row, line, state, text } of all) {
+      const on = Boolean(isOn(id)), why = reason(id);
+      row.hidden = hidden(id); row.disabled = Boolean(why);
+      if (on && !row.hidden) count++;
+      row.setAttribute("aria-pressed", String(on)); state.textContent = on ? "On" : "Off"; line.textContent = why ? "Not available here: " + why + "." : text;
+    }
+    for (const part of parts) part.hidden = [...part.querySelectorAll(".layer")].every(r => r.hidden);
+    open.textContent = "Layers (" + count + " on)";
+  }
+  box.append(el("div", { className: "layers-head" }, el("h2", {}, title), button("Close", () => box.close(), "btn quiet")), ...head, ...parts, ...foot);
+  open.after(box); layerBoxes.push(box);
+  open.setAttribute("aria-haspopup", "dialog"); open.setAttribute("aria-expanded", "false");
+  open.addEventListener("click", () => {
+    if (box.open) return box.close();
+    show();
+    box.style.maxHeight = "";
+    if (SHEET.matches) { // the chart stays in sight above the sheet
+      if (!isFull()) { chart.style.scrollMarginTop = document.querySelector(".bar").getBoundingClientRect().bottom + "px"; chart.scrollIntoView({ block: "start", behavior: "instant" }); }
+      box.showModal();
+    } else { box.show(); box.style.maxHeight = Math.max(260, Math.min(560, innerHeight - box.getBoundingClientRect().top - 12)) + "px"; box.scrollIntoView({ block: "nearest" }); }
+    open.setAttribute("aria-expanded", "true");
+  });
+  box.addEventListener("close", () => { open.setAttribute("aria-expanded", "false"); open.focus({ preventScroll: true }); });
+  box.addEventListener("click", e => { if (e.target === box) box.close(); }); // beside the sheet
+  return show;
+}
+// Before the page's own keys: Esc closes the panel first and does not leave full screen.
+document.addEventListener("keydown", e => { if (e.key === "Escape" && layerBoxes.some(b => b.open)) { e.preventDefault(); e.stopImmediatePropagation(); closeLayers(); } }, true);
+document.addEventListener("pointerdown", e => { const box = layerBoxes.find(b => b.open); if (box && !box.matches(":modal") && !e.target.closest("dialog, .chart-main, [aria-haspopup=dialog]")) closeLayers(); }, true);
 
 
 // ====================================================================
@@ -11845,7 +12034,16 @@ const LEGEND = [["zones", "Zones"], ["plan", "Plan levels", null, null, PLAN_OFF
   });
 $("chartLegend").append(...LEGEND.map(l => l.item));
 const isShown = l => Boolean(l.core ? look[l.id] : look.studies[l.id]);
+// The same switches in the panel "Layers", grouped and each with a line of words.
+const layerOf = id => LEGEND.find(l => l.id === id), wordsOf = id => id.replace(/^s(?=\d)/, "sma"), layersNote = el("p", { className: "small muted" });
+const showLayers = layerPanel({ open: $("layersBtn"), chart: $("chartMain"), title: "Chart layers", foot: [layersNote],
+  groups: [["Trade plan", ["plan", "labels"]], ["Price areas", ["zones"]], ["Volume", ["volume", "profile", "delta", "cvd", "flags"]], ["Average lines", ["s20", "s50", "s200", "ema9", "ema21", "vwap", "bb", "atrb"]], ["Speed of the move", ["rsi", "macd", "rsline"]], ["Marks", ["patterns"]]]
+    .map(([name, ids]) => [name, ids.map(id => ({ id, name: id === "cvd" || id === "vwap" ? layerOf(id).name : (LAYER_WORDS[wordsOf(id)] || [])[0], line: id === "cvd" ? "Adds up the estimated delta." : (LAYER_WORDS[wordsOf(id)] || [])[1], color: SMAS.some(a => a.key === id) || ["ema9", "ema21", "vwap"].includes(id) ? wordsOf(id) : "" }))]),
+  isOn: id => isShown(layerOf(id)), toggle: id => layerOf(id).eye.click(), hidden: id => !layerOf(id).core && !look.advanced, mark: (row, id) => { row.dataset.layer = id; } });
 function showLegend() {
+  showLayers();
+  const pro = document.documentElement.dataset.ui === "sky" ? "Pro tools" : "Advanced";
+  layersNote.textContent = look.advanced ? "RSI, VWAP and the other indicators are in this list while " + pro + " is on." : "Turn on " + pro + " to add RSI, VWAP and other indicators to this list.";
   for (const l of LEGEND) {
     const on = isShown(l);
     l.item.hidden = !l.core && !(look.advanced && (on || look.hidden[l.id]));
@@ -12401,7 +12599,10 @@ document.addEventListener("keydown", e => {
   const chart = view === "detail" && stock && !look.folded && e.target !== $("chartTop") && !e.shiftKey ? // the chart has its own keys
     { ArrowLeft: () => priceChart.pan(-0.12), ArrowRight: () => priceChart.pan(0.12), "=": () => priceChart.zoom(1 / 1.5), "-": () => priceChart.zoom(1.5), "0": resetView } : {};
   if (e.key === "+" && view === "detail" && stock && !look.folded && e.target !== $("chartTop")) chart["+"] = () => priceChart.zoom(1 / 1.5); // needs Shift on most keyboards
-  const act = { ...chart, "/": () => { if ($("searchBox").hidden) go("search"); if (isFull()) setFull(false); $("q").focus(); }, "?": openHelp, s: () => chooseMode(look.advanced ? "simple" : "advanced"),
+  const act = { ...chart, "/": () => { if ($("searchBox").hidden) go("search"); if (isFull()) setFull(false); $("q").focus(); }, "?": openHelp, s: () => {
+      chooseMode(look.advanced ? "simple" : "advanced");
+      if (uiNow() === "sky" && view !== "detail") toast(look.advanced ? "Pro tools are on" : "Pro tools are off", ["The switch is at the top of a stock's chart."]); // not to be seen here
+    },
     f: () => { if (view === "detail" && stock) setFull(!isFull()); }, i: () => { if (view === "detail" && look.advanced) openStudies($("studyBox").hidden); }, n: () => stepStock(1), p: () => stepStock(-1) }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!act) return;
   e.preventDefault();
@@ -14939,19 +15140,20 @@ for (const b of $("coinAsk").querySelectorAll("[data-agree]")) b.addEventListene
 $("coinNo").addEventListener("click", () => go("home"));
 $("coinForget").addEventListener("click", () => { stopCoin(); dropCoinNews(); coinYes = false; COIN = null; coinSeen.clear(); dropCoin("consent"); showCoin(); window.scrollTo(0, 0); toast("Loading stopped", ["No exchange is contacted until you agree again."]); });
 
-const COIN_LAYERS = [["areas", "Support / resistance", "none"], ["blocks", "Order blocks", "accent"], ["fvg", "FVG", "wait"], ["heat", "Volume by price (est.)", "ch-heat"], ["split", "Candle split"], ["stop", "Stop line", "avoid"], ["drawn", "Drawings"], ["events", "Events", "wait"], ["patterns", "Patterns", "accent"]];
-const COIN_STUDIES = [["volume", "Volume"], ["taker", "Taker delta"], ["cvd", "CVD"], ["sma20", "SMA 20", "sma20"], ["sma50", "SMA 50", "sma50"], ["sma200", "SMA 200", "sma200"], ["ema9", "EMA 9", "ema9"], ["ema21", "EMA 21", "ema21"],
-  ["bb", "Bollinger 20, 2"], ["vwap", "VWAP (UTC day)", "vwap"], ["rsi", "RSI 14"], ["macd", "MACD"]];
-const coinEyes = () => [...$("coinLayers").children, ...$("coinStudies").children];
-function switchCoin(id, on = !coinLook.studies[id]) { coinLook.studies[id] = on; keepCoin("view", coinLook); showCoin(); if (coinJob) loadCoinParts(coinJob); } // kept for each coin, on this device
-for (const b of $("coinPresets").children) b.addEventListener("click", () => { Object.assign(coinLook.studies, Coin.presetViews(b.dataset.preset)); keepCoin("view", coinLook); showCoin(); if (coinJob) loadCoinParts(coinJob); });
-for (const [box, all] of [["coinLayers", COIN_LAYERS], ["coinStudies", COIN_STUDIES]]) $(box).replaceChildren(...all.map(([id, name, color]) => {
-  const b = button(name, () => switchCoin(id), "btn");
-  if (color) { const s = el("i", { className: box === "coinLayers" ? "block" : "swatch" }); s.style.setProperty("--c", "var(--" + color + ")"); b.prepend(s); }
-  b.prepend(el("span", { className: "eye-icon" }, icon("eye-on"), icon("eye"))); // as in the legend of the stock chart
-  b.dataset.coinStudy = id;
-  return b;
-}));
+const COIN_GROUPS = [["Trade plan", ["plan", "stop", "labels"]], ["Price areas", ["areas", "blocks", "fvg"]], ["Volume", ["volume", "heat", "taker", "cvd", "split"]], ["Average lines", ["sma20", "sma50", "sma200", "ema9", "ema21", "vwap", "bb"]], ["Speed of the move", ["rsi", "macd"]], ["Marks", ["patterns", "events", "drawn"]]],
+  COIN_COLOUR = { stop: "avoid", areas: "none", blocks: "muted", fvg: "wait", heat: "ch-heat", sma20: "sma20", sma50: "sma50", sma200: "sma200", ema9: "ema9", ema21: "ema21", vwap: "vwap" }, COIN_NAMES = { vwap: "VWAP (UTC day)" }, coinName = id => COIN_NAMES[id] || LAYER_WORDS[id][0];
+function changeCoinViews() { keepCoin("view", coinLook); showCoin(); if (coinJob) loadCoinParts(coinJob); }
+function switchCoin(id, on = !coinLook.studies[id]) { coinLook.studies[id] = on; changeCoinViews(); } // kept for each coin, on this device
+function presetCoin(name) { Object.assign(coinLook.studies, Coin.presetViews(name)); changeCoinViews(); }
+const coinPresetCopy = el("div", { className: "group", role: "group", ariaLabel: "A ready choice" }, ...[...$("coinPresets").children].map(b => { const copy = button(b.textContent, () => presetCoin(b.dataset.preset), ""); copy.dataset.preset = b.dataset.preset; return copy; }));
+for (const b of $("coinPresets").children) b.addEventListener("click", () => presetCoin(b.dataset.preset));
+const noVwap = () => Coin.FRAMES[coinLook.frame].ms >= Coin.DAY, switchNames = () => { look.labels = !look.labels; saveLook(); showCoin(); };
+const showCoinLayers = layerPanel({ open: $("coinLayersBtn"), chart: $("coinMain"), title: "Chart layers", head: [coinPresetCopy],
+  groups: COIN_GROUPS.map(([name, ids]) => [name, ids.map(id => ({ id, name: COIN_NAMES[id], line: id === "vwap" ? "Average price of the day, weighted by volume." : "", color: COIN_COLOUR[id], block: ["areas", "blocks", "fvg", "heat"].includes(id) })), ...(name === "Volume" ? [el("p", { className: "small muted", id: "coinTakerNote", hidden: true })] : [])]),
+  isOn: id => id === "labels" ? look.labels : coinHas(id), toggle: id => id === "labels" ? switchNames() : switchCoin(id),
+  reason: id => id === "vwap" && noVwap() ? "it starts again every day, so it needs candles inside a day" : COIN_TAKER.includes(id) && coinLook.source !== "binance" ? noTakerWords() : "",
+  mark: (row, id) => { if (id === "labels") row.id = "coinLabelsBtn"; else row.dataset.coinStudy = id; }, foot: [button("Put my old view back", () => oldCoinView(), "btn quiet")] });
+$("coinMain").parentElement.querySelector(".layers > .btn:last-child").id = "coinOldView";
 
 // ---------- words ----------
 function coinErrorWords(e) {
@@ -14985,20 +15187,14 @@ function showCoin() {
   if (own && row.scrollWidth > row.clientWidth + 1 && row.dataset.at !== coinLook.frame) { row.dataset.at = coinLook.frame; row.scrollLeft = own.offsetLeft - row.offsetLeft - (row.clientWidth - own.offsetWidth) / 2; }
   for (const b of $("coinFrames").children) { const no = Coin.FRAMES[b.dataset.frame][coinLook.source] === null; b.disabled = no; b.title = no ? coinInfo().name + " makes no " + b.dataset.frame + " candles" : ""; }
   const preset = Coin.presetOf(coinLook.studies);
-  press($("coinPresets"), b => b.dataset.preset === preset);
+  for (const box of [$("coinPresets"), coinPresetCopy]) press(box, b => b.dataset.preset === preset);
   sayCoin("coinOwn", preset ? "" : "Own");
   $("coinType").value = coinLook.type;
   $("coinHa").hidden = coinLook.type !== "ha";
-  const noVwap = Coin.FRAMES[coinLook.frame].ms >= Coin.DAY, noTaker = coinLook.source !== "binance";
-  for (const b of coinEyes()) {
-    const id = b.dataset.coinStudy, taker = COIN_TAKER.includes(id);
-    b.disabled = id === "vwap" && noVwap || taker && noTaker;
-    b.setAttribute("aria-pressed", String(coinHas(id)));
-    if (taker) { b.setAttribute("aria-describedby", "coinTakerNote"); b.title = noTaker ? noTakerWords() : id === "split" ? "Volume of each completed candle in two parts, as reported. Not a tick footprint" : id === "cvd" ? "Running total of taker delta, 0 at the first candle on the screen" : "Taker delta of each completed candle, in coins"; }
-  }
+  const noTaker = coinLook.source !== "binance";
+  showCoinLayers();
   $("coinTakerNote").hidden = !noTaker && !coinTaker();
   sayCoin("coinTakerNote", noTaker ? "Taker delta, CVD and the candle split are not available here: " + noTakerWords() + "." : TAKER_NOTE);
-  $("coinStudies").querySelector("[data-coin-study=vwap]").title = noVwap ? "VWAP starts again every UTC day, so it needs candles inside a day" : "Average price weighted by volume, from 05:30 IST each day, estimated from candles";
   const name = Coin.title(coinLook.source, coinLook.coin);
   sayCoin("coinPair", name);
   $("coinPerp").hidden = $("coinContract").hidden = coinLook.source !== "delta";
@@ -15038,10 +15234,11 @@ function showCoinHead() {
 }
 function showCoinState() {
   if (view !== "crypto") return;
-  const state = coinStateNow(), node = $("coinState");
+  const state = coinStateNow(), node = $("coinState"), was = node.textContent;
   sayCoin("coinState", state);
   node.classList.toggle("on", state === "LIVE"); node.classList.toggle("late", state === "DELAYED"); node.classList.toggle("bad", state === "NOT CONNECTED");
   showCoinLadderNow(); showCoinWhen();
+  if ((was === "LIVE") !== (state === "LIVE")) drawCoin(); // READY may not stand on an old price
 }
 // Where the price comes from and how old it is. Never "real time" and never zero: what the clocks cannot tell is said.
 function showCoinWhen() {
@@ -15085,8 +15282,8 @@ function showCoinEmpty() { // stands in for the chart, never other candles
 
 // ---------- chart ----------
 const coinChart = ChartView({ base: $("coinCanvas"), overlay: $("coinTop"), tip: $("coinTip"), axis: $("coinAxis"), auto: $("coinAuto"), colors: COIN_COLORS,
-  formatPrice: (v, digits = 2) => coinNum(v, digits), formatDate: coinDay, tipContent: coinTipContent,
-  onRange: () => { const at = coinChart.limits(); $("coinIn").disabled = at.in; $("coinOut").disabled = at.out; $("coinNewest").hidden = !COIN || coinChart.id !== COIN.id || coinChart.range.to >= COIN.candles.length - 0.5; showCoinRead(coinChart.cursor); },
+  formatPrice: (v, digits = 2) => coinNum(v, digits), formatDate: coinDay, tipContent: coinTipContent, tipAhead: coinTipAhead,
+  onRange: () => { const at = coinChart.limits(); $("coinIn").disabled = at.in; $("coinOut").disabled = at.out; $("coinNewest").hidden = !COIN || coinChart.id !== COIN.id || (r => r.to >= COIN.candles.length - 0.5 && (r.to - COIN.candles.length) / (r.to - r.from) <= 0.3)(coinChart.range); showCoinRead(coinChart.cursor); },
   onCursor: i => showCoinRead(i), onReset: () => resetCoin(), onDraw: shape => addCoinDrawing(shape), onTool: () => showCoinTools(), onSelect: () => showCoinTools(),
   onEdit: (id, shape) => editCoinDrawing(id, shape), magnet: () => coinLook.magnet !== coinKeys.ctrl, straight: () => coinKeys.shift && !coinQuick.on, free: true, handlePrices: true });
 // The candles as the chart takes them, made again only when they changed. `done`: how many are completed.
@@ -15126,16 +15323,15 @@ function coinPlanInfo(s) {
   const p = coinPlan(s); if (!p) return null;
   const price = coinLast();
   return { low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, untested: true,
-    st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry }) };
+    st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry,
+      fresh: coinStateNow() === "LIVE", candle: s.forming && { low: s.shown.l, high: s.shown.h } }) };
 }
 const coinPlanColors = () => ({ accent: COIN_COLORS.accent, avoid: COIN_COLORS.avoid, buy: COIN_COLORS.buy || COIN_COLORS.sma20, chart: COIN_COLORS.chart });
-$("coinLabelsBtn").addEventListener("click", () => { look.labels = !look.labels; saveLook(); showCoin(); });
 function showCoinAnswer(s, info) {
   const box = $("coinAnswer"); if (!box) return;
-  $("coinLabelsBtn").setAttribute("aria-pressed", String(look.labels));
   box.hidden = !(info && info.st);
   if (!info || !info.st) return;
-  box.replaceChildren(...stateCard(info.st, v => coinNum(v, Math.abs(v) >= 100 ? 0 : 2), " (" + coinLook.frame + ", untested)"));
+  box.replaceChildren(...stateCard(info.st, coinShortPrice, " (" + coinLook.frame + ", untested)"), ...(coinHas("plan") ? [] : [el("span", { className: "state-rr" }, "The plan is hidden on the chart.")]));
   box.onclick = () => $("coinPanel").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 function drawCoin() {
@@ -15158,10 +15354,14 @@ function drawCoin() {
   $("coinBox").style.setProperty("--panes", panes.length);
   const before = coinLeftEnd.id === COIN.id ? CoinDraw.placeOf(coinLeftEnd.t, s.times, s.ms) : 0;
   coinLeftEnd = { id: COIN.id, t: s.times[0] };
-  const drawn = coinHas("drawn") ? placedCoinDrawings() : [], line = coinStopLine(), live = coinStateNow() === "LIVE", info = coinPlanInfo(s);
+  const drawn = coinHas("drawn") ? placedCoinDrawings() : [], line = coinStopLine(), info = coinPlanInfo(s), shown = coinPlanShown = coinHas("plan") ? info : null;
+  const zones = coinZoneMarks();
+  showKey($("coinKey"), shown, coinHas("heat") && coinHeat() ? "Volume by price (est.): longer bar, more traded. Last " + coinHeatCount() + " completed candles" : "",
+    [["area", "areas"], ["block", "blocks"], ["fvg", "fvg"]].filter(([name]) => zones.some(m => m.name === name)).map(([name, id]) => [name, coinName(id)]));
   coinChart.set({ id: COIN.id, before, dates: s.dates, series: s.cols, type: coinLook.type, forming: s.forming, volume: coinLook.studies.volume, labels: look.labels, close, averages, bands, panes, heat: coinHas("heat") ? coinHeat : null, events: coinHas("events") ? coinEventMarks(s) : null,
-    planShade: info && info.st ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
-    marks: [...coinZoneMarks(), ...planMarks(info, coinPlanColors(), v => coinNum(v, 0), " (untested)"), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, color: d.color, dash: d.dash, width: d.width, loose: true, tag: true })), { name: "price", low: close, high: close, color: COIN_COLORS.ink, dash: [1, 4], tag: true }],
+    ahead: n => Array.from({ length: n }, (_, k) => Coin.keyOf(s.times[s.times.length - 1] + (k + 1) * s.ms, coinLook.frame)),
+    planShade: shown && shown.st ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
+    marks: [...zones, ...planMarks(shown, coinPlanColors(), coinShortPrice, " (untested)"), ...line.marks, ...drawn.filter(d => d.type === "level").map(d => ({ name: "level", id: d.id, low: d.a.price, high: d.a.price, color: d.color, dash: d.dash, width: d.width, loose: true, tag: true })), { name: "price", low: close, high: close, color: COIN_COLORS.ink, dash: [1, 4], tag: true }],
     patterns: coinHas("patterns") && typeof Patterns !== "undefined" ? Patterns.detect(s.cols, coinLook.frame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [], drawings: [...drawn.map(d => ({ ...d, tagged: d.type === "level" })), ...line.drawings] });
   if (coinShownFor !== COIN.id) { coinShownFor = COIN.id; coinChart.show(coinCount()); const took = Math.round(performance.now() - coinTiming.asked); if (coinTiming.first === null) coinTiming.first = took; else coinTiming.change = took; }
   showCoinAnswer(s, info); showCoinRead(coinChart.cursor);
@@ -15178,13 +15378,21 @@ function coinTipContent(i) {
     ...(coinTaker() ? [row("Taker buy share", coinShare(cols.v[i], cols.b[i])), row("Taker delta", coinAmount(Coin.takerDelta(cols.v[i], cols.b[i])))] : []),
     ...(ha && i < ha.c.length ? HA_NAMES.map(([name, k]) => row("HA " + name, coinNum(ha[k][i] / 100))) : [])];
 }
+let coinPlanShown = null; // the plan whose shading is on the chart
+const coinHeatCount = () => Math.min(Coin.WINDOW, coinSeries().done);
+function coinTipAhead({ price, bar }) { // beside the candles: what the bar or the shading is
+  const h = bar === null ? null : coinHeat();
+  if (!h || !(h.volume[bar] > 0)) return planTip(coinPlanShown, price, coinShortPrice);
+  const at = k => coinShortPrice((h.from + k * h.size) / 100), share = h.volume[bar] / h.volume.reduce((a, b) => a + b, 0) * 100;
+  return [el("div", {}, el("b", {}, "Volume by price (est.)")), tipRow("Price", at(bar) + " – " + at(bar + 1)), el("p", {}, coinNum(share, 1) + "% of the volume of the last " + coinHeatCount() + " candles"), ...(h.volume[bar] === h.most ? [el("b", {}, "Busiest price")] : [])];
+}
 function showCoinRead(cursor) {
   if (view !== "crypto" || !COIN || !COIN.candles.length || coinChart.id !== COIN.id) return;
   const s = coinSeries(), { cols } = s, n = s.dates.length, i = cursor === null || cursor >= n ? Math.min(n - 1, Math.max(0, Math.ceil(coinChart.range.to) - 1)) : cursor, at = Math.min(i, s.done - 1), change = i ? (cols.c[i] / cols.c[i - 1] - 1) * 100 : null;
   // Clean chart: one small OHLC line. Taker and indicator values stand in their panes and the checklist.
   $("coinRead").replaceChildren(el("div", {}, el("span", {}, coinCandleName(i)), ...[["O", "o"], ["H", "h"], ["L", "l"], ["C", "c"]].map(([name, k]) => pair(name, coinNum(cols[k][i] / 100))), ...(change === null ? [] : [el("strong", { className: tone(change) }, coinSigned(change))]), pair("Vol", coinNum(cols.v[i]) + " " + coinLook.coin)),
     ...(coinTaker() ? [el("div", { id: "coinTakerRead" }, pair("Taker buy share", coinShare(cols.v[i], cols.b[i])), pair("Taker delta", coinAmount(Coin.takerDelta(cols.v[i], cols.b[i]))), ...(s.forming && i >= s.done ? [el("span", {}, "(still forming)")] : []))] : []),
-    el("div", {}, ...COIN_STUDIES.filter(([id]) => COIN_LINES[id] && coinHas(id)).map(([id, name]) => pair(name, coinValue(coinStudy(id, COIN_LINES[id])[at]))),
+    el("div", {}, ...Object.keys(COIN_LINES).filter(coinHas).map(id => pair(coinName(id), coinValue(coinStudy(id, COIN_LINES[id])[at]))),
       ...(coinHas("bb") ? [pair("Bollinger", missing(coinBands().upper[at]) ? "no value" : coinValue(coinBands().lower[at]) + " to " + coinValue(coinBands().upper[at]))] : [])));
 }
 $("coinIn").addEventListener("click", () => coinChart.zoom(1 / 1.5));
@@ -15310,10 +15518,10 @@ for (const type of ["pointerdown", "pointermove"]) $("coinBox").addEventListener
 // Gold, Silver & Forex section: biquote.io free public prices, no key. Polls only while the Crypto page is open.
 "use strict";
 const fxClient = Forex.createClient({ fetch: (...a) => fetch(...a), now: () => Date.now() });
-let fxSymbol = "XAUUSD", fxFrame = "15m", fxPatterns = true, fxTimer = null, fxData = null, fxTick = null;
+let fxSymbol = "XAUUSD", fxFrame = "15m", fxPatterns = true, fxPlanOn = true, fxPlanShown = null, fxTimer = null, fxData = null, fxTick = null;
 const fxChart = ChartView({ base: $("fxCanvas"), overlay: $("fxTop"), tip: $("fxTip"), axis: $("fxAxis"), auto: $("fxAuto"), colors: COIN_COLORS,
   formatPrice: v => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: fxSymbol === "XAGUSD" || fxSymbol.startsWith("USD") ? 3 : 2 }),
-  formatDate: k => k.length > 10 ? k.slice(5, 16) : k, tipContent: i => fxTip(i),
+  formatDate: k => k.length > 10 ? k.slice(5, 16) : k, tipContent: i => fxTip(i), tipAhead: ({ price }) => planTip(fxPlanShown, price, v => v.toFixed(2)),
   onRange: () => {}, onCursor: () => {}, onReset: () => fxChart.show(90, true), onDraw: () => {}, onTool: () => {}, onSelect: () => {}, onEdit: () => {}, magnet: () => false });
 function fxTip(i) {
   if (!fxData) return [];
@@ -15330,51 +15538,62 @@ function fxPlan(candles) { // entry/stop/target from last 30 completed candles, 
 // Gold/forex state: no paper record, so WAIT or READY, never IN TRADE.
 function fxPlanInfo(candles) {
   const p = fxPlan(candles); if (!p) return null;
-  const price = candles[candles.length - 1].c;
+  const last = candles[candles.length - 1], price = last.c, now = Date.now();
   return { low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, untested: true,
-    st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry }) };
+    st: Logic.planState({ price, low: p.entryLo, entry: p.entry, stop: p.stop, target: p.target, ready: price >= p.entryLo && price <= p.entry,
+      fresh: ["LIVE", "DELAYED"].includes(Forex.freshness(fxTick, now)) && Forex.behind(last.t, now, fxFrame) <= 1, candle: last.open && { low: last.l, high: last.h } }) };
 }
 let fxShownFor = "";
 async function fxLoad() {
   if (view !== "crypto" || document.hidden || !coinYes || location.protocol === "file:") { $("fxState").textContent = "Load prices above first, then Gold/Forex loads here."; return; }
+  const want = fxSymbol + "|" + fxFrame, old = () => want !== fxSymbol + "|" + fxFrame; // an answer for an earlier choice is thrown away
   try {
     const [bars, latest] = await Promise.all([fxClient.bars(fxSymbol, fxFrame), fxClient.latest([fxSymbol])]);
-    fxData = bars; fxTick = latest.ticks[fxSymbol] || null;
-    const cols = Forex.columns(bars.candles);
-    const series = { o: cols.o.map(v => v / 1000), h: cols.h.map(v => v / 1000), l: cols.l.map(v => v / 1000), c: cols.c.map(v => v / 1000), v: cols.v.map(v => v || 0) };
-    const dates = bars.candles.map(c => Forex.keyOf(c.t, fxFrame));
-    const last = bars.candles[bars.candles.length - 1];
-    const info = fxPlanInfo(bars.candles);
-    fxChart.set({ id: fxSymbol + "|" + fxFrame, dates, series, type: "candles", forming: Boolean(last && last.open), volume: true, labels: look.labels,
-      planShade: info && info.st ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
-      marks: [...planMarks(info, coinPlanColors(), v => v.toFixed(2), " (untested)"), { name: "price", low: last.c, high: last.c, color: COIN_COLORS.ink, dash: [1, 4], tag: true }],
-      close: last.c, averages: [], patterns: fxPatterns && typeof Patterns !== "undefined" ? Patterns.detect(series, fxFrame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [] });
-    if (fxShownFor !== fxSymbol + "|" + fxFrame) { fxShownFor = fxSymbol + "|" + fxFrame; fxChart.show(90); }
-    const info2 = Forex.INFO[fxSymbol];
-    $("fxTitle").textContent = info2.name + " — " + info2.pair;
-    $("fxPrice").textContent = fxTick ? fxTick.price.toLocaleString("en-IN", { maximumFractionDigits: 3 }) + " " + info2.quote : last.c.toFixed(3);
-    $("fxState").textContent = fxTick ? Forex.words(fxTick, Date.now()) : "Last candle " + Forex.istText(last.t) + " IST";
-    $("fxNote").textContent = Forex.SOURCE.words + " " + Forex.TICK_LABEL + ".";
-    const fb = $("fxAnswer");
-    fb.hidden = !(info && info.st);
-    if (info && info.st) { fb.replaceChildren(...stateCard(info.st, v => v.toFixed(2), " (" + fxFrame + ", untested)")); fb.onclick = () => $("fxNote").scrollIntoView({ block: "center", behavior: "smooth" }); }
-    $("fxError").hidden = true; $("fxChartWrap").hidden = false; fxChart.resize(); // pehli baar wrap hidden tha: canvas 0 size par bana tha, ab asal size par banao
+    if (old()) return;
+    fxData = { ...bars, of: want }; fxTick = latest.ticks[fxSymbol] || null;
+    fxDraw();
   } catch (e) {
+    if (old()) return;
     $("fxAnswer").hidden = true; // never leave the last symbol's levels standing
     $("fxError").hidden = false;
     $("fxError").textContent = "Gold/Forex prices could not be loaded from biquote.io (" + (e.kind || "network") + "). Nothing is made up; try again in a minute.";
   }
 }
+function fxDraw() {
+  const bars = fxData;
+  if (!bars || bars.of !== fxSymbol + "|" + fxFrame) return;
+  const cols = Forex.columns(bars.candles);
+  const series = { o: cols.o.map(v => v / 1000), h: cols.h.map(v => v / 1000), l: cols.l.map(v => v / 1000), c: cols.c.map(v => v / 1000), v: cols.v.map(v => v || 0) };
+  const dates = bars.candles.map(c => Forex.keyOf(c.t, fxFrame));
+  const last = bars.candles[bars.candles.length - 1];
+  const info = fxPlanInfo(bars.candles), shown = fxPlanShown = fxPlanOn ? info : null;
+  showKey($("fxKey"), shown);
+  fxChart.set({ id: fxSymbol + "|" + fxFrame, dates, series, type: "candles", forming: Boolean(last && last.open), volume: true, labels: look.labels,
+    ahead: n => Forex.ahead(last.t, fxFrame, n), aheadDays: true,
+    planShade: shown && shown.st ? { entry: info.st.entry, stop: info.stop, target: info.target } : null,
+    marks: [...planMarks(shown, coinPlanColors(), v => v.toFixed(2), " (untested)"), { name: "price", low: last.c, high: last.c, color: COIN_COLORS.ink, dash: [1, 4], tag: true }],
+    close: last.c, averages: [], patterns: fxPatterns && typeof Patterns !== "undefined" ? Patterns.detect(series, fxFrame).map(p => ({ ...p, points: p.points.map(pt => ({ i: pt.i, price: pt.price / 100 })), lines: p.lines.map(l => l.map(pt => ({ i: pt.i, price: pt.price / 100 }))) })) : [] });
+  if (fxShownFor !== fxSymbol + "|" + fxFrame) { fxShownFor = fxSymbol + "|" + fxFrame; fxChart.show(90); }
+  const info2 = Forex.INFO[fxSymbol];
+  $("fxTitle").textContent = info2.name + " — " + info2.pair;
+  $("fxPrice").textContent = fxTick ? fxTick.price.toLocaleString("en-IN", { maximumFractionDigits: 3 }) + " " + info2.quote : last.c.toFixed(3);
+  $("fxState").textContent = fxTick ? Forex.words(fxTick, Date.now()) : "Last candle " + Forex.istText(last.t) + " IST";
+  $("fxNote").textContent = Forex.SOURCE.words + " " + Forex.TICK_LABEL + ".";
+  const fb = $("fxAnswer");
+  fb.hidden = !(info && info.st);
+  if (info && info.st) { fb.replaceChildren(...stateCard(info.st, v => v.toFixed(2), " (" + fxFrame + ", untested)"), ...(shown ? [] : [el("span", { className: "state-rr" }, "The plan is hidden on the chart.")])); fb.onclick = () => $("fxNote").scrollIntoView({ block: "center", behavior: "smooth" }); }
+  $("fxError").hidden = true; $("fxChartWrap").hidden = false; fxChart.resize(); // pehli baar wrap hidden tha: canvas 0 size par bana tha, ab asal size par banao
+}
 function fxButtons() {
   press($("fxSymbols"), b => b.dataset.fx === fxSymbol);
   press($("fxFrames"), b => b.dataset.fxFrame === fxFrame);
-  $("fxPatternBtn").setAttribute("aria-pressed", String(fxPatterns));
-  $("fxLabelsBtn").setAttribute("aria-pressed", String(look.labels));
+  showFxLayers();
 }
 $("fxSymbols").replaceChildren(...Forex.SYMBOLS.map(s => { const b = button(Forex.INFO[s].name.split(" /")[0] + " " + Forex.INFO[s].pair, () => { fxSymbol = s; fxButtons(); fxLoad(); }, "btn small-btn"); b.dataset.fx = s; return b; }));
 $("fxFrames").replaceChildren(...Object.keys(Forex.FRAMES).map(f => { const b = button(f, () => { fxFrame = f; fxButtons(); fxLoad(); }, "btn small-btn"); b.dataset.fxFrame = f; return b; }));
-$("fxPatternBtn").addEventListener("click", () => { fxPatterns = !fxPatterns; fxButtons(); fxLoad(); });
-$("fxLabelsBtn").addEventListener("click", () => { look.labels = !look.labels; saveLook(); fxButtons(); fxLoad(); });
+const showFxLayers = layerPanel({ open: $("fxLayersBtn"), chart: $("fxChartWrap"), title: "Chart layers", groups: [["Trade plan", [{ id: "plan" }, { id: "labels" }]], ["Marks", [{ id: "patterns" }]]],
+  isOn: id => ({ plan: fxPlanOn, labels: look.labels, patterns: fxPatterns })[id], mark: (row, id) => { row.id = { plan: "fxPlanBtn", labels: "fxLabelsBtn", patterns: "fxPatternBtn" }[id]; },
+  toggle: id => { if (id === "plan") fxPlanOn = !fxPlanOn; else if (id === "patterns") fxPatterns = !fxPatterns; else { look.labels = !look.labels; saveLook(); drawCoin(); } fxDraw(); } });
 fxButtons();
 new ResizeObserver(() => fxChart.resize()).observe($("fxBox"));
 setInterval(() => { if (view === "crypto" && !document.hidden) fxLoad(); }, 30000);
@@ -15508,7 +15727,7 @@ setIcon($("coinFull"), "expand", "Full screen");
 $("coinFull").addEventListener("click", () => setFull(!isFull()));
 $("coinChart").addEventListener("wheel", e => { // beside the chart it zooms where nothing else can scroll
   if (e.defaultPrevented || !COIN || !COIN.candles.length) return;
-  const rail = $("coinTools"), own = rail.contains(e.target) ? rail.scrollHeight > rail.clientHeight || rail.scrollWidth > rail.clientWidth : !isFull() || e.target.closest("select, .coin-eyes");
+  const rail = $("coinTools"), own = rail.contains(e.target) ? rail.scrollHeight > rail.clientHeight || rail.scrollWidth > rail.clientWidth : !isFull() || e.target.closest("select, .layers");
   if (!own) coinChart.wheel(e);
 }, { passive: false });
 const fitCoinRail = () => $("coinTools").setAttribute("aria-orientation", PHONE.matches ? "horizontal" : "vertical");
@@ -15632,10 +15851,10 @@ function coinWaitWords(w) {
 }
 function coinEventMarks(s) { // on candles inside a day; a coming one stands in the empty room at the right
   if (s.ms >= Coin.DAY) return null;
-  const end = s.times[s.times.length - 1] + 40 * s.ms;
+  const end = s.times[s.times.length - 1] + Math.ceil(ChartMath.maxSpan(s.times.length) * ChartMath.AHEAD) * s.ms; // as far as the chart can be moved
   return CoinEvents.between(Math.max(s.times[0], end - 400 * Coin.DAY), end).map(e => ({ i: CoinDraw.placeOf(e.at, s.times, s.ms), text: CoinEvents.TYPES[e.type].short }));
 }
-let coinWindowOf = null, coinEventsOf = "";
+let coinHeatTold = false, coinWindowOf = null, coinEventsOf = "";
 function showCoinTicks() { // every second: the countdown of the candle, the next event
   if (view !== "crypto" || !coinYes) return;
   const now = coinNow(), { frame, source } = coinLook, open = CoinEvents.windowsAt(now), next = CoinEvents.next(now, 6), box = $("coinSoon"), held = open[0] || null, soon = !held && next[0] && next[0].at - now < Coin.DAY ? next[0] : null;
@@ -15672,17 +15891,20 @@ coinTabs.forEach((b, i) => {
   b.addEventListener("click", () => pickCoinTab(b.dataset.tab));
   b.addEventListener("keydown", e => { const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: coinTabs.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); const n = coinTabs[(to + coinTabs.length) % coinTabs.length]; pickCoinTab(n.dataset.tab); n.focus(); });
 });
-// A view saved before version 2 was moved once to the cleaner one.
-let coinTell = Boolean(coinLook.was) && (readCoin("view") || {}).v !== 2;
+// A view saved before version 2 was moved once to the cleaner one. Version 3 switched volume by price off once; coinHeatWas: the coins that had it on.
+const coinKeptView = readCoin("view") || {};
+let coinTell = Boolean(coinLook.was) && coinKeptView.v !== 2 && coinKeptView.v !== 3;
+let coinHeatWas = coinKeptView.v === 2 ? Coin.COINS.filter(c => ((coinKeptView.sets || {})[c] || {}).heat === true) : [];
 function oldCoinView() { if (!coinLook.was) return; coinLook = Coin.cleanView({ ...coinLook, sets: coinLook.was, was: null }); keepCoin("view", coinLook); showCoin(); }
+function heatAgain() { for (const c of coinHeatWas) coinLook.sets[c].heat = true; coinHeatWas = []; changeCoinViews(); }
 function tellCoinMoves() {
+  if (coinYes && coinHeatWas.length && !coinHeatTold) { coinHeatTold = true; keepCoin("view", coinLook); toast("Volume by price is off now", ["It is in Layers, under Volume."], ["Turn it on again", heatAgain]); }
   if (!coinYes || (!coinTell && !coinLeftOut)) return;
   const lines = [...(coinTell ? ["Order blocks, FVG and SMA 20 are off on the chart now. All levels are in the Levels panel."] : []), ...(coinLeftOut ? [counted(coinLeftOut, "old drawing") + " did not fit into the " + CoinDraw.MAX + " of a pair and " + (coinLeftOut === 1 ? "is" : "are") + " left out. The old store is unchanged."] : [])];
   toast("The chart starts cleaner", lines, coinTell ? ["Put my old view back", oldCoinView] : null);
   coinTell = false; coinLeftOut = 0;
   keepCoin("view", coinLook);
 }
-$("coinOldView").addEventListener("click", oldCoinView);
 
 // ---------- the bar of a chosen drawing ----------
 const coinBarButton = (id, name, press, ...inside) => { const b = button("", press, "btn square"); b.id = id; b.title = name; b.setAttribute("aria-label", name); b.append(...inside); return b; }, coinPicked = () => coinItems().find(d => d.id === coinChart.picked);
@@ -16296,13 +16518,13 @@ SHELL_WIDE.addEventListener("change", () => { if (uiNow() === "sky") setShell("s
 const SKY_FONT = '"Anek Latin"';
 let skyFontReady = false;
 function skyFont(on) {
-  for (const chart of [priceChart, coinChart]) chart.setFont(on ? SKY_FONT : null);
+  for (const chart of [priceChart, coinChart, fxChart]) chart.setFont(on ? SKY_FONT : null);
   if (!on || skyFontReady) return;
   const held = [document.documentElement, document.body, $("main")];
   for (const n of held) n.style.overflowAnchor = "none"; // the text gets a little wider now; the browser must not scroll because of that
   Promise.all([400, 600].map(w => document.fonts.load(w + " 12px " + SKY_FONT, "1\u20b9"))).then(() => { // a canvas does not wait for a font as the page does
     skyFontReady = true;
-    if (uiNow() === "sky") { priceChart.setFont(SKY_FONT, true); coinChart.setFont(SKY_FONT, true); drawChart(); drawCoin(); }
+    if (uiNow() === "sky") { for (const chart of [priceChart, coinChart, fxChart]) chart.setFont(SKY_FONT, true); drawChart(); drawCoin(); if (fxData) fxChart.request(); }
   }, () => { /* the system font stays */ }).then(() => setTimeout(() => { for (const n of held) n.style.removeProperty("overflow-anchor"); }, 300));
 }
 
@@ -16391,16 +16613,18 @@ function orgHome() {
     el("p", { className: "small muted" }, "Morning facts, Scanner, Market strength, Options basics, Settings."),
     button("Open more tools", () => go("more"), "btn"));
   // Two columns on a wide page: the lists to act on, and beside them the rest. On a phone one column, one list at a time.
-  const pick = el("div", { className: "group near-pick", role: "group", ariaLabel: "Which list" }), left = orgBox("home-lists"), right = orgBox("home-rest"), cols = orgBox("home-cols", "home", left, right);
+  // The lists stand right below the answer, before the page title, the data switch, the page tabs and the notices.
+  const pick = el("div", { className: "group near-pick", role: "group", ariaLabel: "Which list" }), left = orgBox("home-lists", "home"), right = orgBox("home-rest", "home");
   const choose = name => { left.dataset.show = name; for (const b of pick.children) b.setAttribute("aria-pressed", String(b.dataset.near === name)); };
   for (const [name, label] of [["entry", "Near entry"], ["sell", "Near selling"]]) { const b = button(label, () => choose(name), ""); b.dataset.near = name; pick.append(b); }
   choose("entry");
-  orgAdd(cols, action.parentElement, action);
+  orgAdd(left, action.parentElement, $("homeAnswer").nextSibling);
+  orgAdd(right, action.parentElement, action);
   left.append(pick); orgMove(near, left);
   right.append(dj); for (const node of [action, sector]) orgMove(node, right);
   right.append(tools);
   const [fold, body] = orgFold("orgHomeFold", "More home details", "Top setups, why WAIT or AVOID, what the labels mean");
-  orgAdd(fold, cols.parentElement, cols.nextSibling);
+  orgAdd(fold, right.parentElement, right.nextSibling);
   for (const node of [orgCard("topTitle"), orgCard("whyTitle"), $("homeState").closest(".pair")]) orgMove(node, body);
 }
 function orgChart() {
@@ -16441,8 +16665,23 @@ function orgSettings() {
   head("Data connection", pairs[0], "Never share your key or token with anyone. It stays on this device only.");
   head("Safety, sync and backup", pairs[1]);
 }
+// The one switch of Simple and Pro in New, in the head of the chart. Old keeps its two groups (#levels, #chartModes); New hides them.
+function orgPro() {
+  const b = button("", () => chooseMode(look.advanced ? "simple" : "advanced"), "btn quiet");
+  b.id = "proTools"; b.setAttribute("role", "switch"); b.title = "Indicators, drawing tools and values on the chart";
+  b.append(el("span", {}, "Pro tools"), el("i", { ariaHidden: "true" }), el("span", { className: "pro-state", ariaHidden: "true" }));
+  orgAdd(b, $("chartFold").parentElement, $("chartFold"));
+  const risk = $("brakeCard"), note = el("p", { className: "notice pro-note" }, "Journal analytics are part of Pro tools. Turn on Pro tools on a stock's chart to see them here.");
+  note.dataset.in = "risk"; note.hidden = view !== "risk"; orgAdd(note, risk.parentElement, risk.nextSibling);
+  showPro();
+}
+function showPro() {
+  if (!$("proTools")) return;
+  $("proTools").setAttribute("aria-checked", String(look.advanced));
+  $("proTools").lastChild.textContent = look.advanced ? "On" : "Off";
+}
 function orgLabels() {
-  for (const id of ["levels", "chartModes"]) orgName($(id).querySelector('[data-chart="advanced"]'), "Pro");
+  for (const dd of $("helpKeys").querySelectorAll("dd")) { const words = { "Simple or Advanced": "Pro tools on or off", "Indicators (Advanced)": "Indicators (Pro tools)" }[dd.textContent]; if (words) orgName(dd, words); }
   orgName($("homeTabs").querySelector('[data-home="morning"]'), "Morning facts");
   orgName($("wideTabs").querySelector('[data-wide="market"]'), "Market strength");
   orgName($("wideTabs").querySelector('[data-wide="ruletest"]'), "Rule test");
@@ -16451,7 +16690,7 @@ function setOrganize(name) {
   if (name === "sky") {
     if (orgOn) return;
     orgOn = true; // first, so a fault half way is still undone by the way back to Old
-    orgHome(); orgChart(); orgOptions(); orgSettings(); orgLabels();
+    orgHome(); orgChart(); orgOptions(); orgSettings(); orgPro(); orgLabels();
   } else {
     for (const [node, mark] of orgMarks) mark.replaceWith(node);
     orgMarks.clear();
@@ -16513,7 +16752,7 @@ function changeLook(name, keep) {
   // 1. What must be the same afterwards. The page, share, timeframe, typed text and drawings are not touched at all.
   const focus = document.activeElement, x = window.scrollX, y = window.scrollY;
   // 2. Close what lies over the page, except the PIN question. A drawing that is not finished ends, finished ones stay.
-  closeResults();
+  closeResults(); closeLayers();
   if ($("help").open) $("help").close();
   if (isFull()) setFull(false);
   priceChart.setTool(null);
@@ -17213,7 +17452,7 @@ function showAgain() {
 }
 // Sample and old data on a page that is left open: once a session more is missing, the zones of the last look are too old as well.
 setInterval(() => { if (!isLive() && !document.hidden) { const now = Logic.freshness(SET.dates[SET.dates.length - 1], Date.now(), CAL); if (now.state !== fresh.state || now.missed !== fresh.missed) showAgain(); } }, 5000);
-setInterval(() => { if (isLive() && !document.hidden) { showLiveBar(); fillBars(); showMorningNow(); tickSectors(); if (stock) $("priceDate").textContent = quoteOf(stock.symbol) ? quoteWords(quoteOf(stock.symbol)) : $("priceDate").textContent; } }, 1000);
+setInterval(() => { if (isLive() && !document.hidden) { showLiveBar(); fillBars(); showMorningNow(); tickSectors(); if (stock && isInside() && freshShown !== freshQuote()) drawChart(); if (stock) $("priceDate").textContent = quoteOf(stock.symbol) ? quoteWords(quoteOf(stock.symbol)) : $("priceDate").textContent; } }, 1000);
 {
   client = link ? newClient(link) : null;
   const { live, ...embedded } = DATA.sets, sets = connected() ? { ...embedded, live: { stocks: LIVE.catalog } } : embedded;
