@@ -13502,7 +13502,7 @@ for (const name of ["click", "keydown", "touchend"]) window.addEventListener(nam
 // Ask AI on the page: its Settings card and the panel on the stock page. Rules and requests are in ui_ai.js.
 // The key is read from one input, kept in this browser, and given only to Ai.send for the saved address.
 const aiKey = "stock-terminal.ai", aiLangKey = "stock-terminal.aiLanguage", AI_PER_MINUTE = 6;
-let ai = Ai.readConfig(readJson(aiKey)), aiLang = readJson(aiLangKey) === "hi" ? "hi" : "en";
+let ai = Ai.readConfig(readJson(aiKey)), aiLang = "en"; // the only one in Ai.LANGUAGES, whatever was saved before
 const aiFetch = (...a) => window.fetch(...a);
 // The page's content policy is fixed when it opens (see the head), so a new custom address needs one reload.
 const aiOpen = base => AI_HOSTS.split(" ").includes(new URL(base).origin);
@@ -14455,13 +14455,14 @@ async function djOi(symbol, day, price, by) {
 // OI change of a day against the trading day before it. Upstox's OI answer takes a date, so yesterday's OI is
 // asked for today: no snapshot had to be saved yesterday and the browser did not have to be open after 15:45.
 // A snapshot already in this browser is used first, and a base total fetched here is kept as one, to save requests.
+// It is read again before saving, because other lanes may have saved theirs meanwhile.
 // -> % or null (not checked, never counted as passed).
 async function djOiChange(symbol, day, base, price, by) {
-  const store = DJ.readOi(readJson(djOiKey));
-  let was = DJ.oiOf(store, base, symbol);
+  const read = () => DJ.readOi(readJson(djOiKey));
+  let was = DJ.oiOf(read(), base, symbol);
   if (!was) {
     was = await djOi(symbol, base, price, by).catch(() => null);
-    if (was) { store.days[base] = store.days[base] || { at: Date.now(), rows: {} }; store.days[base].rows[symbol] = [was.total, was.expiry]; save(djOiKey, DJ.readOi(store)); }
+    if (was) { const store = read(); store.days[base] = store.days[base] || { at: Date.now(), rows: {} }; store.days[base].rows[symbol] = [was.total, was.expiry]; save(djOiKey, DJ.readOi(store)); }
   }
   if (!was) return null;
   return DJ.oiChange(await djOi(symbol, day, price, by).catch(() => null), was);
@@ -14478,8 +14479,7 @@ async function djMakeList(day, job) {
 }
 // Today, opened after 9:25: the same list, worked out from today's own candles (the 9:20 price is the close of the first
 // 5-minute candle, said on the page). The daily-candle sieve of the 224 shares runs once and is kept in the job; after that
-// only the shares that may have moved are asked again, after every 5-minute candle. OI is checked only when this browser has
-// yesterday's snapshot and Upstox answers for the share; otherwise the record says the check was skipped. Nothing is invented.
+// only the shares that may have moved are asked again, after every 5-minute candle. OI: see djOiChange. Nothing is invented.
 async function djBuildToday(day, job, slot) {
   // Historical daily candles do not carry today's candle during market hours, so the sieve reads today's own
   // intraday candles: the first 5-minute candle's close is the 9:20 price, the batch quote gives the previous close.
@@ -14626,8 +14626,8 @@ async function djSnapshot(day, job) {
     rows[symbol] = [oi.total, oi.expiry];
     if (++n % 40 === 0) keep();
   }, { lanes: 1, on }).finally(() => { if (n) keep(); });
-  if (!n) job.oiOff = last || new Live.LiveError("empty", "No OI");
-  else if (n + bad >= need.length) job.oiOff = "done"; // the rest is not asked for again today
+  // Interrupted earlier than that: nothing is known yet.
+  if (n + bad >= need.length || (!n && bad >= 3)) job.oiOff = n ? "done" : last || new Live.LiveError("empty", "No OI");
 }
 
 // ---------- an earlier day or a range, worked out from Upstox's candles ----------
@@ -14738,7 +14738,7 @@ function djDayNodes(rec) {
     ...section("Top 5 setups: " + counted(top.length, "share"), top.map((row, i) => djItem(row.s, rec, i + 1)), levels ? "" : "Waiting for the 9:25 levels, so the rank is by the 9:20 move and volume so far; the break is not known yet."),
     ...(whyNone ? [emptyState("pause", whyNone)] : !levels && !rec.stocks.length ? [emptyState("pause", "No share had moved 2% or more at 9:20.")] : levels && !rec.stocks.length ? [emptyState("pause", "No share had moved 2% or more.")] : []),
     ...section("Top Gainers at 9:20 (information only)", gainers.map((row, i) => djGainerRow(row, rec, i + 1)), "Biggest gainers first, rank 1 to 5. A gainer left out of the setups keeps its gainer rank here, with the reason; this section alone is not a setup."),
-    ...section("Baaki stocks \u2014 information only, no rank: " + counted(rest.length, "share"), rest.map(row => djItem(row.s, rec))),
+    ...section("Other stocks \u2014 information only, no rank: " + counted(rest.length, "share"), rest.map(row => djItem(row.s, rec))),
     ...(more ? [more] : [])];
 }
 // What the clock and the connection say now -> { tag, nodes }
@@ -16236,7 +16236,7 @@ function showNew(keys) {
   if (has("layouts")) { layouts = readLayouts(); showLayoutName(); }
   if (has("drawview")) drawView = readDrawView();
   if (has("keys")) keysOn = readJson(keysKey) !== false;
-  if (has("aiLanguage")) { aiLang = readJson(aiLangKey) === "hi" ? "hi" : "en"; if (stock) showAsk(); }
+  if (has("aiLanguage") && stock) showAsk();
   if (has("channels")) { channels = readChannels(); showChannels(); }
   if (has("draw")) loadDrawings();
   if ((has("draw") || has("drawview")) && stock) { drawChart(); showDrawButtons(); }
